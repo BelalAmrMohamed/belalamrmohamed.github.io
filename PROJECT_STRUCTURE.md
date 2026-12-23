@@ -55,33 +55,29 @@ Belal Amr Mohamed/
 │   │
 │   └── sign-in-page-template.md
 │
-├── api/ [75.69 KB, 1589 LOC]
+├── api/ [75.75 KB, 1589 LOC]
 │   ├── ai-agent/ [58.96 KB, 1248 LOC]
 │   │   ├── _keyPool.js
 │   │   ├── _providerClients.js
 │   │   ├── _tools.js
 │   │   └── chat.js
 │   │
-│   ├── deploy/ [2.22 KB, 62 LOC]
+│   ├── deploy/ [2.28 KB, 62 LOC]
 │   │   └── rebuild.js
 │   │
 │   └── youtube/ [14.52 KB, 279 LOC]
 │       ├── _youtube.js
 │       └── sync.js
 │
-├── docs/ [104.27 KB, 1940 LOC]
+├── docs/ [47.24 KB, 1444 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
 │   │   └── Bento Card.md
 │   │
-│   ├── plans/ [57.06 KB, 498 LOC]
-│   │   ├── portfolio-platform-upgrade-plan.md
-│   │   └── portfolio-platform-upgrade-progress.md
-│   │
 │   └── issues.md
 │
-├── public/ [3.46 MB, 33481 LOC]
+├── public/ [3.47 MB, 33887 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -93,7 +89,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [158.97 KB, 6355 LOC]
+│   ├── css/ [164.14 KB, 6573 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── styles.css
@@ -141,8 +137,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.png
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [456.93 KB, 6189 LOC]
-│   │   ├── admin/ [154.67 KB, 3428 LOC]
+│   ├── js/ [463.03 KB, 6377 LOC]
+│   │   ├── admin/ [157.14 KB, 3486 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -161,7 +157,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [60.1 KB, 1493 LOC]
+│   │   ├── site/ [63.72 KB, 1623 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -275,7 +271,7 @@ Belal Amr Mohamed/
 │   ├── websites.html
 │   └── work-detail.html
 │
-├── scripts/ [49.83 KB, 1324 LOC]
+├── scripts/ [50.04 KB, 1324 LOC]
 │   ├── build-item-pages.mjs
 │   ├── commit.js
 │   ├── git-changes.js
@@ -283,8 +279,8 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [115.8 KB, 2756 LOC]
-│   ├── migrations/ [65.69 KB, 1504 LOC]
+├── supabase/ [116.67 KB, 2772 LOC]
+│   ├── migrations/ [66.41 KB, 1517 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -298,9 +294,10 @@ Belal Amr Mohamed/
 │   │   ├── 20261120000100_portfolio_videos_bucket.sql
 │   │   ├── 20261120000200_portfolio_classify_unclassified.sql
 │   │   ├── 20261223000100_portfolio_backfill_covers_and_preview.sql
-│   │   └── 20261223000200_portfolio_retire_featured_and_preview_path.sql
+│   │   ├── 20261223000200_portfolio_retire_featured_and_preview_path.sql
+│   │   └── 20261223000300_portfolio_drop_image_url.sql
 │   │
-│   ├── rollbacks/ [7.29 KB, 132 LOC]
+│   ├── rollbacks/ [7.45 KB, 135 LOC]
 │   │   ├── 20261018000100_rollback.sql
 │   │   ├── 20261018000200_rollback.sql
 │   │   ├── 20261018000300_rollback.sql
@@ -312,6 +309,7 @@ Belal Amr Mohamed/
 │   │   ├── 20261120000200_rollback.sql
 │   │   ├── 20261223000100_rollback.sql
 │   │   ├── 20261223000200_rollback.sql
+│   │   ├── 20261223000300_rollback.sql
 │   │   └── README.md
 │   │
 │   ├── config.toml
@@ -319,7 +317,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [17.39 KB, 289 LOC]
+└── tests/ [17.44 KB, 289 LOC]
     ├── asset-model.test.mjs
     ├── component-model.test.mjs
     ├── item-path.test.mjs
@@ -332,11 +330,11 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 33481 |
+| `public` | 33887 |
 | `Animated UI Components` | 20031 |
-| `supabase` | 2756 |
-| `docs` | 1940 |
+| `supabase` | 2772 |
 | `api` | 1589 |
+| `docs` | 1444 |
 | `scripts` | 1324 |
 | `(root)` | 525 |
 | `tests` | 289 |
@@ -360,18 +358,18 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 113 | 37392 | 1.8 MB |
-| .sql | 29 | 2382 | 102.16 KB |
-| .html | 18 | 2951 | 144.86 KB |
-| .css | 11 | 14656 | 377.1 KB |
-| .md | 11 | 3041 | 148.24 KB |
-| .mjs | 6 | 870 | 40.88 KB |
+| .js | 113 | 37580 | 1.8 MB |
+| .sql | 31 | 2398 | 103.04 KB |
+| .html | 18 | 2951 | 144.91 KB |
+| .css | 11 | 14874 | 382.27 KB |
+| .md | 9 | 2545 | 91.58 KB |
+| .mjs | 6 | 870 | 41.15 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.91 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **197** | **61935** | **2.63 MB** |
+| **Total** | **197** | **61861** | **2.58 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -384,4 +382,4 @@ Belal Amr Mohamed/
 | **Total** | **43** | **2.05 MB** |
 
 **Grand Total Files:** 240  
-**Total Repository Size:** 4.67 MB
+**Total Repository Size:** 4.63 MB

@@ -126,8 +126,6 @@ export function initVideoPanel({ getProject, syncCover }) {
     if (!project) return;
     const plan = coverSyncPlan({ currentUrl: project.image_url, assets, supabaseUrl: config.supabaseUrl, bucket: IMAGE_BUCKET, projectId: project.id });
     if (!plan.change) return;
-    const rows = await run(() => client.from('portfolio_projects').update({ image_url: plan.url }).eq('id', project.id).select('id'));
-    if (!rows.length) throw new Error('The cover image could not be updated.');
     syncCover(plan.url);
   }
 

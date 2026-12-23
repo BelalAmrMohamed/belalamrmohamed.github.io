@@ -7,6 +7,8 @@ Issues in here have to be studies and tested well, then turned into a plan, befo
 
 ## Patches
 
+[No Issues found so far]
+
 ## New Features
 الربط بـ Telegram: 
 * موديل الذكاء الإصطناعي ده هيكون مربوط ببوت Telegram

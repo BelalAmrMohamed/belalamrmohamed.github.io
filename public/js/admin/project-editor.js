@@ -346,6 +346,42 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     return true;
   }
 
+  // Keeps the single role='cover' row in portfolio_assets in sync with the cover input.
+  async function saveCoverAsset(projectId, coverUrl, title) {
+    const existing = await run(() => client.from('portfolio_assets')
+      .select('id')
+      .eq('portfolio_project_id', projectId)
+      .eq('media_kind', 'image')
+      .eq('role', 'cover'));
+    if (!coverUrl) {
+      if (existing?.length) {
+        await run(() => client.from('portfolio_assets').delete().in('id', existing.map((r) => r.id)));
+      }
+      return;
+    }
+    const base = (window.BELAL_PORTFOLIO_CONFIG?.supabaseUrl || '').replace(/\/+$/, '');
+    const prefix = `${base}/storage/v1/object/public/portfolio-images/`;
+    const isBucket = base && coverUrl.startsWith(prefix);
+    const absUrl = /^https:\/\//i.test(coverUrl)
+      ? coverUrl
+      : `${window.location.origin}/${coverUrl.replace(/^\/+/, '')}`;
+    const row = {
+      portfolio_project_id: projectId,
+      media_kind: 'image',
+      role: 'cover',
+      bucket: isBucket ? 'portfolio-images' : null,
+      storage_path: isBucket ? decodeURIComponent(coverUrl.slice(prefix.length)) : null,
+      external_url: isBucket ? null : absUrl,
+      alt_text: String(title || '').slice(0, 300),
+      sort_order: 0,
+    };
+    if (existing?.length) {
+      await run(() => client.from('portfolio_assets').update(row).eq('id', existing[0].id));
+    } else {
+      await run(() => client.from('portfolio_assets').insert(row));
+    }
+  }
+
   // ---- save -------------------------------------------------------------------------------------------------------
   async function save(event) {
     event.preventDefault();
@@ -369,13 +405,13 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     const previousImage = editing?.image_url || null;
 
     try {
+      let coverUrl = removeRequested ? null : (value.image_url || null);
       if (pendingFile) {
         const uploaded = await uploadProjectImage(pendingFile);
         uploadedPath = uploaded.path;
-        value.image_url = uploaded.url;
-      } else if (removeRequested) {
-        value.image_url = null;
+        coverUrl = uploaded.url;
       }
+      delete value.image_url; // covers live in portfolio_assets now
 
       const projects = getProjects();
       let rows;
@@ -387,9 +423,14 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
         rows = await run(() => client.from(TABLE).insert({ ...value, sort_order: topSortOrder(projects) }).select('id'));
       }
 
+      const savedId = editing ? editing.id : rows[0]?.id;
+      if (savedId && (pendingFile || removeRequested || coverUrl !== previousImage)) {
+        await saveCoverAsset(savedId, coverUrl, value.title);
+      }
+
       const wasNew = !editing;
-      if (previousImage && previousImage !== value.image_url) {
-        removeUnreferencedImages([previousImage], projects.filter((p) => p.id !== editing.id));
+      if (previousImage && previousImage !== coverUrl) {
+        removeUnreferencedImages([previousImage], projects.filter((p) => p.id !== editing?.id));
       }
       baseline = snapshot(); // so closing does not ask about discarding
       saving = false;

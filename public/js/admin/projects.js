@@ -76,6 +76,30 @@ export function initProjects({ editor, onUpgradeNeeded }) {
       projects = (await run(() => client.from(TABLE).select('*')
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false }))) || [];
+      // Attach derived cover image URL from portfolio_assets (one bounded query).
+      if (projects.length) {
+        const coverRows = await run(() => client.from('portfolio_assets')
+          .select('portfolio_project_id, role, bucket, storage_path, external_url, sort_order')
+          .in('portfolio_project_id', projects.map((p) => p.id))
+          .eq('media_kind', 'image')
+          .order('sort_order', { ascending: true })).catch(() => []);
+        const byProject = {};
+        for (const a of coverRows || []) (byProject[a.portfolio_project_id] ||= []).push(a);
+        const baseUrl = client.storageUrl?.replace(/\/storage\/v1\/?$/, '') || window.BELAL_PORTFOLIO_CONFIG?.supabaseUrl || '';
+        for (const p of projects) {
+          const list = byProject[p.id] || [];
+          const hit = list.find((a) => a.role === 'cover')
+            || list.find((a) => a.role === 'opengraph')
+            || list.find((a) => a.role === 'poster')
+            || list[0];
+          if (!hit) { p.image_url = null; continue; }
+          if (hit.external_url) p.image_url = hit.external_url;
+          else if (hit.storage_path && hit.bucket && baseUrl) {
+            const encoded = hit.storage_path.split('/').map(encodeURIComponent).join('/');
+            p.image_url = `${baseUrl}/storage/v1/object/public/${encodeURIComponent(hit.bucket)}/${encoded}`;
+          } else p.image_url = null;
+        }
+      }
       const ids = new Set(projects.map((p) => p.id));
       for (const id of [...selected]) if (!ids.has(id)) selected.delete(id);
       if (pendingOrder) {
@@ -114,9 +138,6 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     filters.category = els.category.value;
     // Type controls only appear once the database has the work_type column.
     els.workTypeField.hidden = Boolean(scope) || !projects.some((p) => 'work_type' in p);
-    const loose = projects.filter((p) => !p.work_type).length;
-    const navLoose = document.getElementById('navUnclassified');
-    if (navLoose) { navLoose.hidden = !loose || !projects.some((p) => 'work_type' in p); document.getElementById('navUnclassifiedCount').textContent = String(loose); }
     els.categoryOptions.replaceChildren(...categories().map((c) => h('option', { value: c })));
   }
 
@@ -522,6 +543,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
         // Slugs are unique: give the copy its own (only when the column exists).
         ...('slug' in project ? { slug: project.slug ? `${slugify(title).slice(0, 70)}-${Math.random().toString(36).slice(2, 6)}` : '' } : {}),
       });
+      delete value.image_url;
       const created = await run(() => client.from(TABLE)
         .insert({ ...value, sort_order: topSortOrder(projects) }).select('id').single());
       // Place the copy directly below the original.
@@ -578,7 +600,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     const start = (projects.length ? Math.max(...projects.map((p) => p.sort_order)) : 0) + 10;
     const ok = await mutate('Import', async () => {
       await run(() => client.from(TABLE)
-        .insert(rows.map((row, i) => ({ ...row, sort_order: start + i * 10 }))).select('id'));
+        .insert(rows.map(({ image_url, ...row }, i) => ({ ...row, sort_order: start + i * 10 }))).select('id'));
     });
     if (ok) toast(`Imported ${rows.length} project${rows.length === 1 ? '' : 's'}.`, { kind: 'success' });
     await load();
