@@ -77,7 +77,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.45 MB, 35232 LOC]
+├── public/ [3.45 MB, 35233 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -89,14 +89,14 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [190.71 KB, 6891 LOC]
+│   ├── css/ [190.81 KB, 6892 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── styles.css
 │   │   └── vendor.css
 │   │
-│   ├── graphic-designs/ [3.36 KB, 61 LOC]
-│   │   └── basmagi-quiz/ [3.36 KB, 61 LOC]
+│   ├── graphic-designs/ [3.41 KB, 61 LOC]
+│   │   └── basmagi-quiz/ [3.41 KB, 61 LOC]
 │   │       └── index.html
 │   │
 │   ├── images/ [1.65 MB, 0 LOC]
@@ -353,7 +353,7 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 35232 |
+| `public` | 35233 |
 | `Animated UI Components` | 20031 |
 | `supabase` | 2886 |
 | `api` | 1592 |
@@ -375,7 +375,7 @@ Belal Amr Mohamed/
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown.js` | 2389 |
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown-css.js` | 1280 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/css/admin-dashboard.css` | 1043 |
+| `public/css/admin-dashboard.css` | 1044 |
 
 ### Code Files
 
@@ -383,16 +383,16 @@ Belal Amr Mohamed/
 |-----------|-------|---------------|------------|
 | .js | 120 | 38552 | 1.84 MB |
 | .sql | 37 | 2512 | 108.91 KB |
-| .html | 21 | 3009 | 149.18 KB |
-| .css | 11 | 15192 | 408.84 KB |
-| .md | 9 | 2570 | 92.22 KB |
+| .html | 21 | 3009 | 149.23 KB |
+| .css | 11 | 15193 | 408.94 KB |
+| .md | 9 | 2570 | 92.62 KB |
 | .mjs | 7 | 908 | 42.93 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.93 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **214** | **63386** | **2.66 MB** |
+| **Total** | **214** | **63387** | **2.66 MB** |
 
 ### Binary / Media Files (Physical Size)
 

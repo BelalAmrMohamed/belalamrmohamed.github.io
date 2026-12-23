@@ -748,6 +748,7 @@ body.is-dragging * { cursor: grabbing !important; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: translateY(0); } }
 
 .modal {
+  margin: auto; /* the page reset (* { margin: 0 }) would otherwise pin dialogs to the top-left */
   width: min(32rem, calc(100vw - 2rem)); padding: 0; border: 1px solid var(--border); border-radius: var(--radius);
   background: var(--card-elevated); color: var(--foreground);
   box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
