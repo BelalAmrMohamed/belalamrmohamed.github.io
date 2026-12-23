@@ -207,6 +207,35 @@
     } catch (e) { console.warn('Featured videos unavailable', e); return []; }
   }
 
+  async function loadCoverUrls(client, projectIds) {
+    if (!projectIds.length) return {};
+    try {
+      const { data, error } = await client
+        .from('portfolio_assets')
+        .select('portfolio_project_id, role, bucket, storage_path, external_url, sort_order')
+        .in('portfolio_project_id', projectIds)
+        .eq('media_kind', 'image')
+        .order('sort_order', { ascending: true });
+      if (error) throw error;
+      const byProject = {};
+      for (const a of data || []) (byProject[a.portfolio_project_id] ||= []).push(a);
+      const out = {};
+      for (const [id, list] of Object.entries(byProject)) {
+        const hit = list.find((a) => a.role === 'cover')
+          || list.find((a) => a.role === 'opengraph')
+          || list.find((a) => a.role === 'poster')
+          || list[0];
+        if (!hit) continue;
+        if (hit.external_url) out[id] = hit.external_url;
+        else if (hit.storage_path && hit.bucket && config.supabaseUrl) {
+          const encoded = hit.storage_path.split('/').map(encodeURIComponent).join('/');
+          out[id] = `${config.supabaseUrl}/storage/v1/object/public/${encodeURIComponent(hit.bucket)}/${encoded}`;
+        }
+      }
+      return out;
+    } catch (e) { console.warn('Cover assets unavailable', e); return {}; }
+  }
+
   async function loadPortfolio() {
     if (!window.supabase || !config.supabaseUrl || !config.publishableKey) {
       console.error('Portfolio Supabase configuration is missing.');
@@ -219,7 +248,7 @@
       const [{ data, error }, videos] = await Promise.all([
         client
           .from('portfolio_projects')
-          .select('id, title, summary, category, project_url, github_url, image_url, featured, status, is_published')
+          .select('id, title, summary, category, project_url, github_url, status, is_published')
           .eq('is_published', true)
           .neq('status', 'archived')
           .eq('status', 'featured') // the home Works section shows featured items of every type
@@ -231,7 +260,10 @@
         console.warn('Public settings failed to load', settingsError);
       });
       if (error) throw error;
-      window.BELAL_PORTFOLIO_PROJECTS = [...(data || []), ...(videos || [])];
+      const projects = data || [];
+      const covers = await loadCoverUrls(client, projects.map((p) => p.id));
+      const withCovers = projects.map((p) => ({ ...p, image_url: covers[p.id] || null }));
+      window.BELAL_PORTFOLIO_PROJECTS = [...withCovers, ...(videos || [])];
       renderProjects(window.BELAL_PORTFOLIO_PROJECTS);
     } catch (error) {
       console.error('Public portfolio data failed to load', error);

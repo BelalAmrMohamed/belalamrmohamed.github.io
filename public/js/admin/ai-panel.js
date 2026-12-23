@@ -110,13 +110,23 @@ export function initAiPanel({ goToTab }) {
       const publicFilled = settings.filter((s) => s.is_public && s.value.trim());
       const extra = settings.find((s) => s.key === 'ai_extra_instructions');
       knowledgeBox.replaceChildren(
-        h('h3', {}, 'What the assistant knows'),
+        h('div', { class: 'card-head-row' },
+          h('h3', {}, 'What the assistant knows'),
+          h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: () => goToTab('settings') }, 'Edit in Settings')),
         h('p', { class: 'hint' }, 'Built fresh on every question from your published data. Anything you publish below becomes assistant knowledge.'),
-        h('ul', { class: 'facts' },
-          h('li', {}, h('strong', {}, String(projectsResult.count ?? 0)), ' published projects (first 40 are used)'),
-          h('li', {}, h('strong', {}, String(publicFilled.length)), ` public setting${publicFilled.length === 1 ? '' : 's'} with a value`),
-          h('li', {}, h('strong', {}, extra?.value.trim() ? `${extra.value.trim().length} characters` : 'None'), ' of private extra instructions')),
-        h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: () => goToTab('settings') }, 'Edit in Settings'),
+        h('div', { class: 'fact-grid' },
+          h('div', { class: 'fact-tile' },
+            h('strong', {}, String(projectsResult.count ?? 0)),
+            h('span', {}, 'Published projects'),
+            h('small', {}, 'First 40 are included')),
+          h('div', { class: 'fact-tile' },
+            h('strong', {}, String(publicFilled.length)),
+            h('span', {}, `Public setting${publicFilled.length === 1 ? '' : 's'}`),
+            h('small', {}, 'With a value')),
+          h('div', { class: 'fact-tile' },
+            h('strong', {}, extra?.value.trim() ? `${extra.value.trim().length}` : '0'),
+            h('span', {}, 'Instruction chars'),
+            h('small', {}, 'Private extra guidance'))),
         h('p', { class: 'hint' }, 'Daily limits are set in api/ai-agent/chat.js: 15 requests per browser and 60 per network address, per UTC day.'));
     } catch (error) {
       knowledgeBox.replaceChildren(h('h3', {}, 'What the assistant knows'), stateBlock({

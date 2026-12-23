@@ -7,7 +7,7 @@
 // were edited in dev tools, a non-admin would still be denied by Postgres.
 
 import { $, $$ } from './admin/dom.js';
-import { client, config, sessionEvents, isMissingFunction } from './admin/api.js';
+import { client, sessionEvents } from './admin/api.js';
 import { toast, confirmDiscard, anyDirty } from './admin/ui.js';
 import { initEditor } from './admin/project-editor.js';
 import { initProjects } from './admin/projects.js';
@@ -22,16 +22,15 @@ const dashboardView = $('#dashboardView');
 const authStatus = $('#auth-status');
 const WORK_TABS = {
   'w-website': 'website', 'w-app_tool': 'app_tool', 'w-graphic_case': 'graphic_case',
-  'w-ui_component': 'ui_component', 'w-edited_video': 'edited_video', 'w-none': 'none',
+  'w-ui_component': 'ui_component', 'w-edited_video': 'edited_video',
 };
 const TABS = [...Object.keys(WORK_TABS), 'videos', 'settings', 'ai', 'admins', 'activity'];
 const TAB_LABEL = {
   'w-website': 'Websites', 'w-app_tool': 'Apps & Tools', 'w-graphic_case': 'Graphic Designs', 'w-ui_component': 'UI Components',
-  'w-edited_video': 'Edited Videos', 'w-none': 'Needs a type', videos: 'YouTube', settings: 'Settings', ai: 'AI assistant',
+  'w-edited_video': 'Edited Videos', videos: 'YouTube', settings: 'Settings', ai: 'AI assistant',
   admins: 'Admins', activity: 'Activity',
 };
 const DEFAULT_TAB = 'w-website';
-const normalizeTab = (name) => (name === 'projects' ? DEFAULT_TAB : name); // old #projects links
 
 let activeUserId = null;
 let verifyingUserId = null;
@@ -65,7 +64,7 @@ function buildModules() {
     showList: () => { $('#projectEditorView').hidden = true; $('#projectsListView').hidden = false; $('#h-projects').focus(); },
     showEditor: () => { $('#projectsListView').hidden = true; $('#projectEditorView').hidden = false; },
   });
-  projectsApi = initProjects({ editor, onUpgradeNeeded: () => { $('#upgradeBanner').hidden = false; } });
+  projectsApi = initProjects({ editor, onUpgradeNeeded: () => {} });
   return {
     editor,
     projects: projectsApi,
@@ -79,7 +78,6 @@ function buildModules() {
 
 // ---- tabs ------------------------------------------------------------------------------------------
 async function switchTab(name, { fromHash = false } = {}) {
-  name = normalizeTab(name);
   if (!TABS.includes(name)) name = DEFAULT_TAB;
   if (name === activeTab) return;
 
@@ -112,16 +110,9 @@ async function switchTab(name, { fromHash = false } = {}) {
 
 // ---- sign-in state --------------------------------------------------------------------------------------
 /** Asks the database whether this account is an admin. Never trusts the browser. */
-async function checkAdmin(user) {
+async function checkAdmin() {
   const { data, error } = await client.rpc('portfolio_admin_status');
-  if (!error) return { isAdmin: Boolean(data?.[0]?.is_admin), legacy: false };
-
-  if (isMissingFunction(error)) {
-    // Migrations not applied yet: fall back to the old single-email gate so the
-    // dashboard still opens. Row Level Security still protects every write.
-    const allowed = Boolean(config.adminEmail) && user.email?.toLowerCase() === config.adminEmail.toLowerCase();
-    return { isAdmin: allowed, legacy: true };
-  }
+  if (!error) return Boolean(data?.[0]?.is_admin);
   throw error;
 }
 
@@ -142,13 +133,12 @@ async function acceptSessionUser(user) {
   if (activeUserId === user.id || verifyingUserId === user.id) return; // refresh / duplicate event
 
   verifyingUserId = user.id;
-  let verdict;
+  let isAdmin;
   try {
-    verdict = await checkAdmin(user);
+    isAdmin = await checkAdmin();
   } finally {
     verifyingUserId = null;
   }
-  const { isAdmin, legacy } = verdict;
   if (!isAdmin) {
     activeUserId = null;
     setView(false);
@@ -165,11 +155,10 @@ async function acceptSessionUser(user) {
   expiredShown = false;
   showAuthStatus('');
   $('#userEmail').textContent = user.email || '';
-  $('#upgradeBanner').hidden = !legacy;
   setView(true);
 
   modules ||= buildModules();
-  const startTab = normalizeTab(location.hash.replace('#', ''));
+  const startTab = location.hash.replace('#', '');
   activeTab = null;
   await switchTab(TABS.includes(startTab) ? startTab : DEFAULT_TAB);
   await modules.projects.load();

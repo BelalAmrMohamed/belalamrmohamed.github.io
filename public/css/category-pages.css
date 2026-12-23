@@ -59,3 +59,19 @@
 @media (max-width: 600px) { .cmp-preview { height: 28rem; } .cmp-search input { min-width: 0; width: 100%; } }
 
 .cmp-admin-preview { margin-top: 1rem; }
+
+/* ---- Work detail pages ---- */
+.detail-back { margin: 0 0 2rem; font-size: 1.5rem; }
+.detail-back a { text-decoration: none; opacity: .8; }
+.detail-back a:hover { opacity: 1; text-decoration: underline; }
+.detail-head { margin-bottom: 3rem; }
+.detail-eyebrow { margin: 0 0 .8rem; font-size: 1.3rem; text-transform: uppercase; letter-spacing: .14em; opacity: .7; }
+.detail-summary { max-width: 68ch; white-space: pre-line; }
+.detail-actions { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 2rem; }
+.detail-cover { margin: 0 0 3.6rem; }
+.detail-cover img { display: block; width: 100%; max-height: 70vh; object-fit: cover; border-radius: 8px; }
+.detail-section { margin-top: 4rem; }
+.detail-section h2 { margin: 0 0 1.6rem; }
+.detail-video { width: 100%; max-height: 72vh; border-radius: 8px; background: #000; }
+.detail-gallery { margin-top: 0; }
+.detail-cmp-panel { margin-top: 1.4rem; }

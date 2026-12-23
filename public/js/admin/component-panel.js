@@ -22,7 +22,7 @@ export function initComponentPanel({ getProject }) {
     const mine = ++generation;
     try {
       const rows = await run(() => client.from('portfolio_component_variants')
-        .select('id, format, entry_file, preview_path, dependencies, sort_order').eq('portfolio_project_id', projectId));
+        .select('id, format, entry_file, dependencies, sort_order').eq('portfolio_project_id', projectId));
       const ids = rows.map((r) => r.id);
       const files = ids.length ? await run(() => client.from('portfolio_component_files')
         .select('id, variant_id, path, source, is_entry, sort_order').in('variant_id', ids)) : [];
@@ -49,7 +49,7 @@ export function initComponentPanel({ getProject }) {
     const rows = sourceFiles(existing?.files || []).map((f) => ({ id: f.id, path: f.path, source: f.source, is_entry: f.is_entry }));
     if (!rows.length) rows.push({ id: null, path: format === 'react_ts_tailwind' ? 'src/Component.tsx' : 'index.html', source: '', is_entry: true });
 
-    const preview = { value: existing?.row.preview_path || '' }; // legacy path, kept as is
+    const preview = { value: '' };
     const previewText = h('textarea', { rows: 8, spellcheck: false, class: 'cmp-admin-source', 'aria-label': `${FORMATS[format].label} preview page`,
       placeholder: format === 'html_css_js' ? 'Optional. Leave empty to build the preview from your HTML/CSS/JS files.' : 'Paste one self-contained HTML page that shows the component (for example Tailwind CDN + the compiled component).' }, previewRow?.source || '');
     const previewHost = h('div', { class: 'cmp-admin-preview' });
@@ -81,7 +81,6 @@ export function initComponentPanel({ getProject }) {
       try {
         const variantRow = await run(() => client.from('portfolio_component_variants').upsert({
           portfolio_project_id: projectId, format,
-          preview_path: validatePreviewPath(preview.value).value,
           dependencies: parseDependencies(deps.value).value,
           entry_file: draftFiles.find((f) => f.is_entry).path,
           build_state: (previewText.value.trim() || format === 'html_css_js') ? 'built' : 'none',

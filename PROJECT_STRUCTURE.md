@@ -55,36 +55,45 @@ Belal Amr Mohamed/
 │   │
 │   └── sign-in-page-template.md
 │
-├── api/ [73.47 KB, 1527 LOC]
+├── api/ [75.69 KB, 1589 LOC]
 │   ├── ai-agent/ [58.96 KB, 1248 LOC]
 │   │   ├── _keyPool.js
 │   │   ├── _providerClients.js
 │   │   ├── _tools.js
 │   │   └── chat.js
 │   │
+│   ├── deploy/ [2.22 KB, 62 LOC]
+│   │   └── rebuild.js
+│   │
 │   └── youtube/ [14.52 KB, 279 LOC]
 │       ├── _youtube.js
 │       └── sync.js
 │
-├── docs/ [102.28 KB, 1926 LOC]
+├── docs/ [104.27 KB, 1940 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
 │   │   └── Bento Card.md
 │   │
-│   ├── plans/ [52.02 KB, 466 LOC]
+│   ├── plans/ [57.06 KB, 498 LOC]
 │   │   ├── portfolio-platform-upgrade-plan.md
 │   │   └── portfolio-platform-upgrade-progress.md
 │   │
-│   ├── HANDOFF.md
 │   └── issues.md
 │
-├── public/ [3.42 MB, 32877 LOC]
+├── public/ [3.46 MB, 33481 LOC]
+│   ├── apps-tools/ [7.74 KB, 122 LOC]
+│   │   ├── clipbook/ [3.89 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   └── os-projects-maui-winforms/ [3.86 KB, 61 LOC]
+│   │       └── index.html
+│   │
 │   ├── assets/ [26.59 KB, 0 LOC]
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [147.71 KB, 6187 LOC]
+│   ├── css/ [158.97 KB, 6355 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── styles.css
@@ -132,8 +141,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.png
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [439.88 KB, 5708 LOC]
-│   │   ├── admin/ [152.64 KB, 3388 LOC]
+│   ├── js/ [456.93 KB, 6189 LOC]
+│   │   ├── admin/ [154.67 KB, 3428 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -152,12 +161,14 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [45.83 KB, 1073 LOC]
+│   │   ├── site/ [60.1 KB, 1493 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
 │   │   │   ├── components-page.js
+│   │   │   ├── detail-page.js
 │   │   │   ├── graphics-page.js
+│   │   │   ├── item-path.js
 │   │   │   ├── nav.js
 │   │   │   ├── portfolio-repo.js
 │   │   │   ├── shell.js
@@ -169,10 +180,6 @@ Belal Amr Mohamed/
 │   │   ├── plugins.js
 │   │   ├── portfolio.js
 │   │   └── site-config.js
-│   │
-│   ├── previews/ [23.37 KB, 609 LOC]
-│   │   └── sign-in-page/ [23.37 KB, 609 LOC]
-│   │       └── index.html
 │   │
 │   ├── screenshots/ [175.11 KB, 0 LOC]
 │   │   ├── screenshot-desktop.png
@@ -227,6 +234,25 @@ Belal Amr Mohamed/
 │   │       ├── supabaseClientRegistry.js
 │   │       └── userLevel.js
 │   │
+│   ├── websites/ [22.51 KB, 370 LOC]
+│   │   ├── ala-rufuf-al-masajid/ [3.71 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── basmagi-exams-platform/ [3.6 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── encryption-methods/ [3.41 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── mr-amr-mohamed/ [3.73 KB, 63 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── number-systems-website/ [3.82 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   └── rihlat-fi-al-sira/ [4.23 KB, 63 LOC]
+│   │       └── index.html
+│   │
 │   ├── admin.html
 │   ├── android-chrome-192x192.png
 │   ├── android-chrome-512x512.png
@@ -246,17 +272,19 @@ Belal Amr Mohamed/
 │   ├── sitemap.xml
 │   ├── ui-components.html
 │   ├── videos.html
-│   └── websites.html
+│   ├── websites.html
+│   └── work-detail.html
 │
-├── scripts/ [40.35 KB, 1105 LOC]
+├── scripts/ [49.83 KB, 1324 LOC]
+│   ├── build-item-pages.mjs
 │   ├── commit.js
 │   ├── git-changes.js
 │   ├── map.js
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [109.73 KB, 2614 LOC]
-│   ├── migrations/ [61.18 KB, 1382 LOC]
+├── supabase/ [115.8 KB, 2756 LOC]
+│   ├── migrations/ [65.69 KB, 1504 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -268,9 +296,11 @@ Belal Amr Mohamed/
 │   │   ├── 20261119000100_portfolio_work_types_and_media.sql
 │   │   ├── 20261119000200_portfolio_backfill_work_types.sql
 │   │   ├── 20261120000100_portfolio_videos_bucket.sql
-│   │   └── 20261120000200_portfolio_classify_unclassified.sql
+│   │   ├── 20261120000200_portfolio_classify_unclassified.sql
+│   │   ├── 20261223000100_portfolio_backfill_covers_and_preview.sql
+│   │   └── 20261223000200_portfolio_retire_featured_and_preview_path.sql
 │   │
-│   ├── rollbacks/ [6.35 KB, 112 LOC]
+│   ├── rollbacks/ [7.29 KB, 132 LOC]
 │   │   ├── 20261018000100_rollback.sql
 │   │   ├── 20261018000200_rollback.sql
 │   │   ├── 20261018000300_rollback.sql
@@ -280,6 +310,8 @@ Belal Amr Mohamed/
 │   │   ├── 20261119000200_rollback.sql
 │   │   ├── 20261120000100_rollback.sql
 │   │   ├── 20261120000200_rollback.sql
+│   │   ├── 20261223000100_rollback.sql
+│   │   ├── 20261223000200_rollback.sql
 │   │   └── README.md
 │   │
 │   ├── config.toml
@@ -287,9 +319,10 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [14.94 KB, 232 LOC]
+└── tests/ [17.39 KB, 289 LOC]
     ├── asset-model.test.mjs
     ├── component-model.test.mjs
+    ├── item-path.test.mjs
     └── youtube-sync.test.mjs
 ```
 
@@ -299,14 +332,14 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 32877 |
+| `public` | 33481 |
 | `Animated UI Components` | 20031 |
-| `supabase` | 2614 |
-| `docs` | 1926 |
-| `api` | 1527 |
-| `scripts` | 1105 |
-| `(root)` | 494 |
-| `tests` | 232 |
+| `supabase` | 2756 |
+| `docs` | 1940 |
+| `api` | 1589 |
+| `scripts` | 1324 |
+| `(root)` | 492 |
+| `tests` | 289 |
 
 ### Top 10 Largest Code Files
 
@@ -321,24 +354,24 @@ Belal Amr Mohamed/
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown.js` | 2389 |
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown-css.js` | 1280 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/admin.html` | 986 |
+| `public/css/admin-dashboard.css` | 1018 |
 
 ### Code Files
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 110 | 36846 | 1.78 MB |
-| .sql | 25 | 2240 | 96.09 KB |
-| .md | 12 | 2994 | 144.91 KB |
-| .css | 11 | 14488 | 365.83 KB |
-| .html | 10 | 2999 | 132.75 KB |
-| .json | 4 | 77 | 16.26 KB |
-| .mjs | 4 | 594 | 28.96 KB |
+| .js | 113 | 37392 | 1.8 MB |
+| .sql | 29 | 2382 | 102.16 KB |
+| .html | 18 | 2951 | 144.86 KB |
+| .css | 11 | 14656 | 377.1 KB |
+| .md | 11 | 3008 | 147.25 KB |
+| .mjs | 6 | 870 | 40.88 KB |
+| .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.91 KB |
-| .xml | 1 | 36 | 1.01 KB |
+| .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **181** | **60806** | **2.56 MB** |
+| **Total** | **197** | **61902** | **2.63 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -350,5 +383,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 100.13 KB |
 | **Total** | **43** | **2.05 MB** |
 
-**Grand Total Files:** 224  
-**Total Repository Size:** 4.61 MB
+**Grand Total Files:** 240  
+**Total Repository Size:** 4.67 MB

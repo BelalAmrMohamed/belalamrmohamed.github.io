@@ -863,3 +863,155 @@ form.modal-body .modal-actions { padding: 0.75rem 0 0.5rem; }
 @keyframes authspin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .auth-splash .spinner { animation: none; } }
 @media (max-width: 900px) { .nav-group { display: none; } .dashboard-nav { display: flex; gap: .4rem; overflow-x: auto; } .dashboard-nav ul { display: flex; gap: .4rem; width: max-content; } .nav-ico { width: 16px; height: 16px; } }
+
+/* ---- admin redesign part 2: editor sections, sticky save bars, panels ---- */
+.panel-intro { margin: -0.75rem 0 1.25rem; max-width: 44rem; }
+
+/* Project editor sections */
+.editor-form { display: grid; gap: 1.15rem; }
+.editor-section {
+  display: grid; gap: 1rem; margin: 0; padding: 1.25rem 1.35rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--card); min-width: 0;
+}
+.editor-section-legend {
+  float: left; width: 100%; padding: 0; margin: 0;
+  font-family: var(--font-serif); font-size: 1.15rem; font-weight: 500;
+  letter-spacing: -0.015em; color: #ffffff;
+}
+.editor-section-desc {
+  margin: -0.55rem 0 0.15rem; font-size: 0.82rem; color: var(--muted-foreground); line-height: 1.45;
+}
+.image-url-field { display: grid; gap: 0.35rem; margin-top: 0.25rem; }
+.publish-toggle {
+  min-height: 2.5rem; padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: #0e0f12;
+}
+.publish-toggle:hover { border-color: rgba(255, 255, 255, 0.18); }
+
+/* Sticky save bar (editor + settings) */
+.editor-save-bar {
+  position: sticky; bottom: 1rem; z-index: 24;
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; flex-wrap: wrap;
+  padding: 0.8rem 1.15rem; border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(19, 20, 23, 0.94);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+}
+.save-bar-state {
+  font-size: 0.85rem; font-weight: 550; color: var(--muted-foreground);
+  display: inline-flex; align-items: center; gap: 0.45rem;
+}
+.save-bar-state::before {
+  content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%;
+  background: var(--success); flex: none;
+}
+.save-bar-state[data-state="dirty"] { color: var(--warn); }
+.save-bar-state[data-state="dirty"]::before { background: var(--warn); }
+.save-bar-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+
+/* Settings group refinement */
+.settings-form { max-width: 56rem; gap: 1.25rem; }
+.settings-group {
+  padding: 1.25rem 1.35rem;
+  border-left: 3px solid var(--success) !important;
+}
+.settings-group.is-private {
+  border-left: 3px solid var(--accent-yellow) !important;
+}
+.settings-group legend {
+  float: left; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0 0 0.75rem; margin: 0 0 0.25rem; border-bottom: 1px solid var(--border);
+  font-family: var(--font-serif); font-size: 1.15rem; font-weight: 500; color: #ffffff;
+}
+.settings-group > .field { clear: both; }
+
+/* AI Assistant knowledge cards */
+.card-head-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;
+  margin-bottom: 0.35rem;
+}
+.card-head-row h3 { margin: 0; }
+.fact-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem;
+  margin: 1rem 0 0.75rem;
+}
+.fact-tile {
+  display: grid; gap: 0.15rem; padding: 0.85rem 0.9rem;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) - 1px);
+  background: #0e0f12; min-width: 0;
+}
+.fact-tile strong {
+  font-family: var(--font-serif); font-size: 1.6rem; font-weight: 500;
+  line-height: 1.15; color: #ffffff; font-variant-numeric: tabular-nums;
+}
+.fact-tile span { font-size: 0.8rem; font-weight: 600; color: #e4e4e7; }
+.fact-tile small { font-size: 0.72rem; color: var(--muted-foreground); }
+
+/* Admins two-column layout */
+.admins-layout {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 0.95fr);
+  gap: 1.25rem; align-items: start;
+}
+.admins-list-col { min-width: 0; }
+.admins-list { margin: 0; }
+.admin-item {
+  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center; gap: 0.9rem; padding: 0.95rem 1.15rem;
+}
+.admin-avatar {
+  width: 2.5rem; height: 2.5rem; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent-yellow-dim); color: var(--accent-yellow);
+  border: 1px solid rgba(234, 190, 124, 0.3);
+  font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em;
+}
+.admin-main { display: grid; gap: 0.15rem; min-width: 0; }
+.admin-email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.badge-public-quiet {
+  color: var(--success); background: var(--success-bg); border-color: rgba(74, 222, 128, 0.3);
+}
+.admin-add { margin-top: 0; max-width: none; gap: 0.95rem; }
+
+/* Activity timeline refinement */
+.activity-list {
+  position: relative; gap: 0.6rem;
+  padding-inline-start: 0.5rem;
+}
+.activity-list::before {
+  content: ""; position: absolute; top: 1rem; bottom: 1rem; inset-inline-start: 1.95rem;
+  width: 1px; background: var(--border); pointer-events: none;
+}
+.activity-item { position: relative; z-index: 1; }
+.activity-item[data-action="insert"] .activity-action,
+.activity-item[data-action="add_admin"] .activity-action {
+  background: var(--success-bg); color: var(--success); border: 1px solid rgba(74, 222, 128, 0.3);
+}
+.activity-item[data-action="update"] .activity-action {
+  background: var(--accent-yellow-dim); color: var(--accent-yellow); border: 1px solid rgba(234, 190, 124, 0.3);
+}
+.activity-item[data-action="delete"] .activity-action,
+.activity-item[data-action="remove_admin"] .activity-action {
+  background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.3);
+}
+.activity-item[data-action="reorder"] .activity-action {
+  background: rgba(56, 189, 248, 0.12); color: var(--info); border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+/* Responsive rules for redesigned panels (including 360px) */
+@media (max-width: 960px) {
+  .admins-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .editor-section { padding: 1rem; }
+  .editor-save-bar { bottom: 0.5rem; padding: 0.7rem 0.9rem; }
+  .save-bar-actions { width: 100%; }
+  .save-bar-actions .btn { flex: 1 1 auto; }
+  .fact-grid { grid-template-columns: 1fr; }
+  .admin-item { grid-template-columns: 2.25rem minmax(0, 1fr); }
+  .admin-item > .btn { grid-column: 1 / -1; justify-self: start; }
+  .activity-list { padding-inline-start: 0; }
+  .activity-list::before { display: none; }
+}

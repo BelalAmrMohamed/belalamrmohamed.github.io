@@ -27,10 +27,13 @@ export function initAdmins() {
       const onlyOne = admins.length === 1;
       const blocked = admin.is_me || onlyOne;
       const why = admin.is_me ? 'You cannot remove your own access.' : 'The last admin cannot be removed.';
+      const initials = (admin.email || '?').slice(0, 2).toUpperCase();
       return h('li', { class: 'admin-item dashboard-card' },
+        h('div', { class: 'admin-avatar', 'aria-hidden': 'true' }, initials),
         h('div', { class: 'admin-main' },
-          h('strong', {}, admin.email),
-          admin.is_me ? h('span', { class: 'badge' }, 'You') : null,
+          h('div', { class: 'admin-email-row' },
+            h('strong', {}, admin.email),
+            admin.is_me ? h('span', { class: 'badge badge-public-quiet' }, 'You') : null),
           h('span', { class: 'hint' }, admin.added_at
             ? `Added ${formatDateTime(admin.added_at)}${admin.added_by ? ` by ${admin.added_by}` : ''}`
             : 'Original admin')),

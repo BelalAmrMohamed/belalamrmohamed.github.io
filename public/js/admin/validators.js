@@ -120,7 +120,6 @@ export function validateProject(raw) {
       project_url: projectUrl,
       github_url: githubUrl,
       status,
-      featured: status === 'featured',
       is_published: Boolean(raw?.is_published),
     },
   };

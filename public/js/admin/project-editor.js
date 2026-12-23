@@ -84,13 +84,17 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
   };
   function applyTypeLayout(workType) {
     const cfg = TYPE_FIELDS[workType] || { url: 'Project URL', github: 'GitHub URL' };
+    let visibleCount = 0;
     for (const [key, id, labelFor] of [['url', 'projectUrl', 'projectUrl'], ['github', 'projectGithub', 'projectGithub']]) {
       const field = el(id).closest('.field');
       if (!field) continue;
       field.hidden = cfg[key] === null;
+      if (!field.hidden) visibleCount += 1;
       const label = field.querySelector(`label[for="${labelFor}"]`);
       if (label && cfg[key]) label.textContent = cfg[key];
     }
+    const linksSection = el('linksSection');
+    if (linksSection) linksSection.hidden = visibleCount === 0;
   }
   let assetsKey = '';
   function refreshAssets(force = false) {
@@ -290,7 +294,15 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
   }, 60);
 
   function syncDirtyBadge() {
-    $('#dirtyBadge').hidden = !isDirty();
+    const dirty = isDirty();
+    $('#dirtyBadge').hidden = !dirty;
+    const barState = el('editorSaveState');
+    if (barState) {
+      barState.textContent = dirty
+        ? 'You have unsaved changes'
+        : editing ? 'All changes saved' : 'Ready to create';
+      barState.dataset.state = dirty ? 'dirty' : 'clean';
+    }
   }
 
   // ---- open / close -----------------------------------------------------------------------------------------------
@@ -382,6 +394,15 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
       baseline = snapshot(); // so closing does not ask about discarding
       saving = false;
       toast(wasNew ? 'Project created.' : 'Project saved.', { kind: 'success' });
+      // Best-effort deploy hook so static work detail pages rebuild on Vercel.
+      client.auth.getSession().then(({ data }) => {
+        const token = data?.session?.access_token;
+        if (!token) return;
+        fetch('/api/deploy/rebuild', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+        }).catch(() => {});
+      }).catch(() => {});
       await close({ force: true });
       await onSaved(rows[0]?.id);
       // A new graphic case needs its id before images can be attached: reopen it.

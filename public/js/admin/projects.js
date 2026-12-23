@@ -481,7 +481,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
       details: summarize(picked),
       confirmLabel: 'Archive',
     });
-    if (ok) await bulkUpdate({ status: 'archived', featured: false }, 'Archived');
+    if (ok) await bulkUpdate({ status: 'archived' }, 'Archived');
   }
 
   async function remove(list) {

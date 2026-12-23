@@ -1,7 +1,8 @@
 // Renders a work-type category page (Websites, Apps & Tools).
 // Titles/summaries are written with textContent only (never innerHTML).
-import { fetchWorks, fetchSettings, safeUrl, WORK_TYPES } from './portfolio-repo.js';
+import { fetchWorks, fetchCoverUrls, fetchSettings, safeUrl, WORK_TYPES } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
+import { itemUrl } from './item-path.js';
 
 renderShell();
 
@@ -24,7 +25,7 @@ function card(work) {
   open.className = 'work-card__open';
   open.addEventListener('click', () => showDetails(work, open));
 
-  const imgUrl = safeUrl(work.image_url, { allowRelative: true });
+  const imgUrl = safeUrl(work.cover_url, { allowRelative: true });
   const pic = document.createElement('div');
   pic.className = 'work-card__pic';
   if (imgUrl) {
@@ -57,7 +58,7 @@ function showDetails(work, trigger) {
   const body = dialog.querySelector('[data-dialog-body]');
   body.replaceChildren();
 
-  const imgUrl = safeUrl(work.image_url, { allowRelative: true });
+  const imgUrl = safeUrl(work.cover_url, { allowRelative: true });
   if (imgUrl) {
     const img = document.createElement('img');
     img.src = imgUrl;
@@ -73,6 +74,14 @@ function showDetails(work, trigger) {
 
   const actions = document.createElement('p');
   actions.className = 'work-dialog__actions';
+  const detailHref = itemUrl(work);
+  if (detailHref) {
+    const a = document.createElement('a');
+    a.className = 'btn btn--primary';
+    a.href = detailHref;
+    a.textContent = 'View full page';
+    actions.appendChild(a);
+  }
   [[work.project_url, 'Open project'], [work.github_url, 'Source on GitHub']].forEach(([url, label]) => {
     const href = safeUrl(url);
     if (!href) return;
@@ -96,8 +105,10 @@ async function load() {
   setStatus('Loading…');
   try {
     const works = await fetchWorks({ workType });
-    grid.replaceChildren(...works.map(card));
-    setStatus(works.length ? '' : `${WORK_TYPES[workType].label} will appear here soon.`);
+    const covers = await fetchCoverUrls(works.map((w) => w.id)).catch(() => ({}));
+    const withCovers = works.map((w) => ({ ...w, cover_url: covers[w.id] || null }));
+    grid.replaceChildren(...withCovers.map(card));
+    setStatus(withCovers.length ? '' : `${WORK_TYPES[workType].label} will appear here soon.`);
   } catch (error) {
     console.error('Failed to load works', error);
     setStatus('This section is temporarily unavailable. Please try again later.');

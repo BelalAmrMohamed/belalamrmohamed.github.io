@@ -12,7 +12,7 @@ export const WORK_TYPES = Object.freeze({
 });
 
 const WORK_COLUMNS =
-  'id, title, summary, category, project_url, github_url, image_url, featured, status, work_type, slug, sort_order, created_at';
+  'id, title, summary, category, project_url, github_url, status, work_type, slug, sort_order, created_at';
 
 let clientPromise = null;
 
@@ -53,7 +53,7 @@ export async function fetchWorks({ workType = null, featuredOnly = false, limit 
     .eq('is_published', true)
     .neq('status', 'archived');
   if (workType) query = query.eq('work_type', workType);
-  if (featuredOnly) query = query.eq('featured', true);
+  if (featuredOnly) query = query.eq('status', 'featured');
   const { data, error } = await query
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false })
@@ -110,13 +110,30 @@ export async function fetchSettings(keys) {
   return Object.fromEntries((data || []).map(({ key, value }) => [key, value]));
 }
 
+// Attaches resolved cover_url from portfolio_assets in one bounded query (no N+1).
+export async function fetchCoverUrls(projectIds) {
+  if (!projectIds.length) return {};
+  const byProject = await fetchAssetsFor(projectIds);
+  const covers = {};
+  for (const [id, assets] of Object.entries(byProject)) {
+    const imgs = assets.filter((a) => a.media_kind === 'image');
+    const cover = imgs.find((a) => a.role === 'cover')
+      || imgs.find((a) => a.role === 'opengraph')
+      || imgs.find((a) => a.role === 'poster')
+      || imgs[0];
+    const url = cover ? assetUrl(cover) : null;
+    if (url) covers[id] = url;
+  }
+  return covers;
+}
+
 // Published components: variants and their source files in two bounded queries (no N+1).
 export async function fetchComponentVariants(projectIds) {
   if (!projectIds.length) return {};
   const client = await getClient();
   const { data: variants, error } = await client
     .from('portfolio_component_variants')
-    .select('id, portfolio_project_id, format, entry_file, preview_path, dependencies, build_state, sort_order')
+    .select('id, portfolio_project_id, format, entry_file, dependencies, build_state, sort_order')
     .in('portfolio_project_id', projectIds)
     .order('sort_order', { ascending: true });
   if (error) throw error;

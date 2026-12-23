@@ -3,7 +3,7 @@
 // channels. The player loads on click, from youtube-nocookie.com.
 // Section 2: videos edited for others and uploaded in the admin (portfolio_assets,
 // role edited_video). Plain <video controls preload="metadata">, no autoplay.
-import { getClient, fetchWorks, fetchAssetsFor, assetUrl, safeUrl } from './portfolio-repo.js';
+import { getClient, fetchWorks, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
 
 renderShell();
@@ -84,7 +84,7 @@ function editedCard(work, assets) {
   player.preload = 'metadata';
   player.playsInline = true;
   player.setAttribute('aria-label', work.title);
-  const posterUrl = (poster && assetUrl(poster)) || safeUrl(work.image_url, { allowRelative: true });
+  const posterUrl = poster && assetUrl(poster);
   if (posterUrl) player.poster = posterUrl;
   player.src = src;
   pic.appendChild(player);

@@ -433,12 +433,6 @@
       </div>
     </header>
 
-    <div id="upgradeBanner" class="banner banner-warn" role="status" hidden>
-      <strong>Database upgrade pending.</strong>
-      Reordering, admin management, the activity log and AI statistics need the latest migrations in
-      <code>supabase/migrations/</code>. Everything else keeps working.
-    </div>
-
     <div class="dashboard-shell">
       <nav class="dashboard-nav" aria-label="Dashboard sections">
         <p class="nav-group">Work</p>
@@ -448,7 +442,6 @@
           <li><button type="button" class="nav-btn" data-tab="w-graphic_case"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.8 2-1.8 0-1-.7-1.4-.7-2.2 0-.9.7-1.5 1.6-1.5H17a4 4 0 0 0 4-4C21 6.7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span class="nav-label">Graphic Designs</span></button></li>
           <li><button type="button" class="nav-btn" data-tab="w-ui_component"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg><span class="nav-label">UI Components</span></button></li>
           <li><button type="button" class="nav-btn" data-tab="w-edited_video"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg><span class="nav-label">Edited Videos</span></button></li>
-          <li id="navUnclassified" hidden><button type="button" class="nav-btn" data-tab="w-none"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3"/></svg><span class="nav-label">Needs a type</span><span id="navUnclassifiedCount" class="nav-count"></span></button></li>
         </ul>
         <p class="nav-group">Channels</p>
         <ul>
@@ -585,52 +578,57 @@
 
             <div class="editor-grid">
               <div class="editor-main">
-              <form id="projectForm" class="dashboard-card dashboard-form" novalidate>
+              <form id="projectForm" class="editor-form" novalidate>
                 <p id="formErrorSummary" class="form-summary" role="alert" hidden></p>
                 <input id="projectId" type="hidden">
 
-                <div class="dashboard-form-row">
-                  <div class="field">
-                    <div class="label-row"><label class="label" for="projectTitle">Project title <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectTitle" data-max="120"></span></div>
-                    <input class="input" id="projectTitle" type="text" maxlength="140" required aria-required="true" aria-describedby="projectTitleError" autocomplete="off">
-                    <p class="field-error" id="projectTitleError" hidden></p>
+                <fieldset class="dashboard-card editor-section">
+                  <legend class="editor-section-legend">Details</legend>
+                  <p class="editor-section-desc">Title, classification, and the description shown on cards and detail views.</p>
+                  <div class="dashboard-form-row">
+                    <div class="field">
+                      <div class="label-row"><label class="label" for="projectTitle">Project title <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectTitle" data-max="120"></span></div>
+                      <input class="input" id="projectTitle" type="text" maxlength="140" required aria-required="true" aria-describedby="projectTitleError" autocomplete="off">
+                      <p class="field-error" id="projectTitleError" hidden></p>
+                    </div>
+                    <div class="field">
+                      <div class="label-row"><label class="label" for="projectCategory">Category <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectCategory" data-max="80"></span></div>
+                      <input class="input" id="projectCategory" type="text" maxlength="100" required aria-required="true" list="categoryOptions" aria-describedby="projectCategoryError" autocomplete="off">
+                      <datalist id="categoryOptions"></datalist>
+                      <p class="field-error" id="projectCategoryError" hidden></p>
+                    </div>
                   </div>
-                  <div class="field">
-                    <div class="label-row"><label class="label" for="projectCategory">Category <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectCategory" data-max="80"></span></div>
-                    <input class="input" id="projectCategory" type="text" maxlength="100" required aria-required="true" list="categoryOptions" aria-describedby="projectCategoryError" autocomplete="off">
-                    <datalist id="categoryOptions"></datalist>
-                    <p class="field-error" id="projectCategoryError" hidden></p>
+                  <div class="dashboard-form-row" id="workTypeRow" hidden>
+                    <div class="field">
+                      <label class="label" for="projectWorkType">Type</label>
+                      <select class="input" id="projectWorkType" aria-describedby="projectWorkTypeError">
+                        <option value="">Not classified (home page only)</option>
+                        <option value="website">Website</option>
+                        <option value="app_tool">App / Tool</option>
+                        <option value="graphic_case">Graphic design</option>
+                        <option value="ui_component">UI component</option>
+                        <option value="edited_video">Edited video</option>
+                      </select>
+                      <p class="field-error" id="projectWorkTypeError" hidden></p>
+                    </div>
+                    <div class="field">
+                      <div class="label-row"><label class="label" for="projectSlug">Slug</label><span class="counter" data-count-for="projectSlug" data-max="80"></span></div>
+                      <input class="input" id="projectSlug" type="text" maxlength="100" aria-describedby="projectSlugError projectSlugHint" autocomplete="off" spellcheck="false">
+                      <p class="hint" id="projectSlugHint">Leave blank to generate from the title.</p>
+                      <p class="field-error" id="projectSlugError" hidden></p>
+                    </div>
                   </div>
-                </div>
-                <div class="dashboard-form-row" id="workTypeRow" hidden>
-                  <div class="field">
-                    <label class="label" for="projectWorkType">Type</label>
-                    <select class="input" id="projectWorkType" aria-describedby="projectWorkTypeError">
-                      <option value="">Not classified (home page only)</option>
-                      <option value="website">Website</option>
-                      <option value="app_tool">App / Tool</option>
-                      <option value="graphic_case">Graphic design</option>
-                      <option value="ui_component">UI component</option>
-                      <option value="edited_video">Edited video</option>
-                    </select>
-                    <p class="field-error" id="projectWorkTypeError" hidden></p>
-                  </div>
-                  <div class="field">
-                    <div class="label-row"><label class="label" for="projectSlug">Slug</label><span class="counter" data-count-for="projectSlug" data-max="80"></span></div>
-                    <input class="input" id="projectSlug" type="text" maxlength="100" aria-describedby="projectSlugError projectSlugHint" autocomplete="off" spellcheck="false">
-                    <p class="hint" id="projectSlugHint">Leave blank to generate from the title.</p>
-                    <p class="field-error" id="projectSlugError" hidden></p>
-                  </div>
-                </div>
 
-                <div class="field">
-                  <div class="label-row"><label class="label" for="projectSummary">Description</label><span class="counter" data-count-for="projectSummary" data-max="1200"></span></div>
-                  <textarea class="input dashboard-textarea" id="projectSummary" maxlength="1500" aria-describedby="projectSummaryError"></textarea>
-                  <p class="field-error" id="projectSummaryError" hidden></p>
-                </div>
+                  <div class="field">
+                    <div class="label-row"><label class="label" for="projectSummary">Description</label><span class="counter" data-count-for="projectSummary" data-max="1200"></span></div>
+                    <textarea class="input dashboard-textarea" id="projectSummary" maxlength="1500" aria-describedby="projectSummaryError"></textarea>
+                    <p class="field-error" id="projectSummaryError" hidden></p>
+                  </div>
+                </fieldset>
 
-                <fieldset class="field image-field">
-                  <legend class="label">Project image</legend>
+                <fieldset class="dashboard-card editor-section image-field">
+                  <legend class="editor-section-legend">Cover image</legend>
+                  <p class="editor-section-desc">Shown on the portfolio grid and social previews. Drop a file on the thumbnail or paste a link.</p>
                   <div class="image-box">
                     <div class="image-thumb" id="imageThumb">
                       <img id="imagePreview" alt="Selected project image" hidden>
@@ -639,49 +637,62 @@
                     <div class="image-controls">
                       <div class="image-buttons">
                         <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload image</button>
-                        <button id="removeImageBtn" class="btn btn-outline btn-sm" type="button" hidden>Remove image</button>
+                        <button id="removeImageBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove image</button>
                         <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
                       </div>
                       <p id="imageFileNote" class="hint" role="status"></p>
+                      <div class="field image-url-field">
+                        <label class="label" for="projectImage">Or use an image link / site path</label>
+                        <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
+                        <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
+                        <p class="field-error" id="projectImageError" hidden></p>
+                      </div>
                     </div>
                   </div>
-                  <label class="label" for="projectImage">Or use an image link / site path</label>
-                  <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
-                  <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
-                  <p class="field-error" id="projectImageError" hidden></p>
                 </fieldset>
 
-                <div class="dashboard-form-row">
-                  <div class="field">
-                    <label class="label" for="projectUrl">Project URL</label>
-                    <input class="input" id="projectUrl" type="url" maxlength="520" placeholder="https://example.com" aria-describedby="projectUrlError" autocomplete="off">
-                    <p class="field-error" id="projectUrlError" hidden></p>
+                <fieldset class="dashboard-card editor-section" id="linksSection">
+                  <legend class="editor-section-legend">Links</legend>
+                  <p class="editor-section-desc">External destinations for this item. Only links relevant to the selected type are shown.</p>
+                  <div class="dashboard-form-row">
+                    <div class="field">
+                      <label class="label" for="projectUrl">Project URL</label>
+                      <input class="input" id="projectUrl" type="url" maxlength="520" placeholder="https://example.com" aria-describedby="projectUrlError" autocomplete="off">
+                      <p class="field-error" id="projectUrlError" hidden></p>
+                    </div>
+                    <div class="field">
+                      <label class="label" for="projectGithub">GitHub URL</label>
+                      <input class="input" id="projectGithub" type="url" maxlength="520" placeholder="https://github.com/owner/repo" aria-describedby="projectGithubError" autocomplete="off">
+                      <p class="field-error" id="projectGithubError" hidden></p>
+                    </div>
                   </div>
-                  <div class="field">
-                    <label class="label" for="projectGithub">GitHub URL</label>
-                    <input class="input" id="projectGithub" type="url" maxlength="520" placeholder="https://github.com/owner/repo" aria-describedby="projectGithubError" autocomplete="off">
-                    <p class="field-error" id="projectGithubError" hidden></p>
-                  </div>
-                </div>
+                </fieldset>
 
-                <div class="dashboard-form-row dashboard-options">
-                  <div class="field">
-                    <label class="label" for="projectStatus">Status</label>
-                    <select class="input" id="projectStatus">
-                      <option value="featured">Featured</option>
-                      <option value="active">Active</option>
-                      <option value="archived">Archived (hidden from the site)</option>
-                    </select>
+                <fieldset class="dashboard-card editor-section">
+                  <legend class="editor-section-legend">Publishing</legend>
+                  <p class="editor-section-desc">Control whether visitors see this item and whether it is featured on the home page.</p>
+                  <div class="dashboard-form-row dashboard-options">
+                    <div class="field">
+                      <label class="label" for="projectStatus">Status</label>
+                      <select class="input" id="projectStatus">
+                        <option value="featured">Featured</option>
+                        <option value="active">Active</option>
+                        <option value="archived">Archived (hidden from the site)</option>
+                      </select>
+                    </div>
+                    <label class="dashboard-checkbox publish-toggle">
+                      <input id="projectPublished" type="checkbox" checked>
+                      <span>Published on the public portfolio</span>
+                    </label>
                   </div>
-                  <label class="dashboard-checkbox">
-                    <input id="projectPublished" type="checkbox" checked>
-                    <span>Published on the public portfolio</span>
-                  </label>
-                </div>
+                </fieldset>
 
-                <div class="dashboard-actions">
-                  <button id="saveProjectBtn" class="btn btn-default" type="submit">Save project</button>
-                  <button id="cancelEditBtn" class="btn btn-outline" type="button">Cancel</button>
+                <div class="editor-save-bar" role="region" aria-label="Save project">
+                  <span id="editorSaveState" class="save-bar-state" aria-live="polite">All changes saved</span>
+                  <div class="save-bar-actions">
+                    <button id="cancelEditBtn" class="btn btn-outline" type="button">Cancel</button>
+                    <button id="saveProjectBtn" class="btn btn-default" type="submit">Save project</button>
+                  </div>
                 </div>
               </form>
 
@@ -822,18 +833,24 @@
               <h2 id="h-admins" tabindex="-1">Admins</h2>
             </div>
           </header>
-          <p class="hint">Admins can edit everything in this dashboard. Access is granted by the email address of the signed-in account.</p>
-          <div id="adminsState"></div>
-          <ul id="adminsList" class="admins-list" aria-label="Admin accounts"></ul>
-          <form id="adminAddForm" class="dashboard-card admin-add" novalidate>
-            <div class="field">
-              <label class="label" for="adminEmail">Add an admin by email</label>
-              <input class="input" id="adminEmail" type="email" autocomplete="off" placeholder="name@example.com" aria-describedby="adminEmailError adminAddNote">
-              <p class="field-error" id="adminEmailError" hidden></p>
+          <p class="hint panel-intro">Admins can edit everything in this dashboard. Access is granted by the email address of the signed-in account.</p>
+          <div class="admins-layout">
+            <div class="admins-list-col">
+              <div id="adminsState"></div>
+              <ul id="adminsList" class="admins-list" aria-label="Admin accounts"></ul>
             </div>
-            <button id="adminAddBtn" class="btn btn-default" type="submit">Add admin</button>
-            <p id="adminAddNote" class="hint" role="status">Only add addresses you control or trust. Keep “Confirm email” turned on in Supabase Auth, so nobody can sign up with an address they do not own.</p>
-          </form>
+            <form id="adminAddForm" class="dashboard-card admin-add" novalidate>
+              <h3 class="editor-section-legend">Add an admin</h3>
+              <p class="editor-section-desc">Grant full dashboard access to another verified email address.</p>
+              <div class="field">
+                <label class="label" for="adminEmail">Email address</label>
+                <input class="input" id="adminEmail" type="email" autocomplete="off" placeholder="name@example.com" aria-describedby="adminEmailError adminAddNote">
+                <p class="field-error" id="adminEmailError" hidden></p>
+              </div>
+              <button id="adminAddBtn" class="btn btn-default btn-full" type="submit">Add admin</button>
+              <p id="adminAddNote" class="hint" role="status">Only add addresses you control or trust. Keep “Confirm email” turned on in Supabase Auth, so nobody can sign up with an address they do not own.</p>
+            </form>
+          </div>
         </section>
 
         <!-- ================= Activity ================= -->

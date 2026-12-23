@@ -1,5 +1,5 @@
 // Graphic Designs: one card per client/project, dialog shows its labeled assets.
-import { fetchWorks, fetchAssetsFor, assetUrl, safeUrl } from './portfolio-repo.js';
+import { fetchWorks, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
 import { ROLE_LABELS, pickCoverAsset } from './asset-model.js';
 
@@ -16,7 +16,7 @@ const imageAssets = (assets) => (assets || []).filter((a) => a.media_kind === 'i
 
 function coverUrl(work, assets) {
   const hit = pickCoverAsset(imageAssets(assets));
-  return hit ? assetUrl(hit) : safeUrl(work.image_url, { allowRelative: true });
+  return hit ? assetUrl(hit) : null;
 }
 
 function card(work, assets) {

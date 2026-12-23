@@ -1,9 +1,9 @@
 // /ui-components: searchable catalog; detail dialog with format tabs, sandboxed preview and source view.
 // Source is rendered with textContent only. The preview is a prebuilt static page loaded in an iframe
 // with sandbox="allow-scripts" (no allow-same-origin), so it gets an opaque origin and cannot touch this page.
-import { fetchWorks, fetchComponentVariants, safeUrl } from './portfolio-repo.js';
+import { fetchWorks, fetchCoverUrls, fetchComponentVariants, safeUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
-import { FORMATS, languageOf, orderFiles, orderVariants, downloadName, validatePreviewPath, previewDocument, sourceFiles } from './component-model.js';
+import { FORMATS, languageOf, orderFiles, orderVariants, downloadName, previewDocument, sourceFiles } from './component-model.js';
 
 renderShell();
 
@@ -35,7 +35,7 @@ function card(it) {
   open.type = 'button';
   open.setAttribute('aria-label', `Open component: ${it.work.title}`);
   const pic = el('div', 'work-card__pic');
-  const img = safeUrl(it.work.image_url, { allowRelative: true });
+  const img = safeUrl(it.work.cover_url, { allowRelative: true });
   if (img) { const i = el('img'); i.src = img; i.alt = ''; i.loading = 'lazy'; i.addEventListener('error', () => i.remove()); pic.appendChild(i); }
   const text = el('div', 'work-card__text');
   text.append(el('span', 'work-card__cat', it.variants.map((v) => FORMATS[v.format]?.label || v.format).join(' · ')),
@@ -98,14 +98,13 @@ function showVariant(body, variants, index) {
   }
 
   const doc = previewDocument(variant);
-  const preview = validatePreviewPath(variant.preview_path);
-  if (doc || (preview.ok && preview.value)) {
+  if (doc) {
     const frame = el('iframe', 'cmp-preview');
     frame.setAttribute('sandbox', 'allow-scripts'); // deliberately NOT allow-same-origin
     frame.setAttribute('referrerpolicy', 'no-referrer');
     frame.setAttribute('loading', 'lazy');
     frame.title = 'Component preview';
-    if (doc) frame.srcdoc = doc; else frame.src = preview.value;
+    frame.srcdoc = doc;
     body.append(el('h3', 'cmp-h', 'Preview'), frame);
   } else {
     body.appendChild(el('p', 'work-status', 'No live preview for this format yet.'));
@@ -155,8 +154,12 @@ search.addEventListener('input', renderGrid);
 (async function init() {
   try {
     const works = await fetchWorks({ workType: 'ui_component', limit: 100 });
-    const byProject = await fetchComponentVariants(works.map((w) => w.id));
-    items = works.map((work) => ({ work, variants: byProject[work.id] || [] })).filter((it) => it.variants.length);
+    const ids = works.map((w) => w.id);
+    const [byProject, covers] = await Promise.all([
+      fetchComponentVariants(ids),
+      fetchCoverUrls(ids).catch(() => ({})),
+    ]);
+    items = works.map((work) => ({ work: { ...work, cover_url: covers[work.id] || null }, variants: byProject[work.id] || [] })).filter((it) => it.variants.length);
     renderChips();
     renderGrid();
   } catch {

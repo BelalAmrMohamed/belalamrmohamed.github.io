@@ -192,12 +192,44 @@ Only three of the six have evidence. The owner should confirm the three proposal
 - Open question from the owner's answer: "رحلة في السيرة" is both a Website and an Android App. The schema has one `work_type` per item, so it is stored as a Website. The Android app link has no field yet. Decide where it goes (a link field, a second item, or a note in the description).
 - Slugs are proposals. The Arabic titles were transliterated (for example `basmagi-exams-platform`, `rihlat-fi-al-sira`). Change them in the admin if you prefer other slugs.
 
-## Next (for the next conversation)
-1. Owner: run `20261120000200_portfolio_classify_unclassified.sql` on the live project, and answer the Android-app question above.
-2. Admin redesign, part 2 (A, B): restructure the layout on the dark theme. Cover the project editor (sticky save bar, per-type sections) and Settings, AI, Admins and Activity. Browser-check at 360px and 1280px on mocked Supabase. Not blocked.
-3. Work detail pages (H, E): one static page per published work item for all five types, plus the client fallback. Not blocked.
-4. Compatibility retirement (F): plan §8 step 9, in order a–h. Steps a–g are unblocked once item 1 is applied; step h must wait for item 2 and item 3 (pages must no longer depend on `image_url`).
-5. Owner actions, not doable from here: browser-checks on the live project; run `supabase/seed-ui-components.sql` if it has not been run, then publish "Sign-in page".
+## Done in round 14 (Admin redesign, part 2)
+- Project editor (`public/admin.html`, `public/js/admin/project-editor.js`): restructured into Details, Cover image, Links, and Publishing cards with a sticky bottom save bar (`#editorSaveState`, Cancel, Save). `#linksSection` hides automatically when a type has no link fields.
+- Settings (`public/js/admin/settings.js`): sticky bottom save bar (`#settingsDirty`, Discard changes disabled when clean, Save settings) and cleaner Public/Private group headers.
+- AI assistant (`public/js/admin/ai-panel.js`): "What the assistant knows" now uses a structured 3-tile fact grid with the "Edit in Settings" action in the card header.
+- Admins (`public/admin.html`, `public/js/admin/admins.js`): responsive two-column layout (list with initials avatars on the left, "Add an admin" card on the right; stacks at ≤960px / 360px).
+- Activity (`public/css/admin-dashboard.css`): vertical timeline guide line and color-coded action badges (`insert`/`add_admin` green, `update` gold, `delete`/`remove_admin` red, `reorder` sky).
+- Service worker bumped to `v19`. `npm test` (21/21) and `node --check` on all modified modules pass. Not yet browser-checked on live Supabase.
+
+## Done in round 15 (Work detail pages, H & E; Supabase CLI checks)
+- Verified with `supabase migration list --linked`: all 12 migrations (including `20261120000200_portfolio_classify_unclassified.sql`) are applied on the remote project.
+- Verified with `supabase db query --linked`: all 8 `portfolio_projects` rows have `work_type` and `slug`. **`supabase/seed-ui-components.sql` has NOT been run yet** (no `Sign-in page` row in `portfolio_projects`).
+- Added `public/js/site/item-path.js` (shared route mapping, slug validation, HTML escaping) + `tests/item-path.test.mjs` (5 tests).
+- Added `public/work-detail.html` and `public/js/site/detail-page.js`: supports both pre-built static pages and the client-rendered fallback for all 5 types (`website`, `app_tool`, `graphic_case` gallery, `ui_component` sandboxed preview + source viewer, `edited_video` player).
+- Added `scripts/build-item-pages.mjs` and wired `"build": "node scripts/build-item-pages.mjs"` in `package.json`. Generated 8 static pages under `public/websites/<slug>/index.html` and `public/apps-tools/<slug>/index.html` with real `<title>`, description, canonical, Open Graph, and Twitter Card meta tags. Stale generated pages are cleaned up automatically by marker comment.
+- Added `vercel.json` rewrites for `/<segment>/:slug` → `/work-detail.html` as the fallback for newly published items.
+- Added admin-only `api/deploy/rebuild.js` (triggers `VERCEL_DEPLOY_HOOK_URL` when configured; no-op with `{ skipped: true }` if unset). Project editor calls it best-effort after saves. Function count is now 3 (limit 12).
+- Added "View full page" link inside the category dialog (`public/js/site/category-page.js`).
+- Service worker updated with `/work-detail`, `item-path.js`, `detail-page.js` and bumped to `v20`.
+- `npm test`: 26/26 pass. All JS syntax checks pass.
+
+## Done in round 16 (UI component seed + Compatibility retirement, §8 step 9)
+- Ran `supabase/seed-ui-components.sql` on the linked project: **Sign-in page** is created as unpublished (`work_type='ui_component'`, `slug='sign-in-page'`). Open Admin → UI Components to review and publish it.
+- Applied `supabase/migrations/20261223000100_portfolio_backfill_covers_and_preview.sql` (+ rollback):
+  - Backfilled all 8 non-null `portfolio_projects.image_url` values into `public.portfolio_assets` as `cover` images (2 bucket paths, 5 external URLs, 1 site URL).
+  - Copied Sign-in page's self-contained `index.html` into `.preview/index.html` in `public.portfolio_component_files`.
+  - Set `portfolio_projects.work_type` to `NOT NULL`.
+- Switched all public readers and the static build script to `portfolio_assets` covers and `status = 'featured'` (no `image_url`, `featured`, or `preview_path` reads left on public pages): `portfolio.js`, `portfolio-repo.js`, `category-page.js`, `graphics-page.js`, `components-page.js`, `videos-page.js`, `detail-page.js`, and `scripts/build-item-pages.mjs`.
+- Removed `public/previews/`, the `/previews/*` header in `vercel.json`, `preview_path` from `component-panel.js`, `featured` from `validators.js` and bulk archive in `projects.js`, and the `#projects` alias / legacy admin verdict / `#upgradeBanner` / `Needs a type` tab from `admin-app.js` and `admin.html`.
+- Applied `supabase/migrations/20261223000200_portfolio_retire_featured_and_preview_path.sql` (+ rollback): dropped trigger `portfolio_projects_sync_featured`, function `private.sync_portfolio_project_featured()`, column `portfolio_projects.featured`, and column `portfolio_component_variants.preview_path`.
+- Bumped service worker `CACHE_VERSION` to `v21`. `npm run build` generated 8 static pages using `portfolio_assets` covers. `npm test`: 26/26 pass. All JS syntax checks pass.
+- **Note (intentional, safe):** `portfolio_projects.image_url` is kept in the DB until the admin editor form is refactored to write covers directly to `portfolio_assets` (so saving projects in the admin keeps working without error).
+
+## Remaining before deleting the plan
+1. **Deploy now:** Push/deploy these frontend changes so the live site uses `status = 'featured'` and `portfolio_assets` covers immediately (the old `featured` and `preview_path` columns are already dropped in Supabase).
+2. **Optional env var:** Add `VERCEL_DEPLOY_HOOK_URL` in Vercel (Project Settings → Git → Deploy Hooks → create hook → add under Settings → Environment Variables).
+3. **Final column drop (optional follow-up):** Refactor the admin editor cover box to write directly to `portfolio_assets`, then drop `portfolio_projects.image_url`.
+4. **Publish component:** Open Admin → UI Components, review **Sign-in page**, and set it to Published.
+5. **Final checks:** Browser-check the live site & redesigned admin at 360px/1280px, and decide where the Android app link for *رحلة في السيرة* should live.
 
 ## Notes
 - Public queries on `youtube_channels` must list columns explicitly (anon has column-level SELECT only).

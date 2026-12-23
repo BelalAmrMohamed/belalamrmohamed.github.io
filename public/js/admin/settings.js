@@ -58,10 +58,11 @@ export function initSettings() {
             h('p', { class: 'field-error', id: `${id}-error`, hidden: true }));
         })));
     }
-    form.append(h('div', { class: 'dashboard-actions' },
-      h('button', { id: 'saveSettingsBtn', class: 'btn btn-default', type: 'submit' }, 'Save settings'),
-      h('button', { id: 'resetSettingsBtn', class: 'btn btn-outline', type: 'button', onclick: () => fill(baseline) }, 'Discard changes'),
-      h('span', { id: 'settingsDirty', class: 'badge badge-warn', hidden: true }, 'Unsaved changes')));
+    form.append(h('div', { class: 'editor-save-bar settings-save-bar', role: 'region', 'aria-label': 'Save settings' },
+      h('span', { id: 'settingsDirty', class: 'save-bar-state', 'aria-live': 'polite' }, 'All settings saved'),
+      h('div', { class: 'save-bar-actions' },
+        h('button', { id: 'resetSettingsBtn', class: 'btn btn-outline', type: 'button', onclick: () => fill(baseline) }, 'Discard changes'),
+        h('button', { id: 'saveSettingsBtn', class: 'btn btn-default', type: 'submit' }, 'Save settings'))));
   }
 
   function updateCounters() {
@@ -72,7 +73,14 @@ export function initSettings() {
       counter.textContent = `${length}/${field.max}`;
       counter.dataset.state = length > field.max ? 'over' : length >= field.max * 0.9 ? 'near' : 'ok';
     }
-    $('#settingsDirty').hidden = !isDirty();
+    const dirty = isDirty();
+    const state = $('#settingsDirty');
+    if (state) {
+      state.textContent = dirty ? 'You have unsaved changes' : 'All settings saved';
+      state.dataset.state = dirty ? 'dirty' : 'clean';
+    }
+    const resetBtn = $('#resetSettingsBtn');
+    if (resetBtn) resetBtn.disabled = !dirty;
   }
 
   function fill(values) {
