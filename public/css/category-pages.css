@@ -293,3 +293,17 @@
 .detail-video { width: 100%; max-height: 72vh; border-radius: 8px; background: #000; }
 .detail-gallery { margin-top: 0; }
 .detail-cmp-panel { margin-top: 1.4rem; }
+
+/* ---- Home: category links in the Works section ---- */
+.work-browse { margin: 0 0 4rem; }
+.work-browse__title { margin: 0 0 1.6rem; font-family: var(--font-1); font-size: 1.4rem; text-transform: uppercase; letter-spacing: .12em; color: var(--color-text); }
+.work-browse__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.work-browse__list li { flex: 1 1 14rem; margin: 0; padding: 0; }
+.work-browse__list a { position: relative; display: block; height: 100%; padding: 1.6rem 3.6rem 1.6rem 1.6rem;
+  border: 1px solid var(--color-gray-9); border-radius: 8px; line-height: 1.4; transition: border-color .3s, background-color .3s; }
+.work-browse__list a::after { content: "\2192"; position: absolute; top: 1.6rem; right: 1.4rem; font-size: 1.6rem; color: var(--color-1); }
+.work-browse__list a:hover, .work-browse__list a:focus-visible { border-color: var(--color-1); background: var(--color-gray-9); }
+.work-browse__list a:focus-visible { outline: 2px solid var(--color-1); outline-offset: 2px; }
+.work-browse__list strong { display: block; font-size: 1.6rem; color: var(--color-text-dark); }
+.work-browse__list small { display: block; margin-top: .4rem; font-size: 1.3rem; color: var(--color-text); }
+@media (prefers-reduced-motion: reduce) { .work-browse__list a { transition: none; } }

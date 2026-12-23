@@ -77,7 +77,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.48 MB, 34019 LOC]
+├── public/ [3.48 MB, 34021 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -89,7 +89,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [164.14 KB, 6573 LOC]
+│   ├── css/ [165.46 KB, 6587 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── styles.css
@@ -336,7 +336,7 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 34019 |
+| `public` | 34021 |
 | `Animated UI Components` | 20031 |
 | `supabase` | 2821 |
 | `api` | 1589 |
@@ -365,17 +365,17 @@ Belal Amr Mohamed/
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
 | .js | 113 | 37639 | 1.81 MB |
-| .sql | 33 | 2447 | 105.03 KB |
-| .html | 19 | 3024 | 149.52 KB |
-| .css | 11 | 14874 | 382.27 KB |
-| .md | 9 | 2549 | 91.79 KB |
+| .sql | 33 | 2447 | 105.04 KB |
+| .html | 19 | 3012 | 148.79 KB |
+| .css | 11 | 14888 | 383.59 KB |
+| .md | 9 | 2549 | 91.41 KB |
 | .mjs | 6 | 870 | 41.15 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
-| .webmanifest | 1 | 84 | 1.91 KB |
+| .webmanifest | 1 | 84 | 1.93 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **200** | **62046** | **2.59 MB** |
+| **Total** | **200** | **62048** | **2.59 MB** |
 
 ### Binary / Media Files (Physical Size)
 
