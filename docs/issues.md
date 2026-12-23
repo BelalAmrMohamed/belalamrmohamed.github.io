@@ -10,6 +10,10 @@ Issues in here have to be studies and tested well, then turned into a plan, befo
 [No Issues found so far]
 
 ## New Features
+
+### AI Agent: Bring the AI Agent from the basmagi-quiz to here. 
+
+### Telegram Bot
 الربط بـ Telegram: 
 * موديل الذكاء الإصطناعي ده هيكون مربوط ببوت Telegram
 * هيكون عنده نفس المعلومات والأدوات والوصول اللي عند الموديل اللي هيكون في الموقع العادي.

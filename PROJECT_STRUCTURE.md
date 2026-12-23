@@ -69,7 +69,7 @@ Belal Amr Mohamed/
 │       ├── _youtube.js
 │       └── sync.js
 │
-├── docs/ [47.24 KB, 1444 LOC]
+├── docs/ [47.32 KB, 1448 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -344,7 +344,7 @@ Belal Amr Mohamed/
 | `Animated UI Components` | 20031 |
 | `supabase` | 2879 |
 | `api` | 1589 |
-| `docs` | 1444 |
+| `docs` | 1448 |
 | `scripts` | 1324 |
 | `(root)` | 533 |
 | `tests` | 289 |
@@ -372,14 +372,14 @@ Belal Amr Mohamed/
 | .sql | 35 | 2505 | 108.5 KB |
 | .html | 19 | 2954 | 145.42 KB |
 | .css | 11 | 15018 | 395.12 KB |
-| .md | 9 | 2553 | 91.61 KB |
+| .md | 9 | 2557 | 92.08 KB |
 | .mjs | 6 | 870 | 41.15 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.93 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **204** | **62454** | **2.61 MB** |
+| **Total** | **204** | **62458** | **2.62 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -388,7 +388,7 @@ Belal Amr Mohamed/
 | .jpg | 21 | 1.12 MB |
 | .png | 18 | 840.71 KB |
 | .svg | 3 | 3.27 KB |
-| .pdf | 1 | 6.82 KB |
+| .pdf | 1 | 6.98 KB |
 | **Total** | **43** | **1.95 MB** |
 
 **Grand Total Files:** 247  
