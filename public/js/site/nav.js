@@ -34,7 +34,8 @@
     var trigger = e.target.closest && e.target.closest('.nav-trigger');
     if (trigger) {
       var item = trigger.closest('.has-menu');
-      var open = !item.classList.contains('is-open');
+      // With a mouse, hover has already opened the menu, so a click must not close it.
+      var open = (canHover.matches && e.detail > 0) || !item.classList.contains('is-open');
       closeAll(item);
       setOpen(item, open);
       return;

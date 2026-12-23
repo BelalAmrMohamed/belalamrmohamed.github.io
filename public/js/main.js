@@ -398,11 +398,13 @@
         ssPreloader();
         ssMobileMenu();
         ssScrollSpy();
-        ssViewAnimate();
+        // The home page uses js/home-motion.js for reveals and smooth scrolling.
+        const ownsMotion = !document.body.hasAttribute('data-scroll-motion');
+        if (ownsMotion) ssViewAnimate();
         ssSwiper();
         ssLightbox();
         ssAlertBoxes();
-        ssMoveTo();
+        if (ownsMotion) ssMoveTo();
 
     })();
 

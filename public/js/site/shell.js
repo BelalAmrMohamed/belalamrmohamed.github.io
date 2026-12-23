@@ -48,22 +48,26 @@ function workMenu(currentPath) {
   return li;
 }
 
+/** Builds the site header. `extra` is an optional last <li> (admin uses it for the account). */
+export function renderHeader(header, { currentPath = '/', links = NAV_LINKS, extra } = {}) {
+  // main.js binds the mobile toggle before this header exists, so nav.js owns it.
+  document.body.dataset.shellNav = '1';
+  header.className = 's-header';
+  const mobile = el('div', { class: 'header-mobile' },
+    el('span', { class: 'mobile-home-link' }, el('a', { href: '/' }, 'Belal.')),
+    el('a', { class: 'mobile-menu-toggle', href: '#0', 'aria-label': 'Toggle menu' }, el('span', {}, 'Menu')));
+  const ul = el('ul', {}, el('li', {}, el('a', { href: '/', class: 'home-link' }, 'Belal.')));
+  ul.appendChild(workMenu(currentPath));
+  links.forEach((link) => ul.appendChild(navLink(link, currentPath)));
+  if (extra) ul.appendChild(extra);
+  const nav = el('nav', { class: 'column lg-12 main-nav', 'aria-label': 'Primary' }, ul);
+  header.replaceChildren(mobile, el('div', { class: 'row wide main-nav-wrap' }, nav));
+}
+
 export function renderShell() {
   const currentPath = window.location.pathname.replace(/\/$/, '') || '/';
   const header = document.querySelector('[data-site-header]');
-  if (header) {
-    // main.js binds the mobile toggle before this header exists, so nav.js owns it on shell pages.
-    document.body.dataset.shellNav = '1';
-    header.className = 's-header';
-    const mobile = el('div', { class: 'header-mobile' },
-      el('span', { class: 'mobile-home-link' }, el('a', { href: '/' }, 'Belal.')),
-      el('a', { class: 'mobile-menu-toggle', href: '#0', 'aria-label': 'Toggle menu' }, el('span', {}, 'Menu')));
-    const ul = el('ul', {}, el('li', {}, el('a', { href: '/', class: 'home-link' }, 'Belal.')));
-    ul.appendChild(workMenu(currentPath));
-    NAV_LINKS.forEach((link) => ul.appendChild(navLink(link, currentPath)));
-    const nav = el('nav', { class: 'column lg-12 main-nav', 'aria-label': 'Primary' }, ul);
-    header.replaceChildren(mobile, el('div', { class: 'row wide main-nav-wrap' }, nav));
-  }
+  if (header) renderHeader(header, { currentPath });
   const footer = document.querySelector('[data-site-footer]');
   if (footer) {
     footer.className = 's-footer';

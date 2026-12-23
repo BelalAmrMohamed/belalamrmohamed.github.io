@@ -17,6 +17,8 @@ import { initAdmins } from './admin/admins.js';
 import { initActivity } from './admin/activity.js';
 import { initYoutube } from './admin/youtube.js';
 import { initTestimonials } from './admin/testimonials.js';
+import { initSidebar } from './admin/sidebar.js';
+import { renderHeader, NAV_LINKS } from './site/shell.js';
 
 const authView = $('.login');
 const dashboardView = $('#dashboardView');
@@ -53,6 +55,7 @@ function setView(isAuthenticated) {
   document.documentElement.classList.remove('auth-pending'); // reveal whichever view is right
   authView.classList.toggle('hidden', isAuthenticated);
   dashboardView.classList.toggle('hidden', !isAuthenticated);
+  if (!isAuthenticated) document.body.classList.remove('menu-is-open');
   document.title = isAuthenticated ? 'Dashboard | Belal Amr' : 'Sign in | Belal Amr';
 }
 
@@ -289,8 +292,18 @@ function wirePasswordDialog() {
   });
 }
 
+// The same bar as the public site, with the account at the end.
+function buildHeader() {
+  const extra = document.createElement('li');
+  extra.className = 'nav-account';
+  extra.appendChild($('.dashboard-account'));
+  renderHeader($('[data-admin-header]'), { links: NAV_LINKS.filter((l) => l.href !== '/admin'), extra });
+}
+
 // ---- boot -------------------------------------------------------------------------------------------------------------
 function initialize() {
+  buildHeader();
+  initSidebar(); // before the tab listeners, so the drawer closes before a tab takes focus
   if (!client) {
     showAuthStatus('Supabase configuration is missing. Authentication is unavailable.', 'error');
     toggleBusy(true);

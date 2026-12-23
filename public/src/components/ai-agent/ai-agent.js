@@ -86,6 +86,7 @@ const DESKTOP_BREAKPOINT_QUERY = "(min-width: 901px)";
 function buildWidgetContent(options = {}, existingChatPanel = null, branchHandlerRef = null) {
   const widget = document.createElement("div");
   widget.className = "ai-agent-widget";
+  widget.setAttribute("data-lenis-prevent", "");
 
   const pageKey = options.pageKey || "default";
 
@@ -550,6 +551,7 @@ export function openAIAgentModal(options, fab) {
 
   const modal = document.createElement("div");
   modal.className = "ai-agent-overlay ai-agent-modal-overlay";
+  modal.setAttribute("data-lenis-prevent", "");
   modal.setAttribute("role", "dialog");
   modal.setAttribute("aria-modal", "true");
   modal.setAttribute("aria-labelledby", "aiAgentModalTitle");

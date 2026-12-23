@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v29";
+const CACHE_VERSION = "v31";
 const CACHE_NAME = `belal-portfolio-cache-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 
@@ -25,6 +25,7 @@ const filesToCache = [
 
   // css
   "css/styles.css",
+  "css/site-header.css",
   "css/vendor.css",
   "css/admin-dashboard.css",
   "css/category-pages.css",
@@ -34,6 +35,12 @@ const filesToCache = [
 
   // js
   "js/main.js",
+  "js/home-motion.js",
+  "js/vendor/gsap-3.15.1.min.js",
+  "js/vendor/ScrollTrigger-3.15.1.min.js",
+  "js/vendor/lenis-1.3.32.min.js",
+  "js/vendor/lenis-1.3.32.css",
+  "js/admin/sidebar.js",
   "js/plugins.js",
   "js/site-config.js",
   "js/portfolio.js",

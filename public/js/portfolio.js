@@ -27,7 +27,6 @@
   function createProjectCard(project, index) {
     const item = document.createElement('li');
     item.className = 'folio-list__item column';
-    item.setAttribute('data-animate-el', '');
 
     const modalId = `portfolio-modal-${index}`;
     const openModal = document.createElement('a');
