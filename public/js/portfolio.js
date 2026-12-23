@@ -110,6 +110,26 @@
       link.textContent = 'Project link';
       modal.appendChild(link);
     }
+    const androidFull = safeLink(project.android_url);
+    if (androidFull) {
+      const link = document.createElement('a');
+      link.href = androidFull;
+      link.className = 'modal-popup__details';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Android (Full APK)';
+      modal.appendChild(link);
+    }
+    const androidLite = safeLink(project.android_lite_url);
+    if (androidLite) {
+      const link = document.createElement('a');
+      link.href = androidLite;
+      link.className = 'modal-popup__details';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Android (Lite APK)';
+      modal.appendChild(link);
+    }
 
     wrapper.appendChild(modal);
     return wrapper;
@@ -248,7 +268,7 @@
       const [{ data, error }, videos] = await Promise.all([
         client
           .from('portfolio_projects')
-          .select('id, title, summary, category, project_url, github_url, status, is_published')
+          .select('id, title, summary, category, project_url, github_url, android_url, android_lite_url, status, is_published')
           .eq('is_published', true)
           .neq('status', 'archived')
           .eq('status', 'featured') // the home Works section shows featured items of every type

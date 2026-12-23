@@ -23,6 +23,8 @@ const FIELDS = {
   image_url: 'projectImage',
   project_url: 'projectUrl',
   github_url: 'projectGithub',
+  android_url: 'projectAndroidUrl',
+  android_lite_url: 'projectAndroidLiteUrl',
   status: 'projectStatus',
   work_type: 'projectWorkType',
   slug: 'projectSlug',
@@ -34,6 +36,8 @@ const ERROR_IDS = {
   image_url: 'projectImageError',
   project_url: 'projectUrlError',
   github_url: 'projectGithubError',
+  android_url: 'projectAndroidUrlError',
+  android_lite_url: 'projectAndroidLiteUrlError',
   work_type: 'projectWorkTypeError',
   slug: 'projectSlugError',
 };
@@ -95,6 +99,8 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     }
     const linksSection = el('linksSection');
     if (linksSection) linksSection.hidden = visibleCount === 0;
+    const androidRow = el('androidLinksRow');
+    if (androidRow) androidRow.hidden = !(workType === 'website' || workType === 'app_tool' || !workType);
   }
   let assetsKey = '';
   function refreshAssets(force = false) {
@@ -124,6 +130,8 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
       image_url: el('projectImage').value,
       project_url: el('projectUrl').value,
       github_url: el('projectGithub').value,
+      android_url: el('projectAndroidUrl').value,
+      android_lite_url: el('projectAndroidLiteUrl').value,
       status: el('projectStatus').value,
       is_published: el('projectPublished').checked,
     };
@@ -139,6 +147,8 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     el('projectImage').value = project?.image_url || '';
     el('projectUrl').value = project?.project_url || '';
     el('projectGithub').value = project?.github_url || '';
+    el('projectAndroidUrl').value = project?.android_url || '';
+    el('projectAndroidLiteUrl').value = project?.android_lite_url || '';
     el('projectStatus').value = project?.status || 'active';
     el('projectPublished').checked = project ? Boolean(project.is_published) : false;
   }

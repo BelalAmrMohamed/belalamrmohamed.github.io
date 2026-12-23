@@ -71,6 +71,8 @@ export function validateProject(raw) {
   const image = optional('image_url');
   const projectUrl = optional('project_url');
   const githubUrl = optional('github_url');
+  const androidUrl = optional('android_url');
+  const androidLiteUrl = optional('android_lite_url');
   const status = raw?.status || 'active';
 
   if (!title) errors.title = 'Enter a project title.';
@@ -89,6 +91,11 @@ export function validateProject(raw) {
     if (!value) continue;
     if (value.length > LIMITS.url) errors[key] = `Keep the link under ${LIMITS.url} characters.`;
     else if (!isHttpUrl(value)) errors[key] = 'Enter a full link starting with https:// or http://';
+  }
+  for (const [key, value] of [['android_url', androidUrl], ['android_lite_url', androidLiteUrl]]) {
+    if (!value) continue;
+    if (value.length > LIMITS.url) errors[key] = `Keep the link under ${LIMITS.url} characters.`;
+    else if (!/^https:\/\//i.test(value)) errors[key] = 'Enter a full link starting with https://';
   }
   if (!STATUSES.includes(status)) errors.status = 'Choose a status.';
 
@@ -119,6 +126,8 @@ export function validateProject(raw) {
       image_url: image,
       project_url: projectUrl,
       github_url: githubUrl,
+      android_url: androidUrl,
+      android_lite_url: androidLiteUrl,
       status,
       is_published: Boolean(raw?.is_published),
     },

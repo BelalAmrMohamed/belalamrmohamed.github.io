@@ -82,7 +82,7 @@ function showDetails(work, trigger) {
     a.textContent = 'View full page';
     actions.appendChild(a);
   }
-  [[work.project_url, 'Open project'], [work.github_url, 'Source on GitHub']].forEach(([url, label]) => {
+  [[work.project_url, 'Open project'], [work.github_url, 'Source on GitHub'], [work.android_url, 'Android (Full APK)'], [work.android_lite_url, 'Android (Lite APK)']].forEach(([url, label]) => {
     const href = safeUrl(url);
     if (!href) return;
     const a = document.createElement('a');

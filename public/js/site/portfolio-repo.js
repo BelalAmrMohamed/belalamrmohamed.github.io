@@ -12,7 +12,7 @@ export const WORK_TYPES = Object.freeze({
 });
 
 const WORK_COLUMNS =
-  'id, title, summary, category, project_url, github_url, status, work_type, slug, sort_order, created_at';
+  'id, title, summary, category, project_url, github_url, android_url, android_lite_url, status, work_type, slug, sort_order, created_at';
 
 let clientPromise = null;
 

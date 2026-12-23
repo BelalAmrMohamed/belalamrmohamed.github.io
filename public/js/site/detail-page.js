@@ -32,7 +32,7 @@ const status = document.getElementById('detailStatus');
 const article = document.getElementById('workDetail');
 
 const WORK_COLUMNS =
-  'id, title, summary, category, project_url, github_url, status, work_type, slug, sort_order, created_at';
+  'id, title, summary, category, project_url, github_url, android_url, android_lite_url, status, work_type, slug, sort_order, created_at';
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -107,6 +107,26 @@ function renderActions(work) {
       target: '_blank',
       rel: 'noopener noreferrer',
       text: 'Source on GitHub',
+    }));
+  }
+  const apkHref = safeUrl(work.android_url);
+  if (apkHref) {
+    links.push(el('a', {
+      class: 'btn btn--medium',
+      href: apkHref,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'Android App (Full APK)',
+    }));
+  }
+  const liteHref = safeUrl(work.android_lite_url);
+  if (liteHref) {
+    links.push(el('a', {
+      class: 'btn btn--medium',
+      href: liteHref,
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'Android App (Lite APK)',
     }));
   }
   return links.length ? el('div', { class: 'detail-actions' }, ...links) : null;
