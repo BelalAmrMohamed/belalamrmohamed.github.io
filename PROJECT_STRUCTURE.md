@@ -230,8 +230,8 @@ Belal Amr Mohamed/
 │   │       ├── supabaseClientRegistry.js
 │   │       └── userLevel.js
 │   │
-│   ├── ui-components/ [3.52 KB, 61 LOC]
-│   │   └── sign-in-page/ [3.52 KB, 61 LOC]
+│   ├── ui-components/ [3.58 KB, 61 LOC]
+│   │   └── sign-in-page/ [3.58 KB, 61 LOC]
 │   │       └── index.html
 │   │
 │   ├── websites/ [22.51 KB, 370 LOC]
@@ -283,8 +283,8 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [118.62 KB, 2821 LOC]
-│   ├── migrations/ [68.06 KB, 1559 LOC]
+├── supabase/ [118.67 KB, 2821 LOC]
+│   ├── migrations/ [68.1 KB, 1559 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -302,7 +302,7 @@ Belal Amr Mohamed/
 │   │   ├── 20261223000300_portfolio_drop_image_url.sql
 │   │   └── 20261223000400_portfolio_android_links.sql
 │   │
-│   ├── rollbacks/ [7.75 KB, 142 LOC]
+│   ├── rollbacks/ [7.76 KB, 142 LOC]
 │   │   ├── 20261018000100_rollback.sql
 │   │   ├── 20261018000200_rollback.sql
 │   │   ├── 20261018000300_rollback.sql
@@ -365,10 +365,10 @@ Belal Amr Mohamed/
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
 | .js | 113 | 37639 | 1.81 MB |
-| .sql | 33 | 2447 | 104.99 KB |
-| .html | 19 | 3024 | 149.46 KB |
+| .sql | 33 | 2447 | 105.03 KB |
+| .html | 19 | 3024 | 149.52 KB |
 | .css | 11 | 14874 | 382.27 KB |
-| .md | 9 | 2549 | 91.41 KB |
+| .md | 9 | 2549 | 91.79 KB |
 | .mjs | 6 | 870 | 41.15 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
