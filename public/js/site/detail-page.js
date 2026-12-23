@@ -14,7 +14,7 @@ import {
 import { renderShell } from './shell.js';
 import { parseItemPath } from './item-path.js';
 import { icon } from './icons.js';
-import { roleLabel } from './asset-model.js';
+import { ROLE_LABELS } from './asset-model.js';
 import {
   FORMATS,
   orderVariants,
@@ -142,7 +142,7 @@ function renderGraphicGallery(assets) {
     if (!url) continue;
     const fig = el('figure', {},
       el('img', { src: url, alt: asset.alt_text || '', loading: 'lazy', decoding: 'async' }),
-      el('figcaption', { text: [roleLabel(asset.role), asset.caption].filter(Boolean).join(' — ') })
+      el('figcaption', { text: [ROLE_LABELS[asset.role], asset.caption].filter(Boolean).join(' — ') })
     );
     list.append(el('li', {}, fig));
   }
@@ -157,17 +157,16 @@ function renderVideoPlayer(assets, coverUrl) {
   const poster = assets.find((a) => a.media_kind === 'image' && a.role === 'cover')
     || assets.find((a) => a.media_kind === 'image' && a.role === 'poster');
   const posterUrl = (poster && assetUrl(poster)) || coverUrl || undefined;
-  return el('section', { class: 'detail-section' },
-    el('h2', { text: 'Video' }),
-    el('video', {
-      class: 'edited-video detail-video',
-      controls: true,
-      preload: 'metadata',
-      playsinline: true,
-      poster: posterUrl,
-      src,
-    })
-  );
+  const player = el('video', {
+    class: 'edited-video detail-video',
+    controls: true,
+    preload: 'metadata',
+    playsinline: true,
+    poster: posterUrl,
+    src,
+  });
+  player.addEventListener('loadedmetadata', () => player.classList.toggle('is-vertical', player.videoHeight > player.videoWidth));
+  return el('section', { class: 'detail-section' }, el('h2', { text: 'Video' }), player);
 }
 
 function renderComponentSection(variants) {

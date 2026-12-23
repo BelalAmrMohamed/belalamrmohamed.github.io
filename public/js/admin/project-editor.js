@@ -13,7 +13,7 @@ import { initAssetsPanel } from './assets-panel.js';
 import { initVideoPanel } from './video-panel.js';
 import { initComponentPanel } from './component-panel.js';
 import { cropImage } from './cropper.js';
-import { ratioFor } from '../site/ratios.js';
+import { ratioFor, CROP_CHOICES } from '../site/ratios.js';
 
 const TABLE = 'portfolio_projects';
 const DRAFT_KEY = 'portfolio_admin_project_draft';
@@ -250,7 +250,7 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
 
   async function crop(source) {
     try {
-      const file = await cropImage(source, currentRatio());
+      const file = await cropImage(source, currentRatio(), CROP_CHOICES[el('projectWorkType').value] || null);
       imageFile.value = '';
       if (!file) return;
       dropPending();
@@ -623,7 +623,14 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
   el('imagePreview').addEventListener('error', () => {
     if (!pendingFile) setError('image_url', 'This image could not be loaded. Check the link.');
   });
-  el('imagePreview').addEventListener('load', () => { if (!pendingFile) setError('image_url', ''); });
+  el('imagePreview').addEventListener('load', () => {
+    if (!pendingFile) setError('image_url', '');
+    // Flexible types: the editor's cover box and preview follow the image itself.
+    const { naturalWidth, naturalHeight } = el('imagePreview');
+    if (CROP_CHOICES[el('projectWorkType').value] && naturalHeight) {
+      el('projectEditorView').style.setProperty('--cover-ratio', `${naturalWidth} / ${naturalHeight}`);
+    } else applyRatio();
+  });
   $('#backToListBtn').addEventListener('click', () => close());
   $('#cancelEditBtn').addEventListener('click', () => close());
 

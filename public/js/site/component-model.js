@@ -95,8 +95,11 @@ export const sourceFiles = (files) => (files || []).filter((f) => f.path !== PRE
 
 const norm = (p) => String(p).replace(/^\.\//, '').replace(/^\//, '');
 
-function withCsp(html) {
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">`;
+// Injected only for the showcase dialog: the frame has its own scrollbars, which site CSS cannot reach.
+const THIN_SCROLLBARS = '<style>@supports selector(::-webkit-scrollbar){*{scrollbar-width:auto!important;scrollbar-color:auto!important}::-webkit-scrollbar{width:2px!important;height:2px!important}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent!important}::-webkit-scrollbar-thumb{background:rgba(140,140,150,.6)!important;border-radius:2px}::-webkit-scrollbar-button{display:none!important}}@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin!important}}</style>';
+
+function withCsp(html, extra = '') {
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${PREVIEW_CSP}">${extra}`;
   return /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => `${m}${meta}`) : `<!doctype html><html><head>${meta}</head><body>${html}</body></html>`;
 }
 
@@ -111,14 +114,15 @@ export function inlineAssets(html, files) {
 }
 
 // The document to show in the sandboxed preview frame, or null when the variant has no previewable page.
-export function previewDocument(variant) {
+export function previewDocument(variant, { thinScrollbars = false } = {}) {
+  const extra = thinScrollbars ? THIN_SCROLLBARS : '';
   const files = variant.files || [];
   const explicit = files.find((f) => f.path === PREVIEW_FILE && f.source.trim());
-  if (explicit) return withCsp(explicit.source);
+  if (explicit) return withCsp(explicit.source, extra);
   if (variant.format === 'html_css_js') {
     const src = sourceFiles(files);
     const entry = src.find((f) => f.is_entry && /\.html?$/i.test(f.path)) || src.find((f) => /\.html?$/i.test(f.path));
-    if (entry) return withCsp(inlineAssets(entry.source, src));
+    if (entry) return withCsp(inlineAssets(entry.source, src), extra);
   }
   return null;
 }

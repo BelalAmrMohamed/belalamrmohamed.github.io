@@ -117,6 +117,10 @@ function card(item, index, list) {
     const img = el('img');
     img.src = assetUrl(cover); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
     img.addEventListener('error', () => img.remove());
+    // The card takes the cover's own shape (clamped so a very tall or wide image cannot break a row).
+    img.addEventListener('load', () => {
+      if (img.naturalHeight) li.style.setProperty('--ar', Math.min(2.4, Math.max(0.5, img.naturalWidth / img.naturalHeight)).toFixed(3));
+    });
     pic.appendChild(img);
   }
   const count = images.length;

@@ -2,6 +2,7 @@
 // Exports WebP at the standard size (JPEG where the browser cannot write WebP).
 import { h } from './dom.js';
 import { IMAGE_MAX_BYTES } from './validators.js';
+import { originalSize } from '../site/ratios.js';
 
 const encode = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
@@ -32,19 +33,28 @@ async function exportCrop(img, rect, size) {
   throw new Error('The cropped image is still over 5 MB.');
 }
 
-/** Resolves with the cropped File, or null when cancelled. */
-export function cropImage(source, size) {
+/**
+ * Resolves with the cropped File, or null when cancelled.
+ * `choices` (optional) lets the user pick the shape; otherwise the crop is locked to `fixed`.
+ */
+export function cropImage(source, fixed, choices = null) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(source);
     const img = h('img', { alt: '', draggable: 'false' });
     const view = h('div', { class: 'crop-view', tabindex: '0', 'aria-label': 'Crop area. Drag or use arrow keys to move.' }, img);
-    view.style.aspectRatio = `${size.width} / ${size.height}`;
-    view.style.width = `min(100%, ${(55 * size.width) / size.height}vh)`;
+    let size = fixed;
+    const shapeView = () => {
+      view.style.aspectRatio = `${size.width} / ${size.height}`;
+      view.style.width = `min(100%, ${(55 * size.width) / size.height}vh)`;
+    };
+    shapeView();
+    const picker = choices ? h('select', { class: 'input', 'aria-label': 'Cover shape' },
+      choices.map((c, i) => h('option', { value: String(i) }, c.label))) : null;
     const zoom = h('input', { type: 'range', min: '1', max: '4', step: '0.01', value: '1', 'aria-label': 'Zoom' });
     const cancel = h('button', { class: 'btn btn-outline', type: 'button' }, 'Cancel');
     const apply = h('button', { class: 'btn btn-default', type: 'button', disabled: true }, 'Use this crop');
     const dialog = h('dialog', { class: 'modal crop-modal', 'aria-label': 'Crop cover' },
-      h('div', { class: 'modal-body' }, h('h2', {}, 'Crop cover'), view, zoom),
+      h('div', { class: 'modal-body' }, h('h2', {}, 'Crop cover'), picker, view, zoom),
       h('div', { class: 'modal-actions' }, cancel, apply));
     let cx = 0;
     let cy = 0;
@@ -81,6 +91,16 @@ export function cropImage(source, size) {
       if (step) { e.preventDefault(); move(...step); }
     });
     zoom.addEventListener('input', paint);
+    const choose = () => {
+      const choice = choices[Number(picker.value)];
+      size = choice.original ? originalSize(img.naturalWidth, img.naturalHeight) : choice;
+      shapeView();
+      zoom.value = '1';
+      cx = img.naturalWidth / 2;
+      cy = img.naturalHeight / 2;
+      paint();
+    };
+    picker?.addEventListener('change', choose);
     const onResize = () => paint();
     window.addEventListener('resize', onResize);
 
@@ -101,7 +121,18 @@ export function cropImage(source, size) {
       dialog.remove();
       resolve(result);
     });
-    img.addEventListener('load', () => { cx = img.naturalWidth / 2; cy = img.naturalHeight / 2; paint(); apply.disabled = false; });
+    img.addEventListener('load', () => {
+      cx = img.naturalWidth / 2;
+      cy = img.naturalHeight / 2;
+      if (picker) {
+        // Videos start on the orientation of the chosen image; graphics start on "original".
+        const tall = img.naturalHeight > img.naturalWidth;
+        const match = choices.findIndex((c) => c.original || (c.height > c.width) === tall);
+        picker.value = String(Math.max(match, 0));
+        choose();
+      } else paint();
+      apply.disabled = false;
+    });
     img.addEventListener('error', () => { reject(new Error('This image could not be read.')); dialog.close(); });
     document.body.append(dialog);
     dialog.showModal();

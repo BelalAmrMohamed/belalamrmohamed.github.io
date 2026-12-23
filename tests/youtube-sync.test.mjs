@@ -77,6 +77,20 @@ test('stops scanning once a full page is already known', async () => {
   assert.equal(w.urls.filter((u) => u.includes('playlistItems')).length, 1);
 });
 
+test('records vertical videos from the returned player size', async () => {
+  const tall = vid(1), wide = vid(2), unknown = vid(3);
+  const w = world({ channel: CH, yt: { pages: [[tall, wide, unknown]], videos: {
+    [tall]: { ...item(tall), player: { embedWidth: '405', embedHeight: '720' } },
+    [wide]: { ...item(wide), player: { embedWidth: '1280', embedHeight: '720' } },
+    [unknown]: item(unknown),
+  } } });
+  await syncChannel(deps(w), CH);
+  assert.deepEqual([tall, wide, unknown].map((id) => w.videos[id].is_vertical), [true, false, false]);
+  const request = new URL(w.urls.find((u) => u.includes('/videos?part=')));
+  assert.equal(request.searchParams.get('part'), 'snippet,status,player');
+  assert.equal(request.searchParams.get('maxHeight'), '720');
+});
+
 test('API key never appears in anything stored or returned', async () => {
   const w = world({ channel: CH, yt: { pages: [[]], videos: {} }, failYt: 500 });
   const r = await syncChannel(deps(w), CH);

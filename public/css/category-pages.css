@@ -464,16 +464,25 @@ html:has(dialog[open]) { overflow: hidden; }
 .cmp-showcase button:focus-visible, .cmp-chip:focus-visible, .work-card__open:focus-visible { outline: 2px solid var(--color-1); outline-offset: 2px; }
 
 /* ---- Thumbnail ratios (js/site/ratios.js holds the matching export sizes) ---- */
-#portfolioList .folio-list__item-pic, .modal-popup > img { aspect-ratio: 16 / 10; }
-#portfolioList .folio-list__item-pic img, .modal-popup > img { width: 100%; height: 100%; object-fit: cover; }
-.modal-popup > img { height: auto; }
+#portfolioList { --thumb-w: calc(var(--item-min-height) * 1.6); }
+#portfolioList .folio-list__item-pic { width: var(--thumb-w); aspect-ratio: 16 / 10; overflow: hidden; }
+#portfolioList .folio-list__item-pic img { width: 100%; height: 100%; object-fit: cover; }
+#portfolioList .folio-list__item-link { padding-left: calc(var(--thumb-w) + 2rem); }
+#portfolioList .folio-list__item-text { overflow-wrap: anywhere; }
+.modal-popup > img { display: block; width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+@media screen and (max-width: 1200px) { #portfolioList { --thumb-w: calc(var(--item-min-height) * 1.25); } }
+@media screen and (max-width: 1000px) { #portfolioList { --thumb-w: calc(var(--item-min-height) * 1.6); } }
+@media screen and (max-width: 500px) { #portfolioList { --thumb-w: 12rem; } #portfolioList .folio-list__item-link { padding-left: calc(var(--thumb-w) + 1.2rem); } }
+@media screen and (max-width: 400px) {
+  #portfolioList .folio-list__item-pic { width: 100%; }
+  #portfolioList .folio-list__item-link { padding-left: 0; }
+}
 #ytGrid .work-card__pic, #editedGrid .work-card__pic { aspect-ratio: 16 / 9; }
 .pv-stage .win__screen { aspect-ratio: 16 / 10; min-height: 0; }
 .pv-stage .win__screen img { height: 100%; max-height: none; object-fit: cover; }
 .detail-cover img { max-height: none; aspect-ratio: 16 / 10; }
 .detail-cover--ui_component img { aspect-ratio: 4 / 3; }
 .detail-cover--graphic_case { max-width: 56rem; }
-.detail-cover--graphic_case img { aspect-ratio: 4 / 5; }
 .detail-video { aspect-ratio: 16 / 9; object-fit: contain; }
 
 /* ---- Icons ---- */
@@ -515,3 +524,56 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 
 .cmp-title, .cmp-summary { overflow-wrap: anywhere; }
+
+/* ---- UI component showcase: hairline scrollbars ----
+   Chromium ignores ::-webkit-scrollbar once scrollbar-width/color is set, so each engine gets one method. */
+@supports selector(::-webkit-scrollbar) {
+  .cmp-showcase, .cmp-showcase * { scrollbar-width: auto; scrollbar-color: auto; }
+  .cmp-showcase ::-webkit-scrollbar { width: 2px; height: 2px; }
+  .cmp-showcase ::-webkit-scrollbar-track, .cmp-showcase ::-webkit-scrollbar-corner { background: transparent; }
+  .cmp-showcase ::-webkit-scrollbar-thumb { background: rgba(160,160,170,.55); border-radius: 2px; }
+  .cmp-showcase ::-webkit-scrollbar-button { display: none; }
+}
+@supports not selector(::-webkit-scrollbar) {
+  .cmp-showcase, .cmp-showcase * { scrollbar-width: thin; scrollbar-color: rgba(160,160,170,.55) transparent; }
+}
+
+/* The code view fills the stage (the generic .cmp-source cap is for the detail pages). */
+.cmp-showcase pre.cmp-stage-code { flex: 1; min-width: 0; min-height: 0; max-height: none; box-sizing: border-box; }
+
+/* ---- UI component showcase: device preview ---- */
+.cmp-viewport { position: relative; overflow: hidden; }
+.cmp-device { width: 100%; height: 100%; }
+.cmp-device .cmp-preview-frame { transform-origin: 0 0; }
+.cmp-stage-body.is-mobile .cmp-device { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 6px #1e2026, 0 0 0 7px rgba(255,255,255,.14); }
+.cmp-stage-body.is-mobile .cmp-device .cmp-preview-frame { max-width: none; max-height: none; border: 0; border-radius: 0; box-shadow: none; }
+.cmp-showcase select.cmp-device-select { width: auto; max-width: 24rem; height: 3.4rem; min-height: 0; margin: 0; padding: 0 2.6rem 0 1rem; font-size: 1.3rem; line-height: 1.2; color: #e4e4e7; background-color: #16171b; border: 1px solid rgba(255,255,255,.12); border-radius: 8px; }
+.cmp-stage-bar { flex-wrap: wrap; }
+@media (max-width: 500px) { .cmp-showcase select.cmp-device-select { display: none; } .cmp-stage-body.is-mobile .cmp-device { position: static; transform: none; box-shadow: none; } }
+
+/* ---- Component full page ---- */
+.cv-body { margin: 0; background: #0b0c0e; }
+.cv-frame { position: fixed; inset: 0; width: 100%; height: 100%; height: 100dvh; max-width: none; margin: 0; border: 0; }
+.cv-back { position: fixed; left: 1.2rem; bottom: 1.2rem; z-index: 2; padding: .8rem 1.4rem; font-size: 1.3rem; line-height: 1; border-radius: 999px; background: rgba(20,21,24,.85); border: 1px solid rgba(255,255,255,.2); color: #fff; opacity: .6; }
+.cv-back:hover, .cv-back:focus-visible { opacity: 1; color: #fff; }
+.cv-status { position: fixed; inset: 0; display: grid; place-content: center; padding: 2rem; text-align: center; color: #d4d4d8; font-size: 1.6rem; }
+.cv-status[hidden] { display: none; }
+
+/* ---- Graphic designs: justified rows that keep each cover's own shape ---- */
+.work-grid[data-work-type="graphic_case"] { display: flex; flex-wrap: wrap; align-items: flex-start; }
+.work-grid[data-work-type="graphic_case"]::after { content: ""; flex: 1000 1 0; }
+[data-work-type="graphic_case"] .work-card { --ar: .8; flex: var(--ar) 1 calc(var(--ar) * 30rem); min-width: 0; }
+[data-work-type="graphic_case"] .work-card__pic { aspect-ratio: var(--ar); }
+.detail-cover--graphic_case img { width: auto; max-width: 100%; height: auto; max-height: 80vh; margin-inline: auto; aspect-ratio: auto; object-fit: contain; }
+
+/* ---- Videos: 16:9 and 9:16 ---- */
+.work-grid.work-grid--vertical { grid-template-columns: repeat(auto-fill, minmax(min(46%, 20rem), 1fr)); }
+.work-grid + .work-grid--vertical { margin-top: 2.4rem; }
+.work-grid:empty { display: none; }
+#ytGridVertical .work-card, #editedGridVertical .work-card { display: flex; }
+#ytGridVertical .work-card__open, #editedGridVertical .work-card__open { display: flex; flex-direction: column; width: 100%; }
+#ytGridVertical .work-card__text, #editedGridVertical .work-card__text { flex: 1; align-content: start; }
+#ytGridVertical .work-card__pic, #editedGridVertical .work-card__pic { aspect-ratio: 9 / 16; }
+#ytGridVertical .work-card__pic img { object-fit: cover; }
+#ytGridVertical .work-card__title, #editedGridVertical .work-card__title, #editedGridVertical .work-card__text p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.detail-video.is-vertical { display: block; width: min(100%, 45vh); max-height: 80vh; aspect-ratio: 9 / 16; margin-inline: auto; }

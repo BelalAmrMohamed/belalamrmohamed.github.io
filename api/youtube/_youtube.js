@@ -87,7 +87,10 @@ const PRIVACY = new Set(['public', 'unlisted', 'private']);
 
 /** Maps one videos.list item to the columns the sync job owns. */
 export function videoRow(item, channelRef, nowIso) {
+  // The API has no orientation field; the player size it returns follows the video's aspect ratio.
+  const { embedWidth, embedHeight } = item.player || {};
   return {
+    is_vertical: Number(embedHeight) > Number(embedWidth),
     youtube_video_id: item.id,
     channel_ref: channelRef,
     title: String(item.snippet?.title || '').slice(0, 300),
@@ -103,7 +106,7 @@ export function videoRow(item, channelRef, nowIso) {
 async function fetchVideoItems(deps, ids) {
   const found = new Map();
   for (let i = 0; i < ids.length; i += 50) {
-    const data = await ytGet(deps, 'videos', { part: 'snippet,status', id: ids.slice(i, i + 50).join(','), maxResults: '50' });
+    const data = await ytGet(deps, 'videos', { part: 'snippet,status,player', maxHeight: '720', id: ids.slice(i, i + 50).join(','), maxResults: '50' });
     for (const item of data.items || []) if (/^[A-Za-z0-9_-]{11}$/.test(item.id || '')) found.set(item.id, item);
   }
   return found;

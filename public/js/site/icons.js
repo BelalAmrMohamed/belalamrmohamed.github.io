@@ -7,6 +7,7 @@ const PATHS = {
   next: 'm9 18 6-6-6-6',
   close: 'M6 6l12 12M18 6 6 18',
   expand: 'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7',
+  collapse: 'M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7',
   check: 'm5 12 5 5 9-10',
 };
 

@@ -176,7 +176,7 @@ export function initYoutube() {
       v.thumbnail_url ? h('img', { src: v.thumbnail_url, alt: '', loading: 'lazy', width: 96, height: 54 }) : h('span', { class: 'yt-nothumb' }),
       h('div', { class: 'yt-video-main' },
         h('strong', {}, v.title || v.youtube_video_id),
-        h('p', { class: 'hint' }, notPublic ? `Not shown: YouTube status is ${v.privacy_status}` : (v.published_at ? new Date(v.published_at).toLocaleDateString() : ''))),
+        h('p', { class: 'hint' }, notPublic ? `Not shown: YouTube status is ${v.privacy_status}` : [v.published_at ? new Date(v.published_at).toLocaleDateString() : '', v.is_vertical ? 'Vertical' : ''].filter(Boolean).join(' · '))),
       h('div', { class: 'yt-flags' }, check('Visible', 'is_visible'), check('Featured', 'featured')));
   }
 

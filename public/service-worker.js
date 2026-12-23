@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v27";
+const CACHE_VERSION = "v28";
 const CACHE_NAME = `belal-portfolio-cache-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 
@@ -13,6 +13,7 @@ const filesToCache = [
   "/videos",
   "/ui-components",
   "/work-detail",
+  "/component-view",
   "site.webmanifest",
   "android-chrome-192x192.png",
   "android-chrome-512x512.png",
@@ -48,6 +49,7 @@ const filesToCache = [
   "js/site/videos-page.js",
   "js/site/components-page.js",
   "js/site/component-model.js",
+  "js/site/component-view.js",
   "js/site/item-path.js",
   "js/site/detail-page.js",
   "js/admin-app.js",

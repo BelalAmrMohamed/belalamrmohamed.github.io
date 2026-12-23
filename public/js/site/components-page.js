@@ -4,7 +4,6 @@
 import { fetchWorks, fetchCoverUrls, fetchComponentVariants, safeUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
 import { icon } from './icons.js';
-import { itemUrl } from './item-path.js';
 import { FORMATS, languageOf, orderFiles, orderVariants, downloadName, previewDocument, sourceFiles } from './component-model.js';
 
 renderShell();
@@ -16,6 +15,15 @@ const chipsBox = document.getElementById('cmpFormats');
 let items = [];
 let formatFilter = '';
 let viewport = 'desktop'; // preview frame width; kept while browsing components
+// Default device list of Chrome DevTools' device toolbar (CSS px, portrait unless the device is landscape).
+const DEVICES = [
+  ['iPhone SE', 375, 667], ['iPhone 16', 393, 852], ['iPhone 16 Pro Max', 440, 956],
+  ['Pixel 9', 412, 924], ['Pixel 9 Pro', 427, 952], ['Pixel 10', 412, 924], ['Pixel 9 Pro Fold', 412, 922],
+  ['Samsung Galaxy A55', 360, 800], ['Galaxy Z Fold 6', 412, 968],
+  ['iPad Mini', 768, 1024], ['iPad Pro 13', 1032, 1376], ['Surface Pro 10', 960, 1440], ['Nest Hub Max', 1280, 800],
+];
+let device = 1; // what the Mobile button shows: iPhone 16 until another one is picked
+let frameObserver = null;
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -141,19 +149,15 @@ function openDetail(it) {
   const depsSlot = el('div', 'cmp-side-section');
 
   side.append(formatSlot, actionsSlot, filesSlot, depsSlot);
-  const fullHref = itemUrl(it.work);
-  if (fullHref) {
-    const link = el('a', 'cmp-fullpage-link', 'Open full page ');
-    link.appendChild(icon('external'));
-    link.href = fullHref;
-    side.append(link);
-  }
+  const fullLink = el('a', 'cmp-fullpage-link', 'Open full page ');
+  fullLink.appendChild(icon('external'));
+  side.append(fullLink);
 
   shell.append(stage, side);
   dialog.append(shell);
   document.body.appendChild(dialog);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => { dialog.remove(); dialog = null; });
+  dialog.addEventListener('close', () => { frameObserver?.disconnect(); dialog.remove(); dialog = null; });
   // Close here: the mailto popup script in plugins.js otherwise swallows Escape.
   dialog.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
@@ -162,7 +166,7 @@ function openDetail(it) {
     dialog.close();
   });
 
-  showVariant({ stage, formatSlot, actionsSlot, filesSlot, depsSlot }, orderVariants(it.variants), 0);
+  showVariant({ stage, formatSlot, actionsSlot, filesSlot, depsSlot, fullLink, slug: it.work.slug }, orderVariants(it.variants), 0);
   dialog.showModal();
   title.focus();
 }
@@ -177,7 +181,8 @@ function closeButton(cls) {
 }
 
 function showVariant(slots, variants, index) {
-  const { stage, formatSlot, actionsSlot, filesSlot, depsSlot } = slots;
+  const { stage, formatSlot, actionsSlot, filesSlot, depsSlot, fullLink, slug } = slots;
+  frameObserver?.disconnect();
   const variant = variants[index];
   const files = orderFiles(sourceFiles(variant.files));
   let fileIndex = 0;
@@ -205,8 +210,10 @@ function showVariant(slots, variants, index) {
     formatSlot.append(tabs);
   }
 
-  const doc = previewDocument(variant);
+  const doc = previewDocument(variant, { thinScrollbars: true });
   if (!doc) activeView = 'code';
+  fullLink.hidden = !doc || !slug;
+  if (slug) fullLink.href = `/component-view?${new URLSearchParams({ slug, format: variant.format })}`;
 
   const bar = el('div', 'cmp-stage-bar');
   const viewTabs = el('div', 'cmp-seg');
@@ -222,29 +229,58 @@ function showVariant(slots, variants, index) {
   viewTabs.append(prevBtn, codeBtn);
 
   const expandBtn = el('button', 'cmp-icon-btn cmp-expand');
-  expandBtn.appendChild(icon('expand'));
   expandBtn.type = 'button';
-  expandBtn.title = 'Toggle full-width preview';
-  expandBtn.setAttribute('aria-label', 'Toggle full-width preview');
-  expandBtn.setAttribute('aria-pressed', String(expanded));
+  const paintExpand = () => {
+    const label = expanded ? 'Collapse preview' : 'Expand preview';
+    expandBtn.replaceChildren(icon(expanded ? 'collapse' : 'expand'));
+    expandBtn.title = label;
+    expandBtn.setAttribute('aria-label', label);
+  };
+  paintExpand();
   expandBtn.addEventListener('click', () => {
     expanded = !expanded;
     dialog?.classList.toggle('is-expanded', expanded);
-    expandBtn.setAttribute('aria-pressed', String(expanded));
+    paintExpand();
   });
   const sizes = el('div', 'cmp-seg cmp-sizes');
   sizes.setAttribute('role', 'group');
   sizes.setAttribute('aria-label', 'Preview width');
   const stageBody = el('div', 'cmp-stage-body');
-  // Only a class changes, so the sandboxed frame is never moved or reloaded.
+  const picker = el('select', 'cmp-device-select');
+  picker.setAttribute('aria-label', 'Device to preview');
+  const placeholder = new Option('Devices', '');
+  placeholder.hidden = true;
+  picker.append(placeholder, ...DEVICES.map(([name, w, h], i) => new Option(`${name} (${w} × ${h})`, String(i))));
+  let frame = null;
+  let deviceBox = null;
+  // The frame gets the device's real CSS size and is scaled down to fit, like DevTools "fit to window".
+  // Only styles change, so the sandboxed frame is never moved or reloaded.
+  const fitFrame = () => {
+    if (!frame) return;
+    const box = deviceBox.parentElement;
+    if (viewport !== 'mobile' || window.matchMedia('(max-width: 500px)').matches) {
+      deviceBox.removeAttribute('style');
+      frame.removeAttribute('style');
+      return;
+    }
+    if (!box.clientWidth) return; // hidden while the Code tab is open
+    const [, w, h] = DEVICES[device];
+    const scale = Math.min(1, (box.clientWidth - 24) / w, (box.clientHeight - 24) / h);
+    deviceBox.style.width = `${w * scale}px`;
+    deviceBox.style.height = `${h * scale}px`;
+    Object.assign(frame.style, { width: `${w}px`, height: `${h}px`, transform: `scale(${scale})` });
+  };
   const applyViewport = () => {
     stageBody.classList.toggle('is-mobile', viewport === 'mobile');
-    [...sizes.children].forEach((b) => {
+    sizes.querySelectorAll('button').forEach((b) => {
       const on = b.dataset.size === viewport;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', String(on));
     });
+    picker.value = viewport === 'mobile' ? String(device) : '';
+    fitFrame();
   };
+  picker.addEventListener('change', () => { device = Number(picker.value); viewport = 'mobile'; applyViewport(); });
   for (const [size, label] of [['desktop', 'Desktop'], ['mobile', 'Mobile']]) {
     const b = el('button', 'cmp-seg-btn', label);
     b.type = 'button';
@@ -252,9 +288,7 @@ function showVariant(slots, variants, index) {
     b.addEventListener('click', () => { viewport = size; applyViewport(); });
     sizes.appendChild(b);
   }
-  applyViewport();
-  bar.append(viewTabs, sizes, expandBtn, closeButton('cmp-close cmp-close--bar'));
-  let frame = null;
+  bar.append(viewTabs, sizes, picker, expandBtn, closeButton('cmp-close cmp-close--bar'));
   if (doc) {
     frame = el('iframe', 'cmp-preview-frame');
     frame.setAttribute('sandbox', 'allow-scripts'); // deliberately NOT allow-same-origin
@@ -271,8 +305,12 @@ function showVariant(slots, variants, index) {
   let viewportBox = null;
   if (frame) {
     viewportBox = el('div', 'cmp-viewport');
-    viewportBox.appendChild(frame);
+    deviceBox = el('div', 'cmp-device');
+    deviceBox.appendChild(frame);
+    viewportBox.appendChild(deviceBox);
     stageBody.appendChild(viewportBox);
+    frameObserver = new ResizeObserver(fitFrame);
+    frameObserver.observe(viewportBox);
   }
   const empty = el('p', 'cmp-empty', 'No source files available.');
   stageBody.append(pre, empty);
@@ -287,6 +325,7 @@ function showVariant(slots, variants, index) {
     pre.hidden = showPreview || !files.length;
     empty.hidden = showPreview || Boolean(files.length);
     sizes.hidden = !showPreview;
+    picker.hidden = !showPreview;
   }
   prevBtn.addEventListener('click', () => { if (doc) { activeView = 'preview'; syncView(); } });
   codeBtn.addEventListener('click', () => { activeView = 'code'; syncView(); });
@@ -354,6 +393,7 @@ function showVariant(slots, variants, index) {
     depsSlot.append(el('span', 'cmp-label', 'Dependencies'), el('p', 'cmp-meta', deps));
   }
 
+  applyViewport();
   syncView();
 }
 

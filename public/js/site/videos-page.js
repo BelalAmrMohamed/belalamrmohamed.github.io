@@ -52,13 +52,14 @@ function card(video) {
     open.disabled = true;
   }, { once: true });
   li.appendChild(open);
+  li.dataset.vertical = video.is_vertical ? '1' : '';
   return li;
 }
 
 async function loadYoutube() {
   const client = await getClient();
   const { data, error } = await client.from('youtube_videos')
-    .select('id, youtube_video_id, title, published_at, thumbnail_url, featured, sort_order')
+    .select('*') // tolerates a database without is_vertical yet
     .eq('is_visible', true).eq('privacy_status', 'public')
     .order('featured', { ascending: false })
     .order('sort_order', { ascending: true })
@@ -88,6 +89,13 @@ function editedCard(work, assets) {
   player.setAttribute('aria-label', work.title);
   const posterUrl = poster && assetUrl(poster);
   if (posterUrl) player.poster = posterUrl;
+  // The file's own shape decides the grid: move vertical videos once their size is known.
+  player.addEventListener('loadedmetadata', () => {
+    if (player.videoHeight <= player.videoWidth) return;
+    const vertical = document.getElementById('editedGridVertical');
+    const after = [...vertical.children].find((other) => Number(other.dataset.order) > Number(li.dataset.order));
+    vertical.insertBefore(li, after || null);
+  }, { once: true });
   player.src = src;
   pic.appendChild(player);
   const text = document.createElement('div');
@@ -113,7 +121,8 @@ function editedCard(work, assets) {
 async function loadEdited() {
   const works = await fetchWorks({ workType: 'edited_video' });
   const assets = works.length ? await fetchAssetsFor(works.map((w) => w.id)) : {};
-  return works.map((w) => editedCard(w, assets[w.id])).filter(Boolean);
+  return works.map((w) => editedCard(w, assets[w.id])).filter(Boolean)
+    .map((li, order) => { li.dataset.order = order; return li; });
 }
 
 async function load() {
@@ -123,7 +132,8 @@ async function load() {
   const [yt, ed] = await Promise.allSettled([loadYoutube(), loadEdited()]);
   const ytCards = yt.status === 'fulfilled' ? yt.value : [];
   const edCards = ed.status === 'fulfilled' ? ed.value : [];
-  grid.replaceChildren(...ytCards);
+  grid.replaceChildren(...ytCards.filter((li) => !li.dataset.vertical));
+  document.getElementById('ytGridVertical').replaceChildren(...ytCards.filter((li) => li.dataset.vertical));
   section.hidden = !ytCards.length;
   editedGrid.replaceChildren(...edCards);
   edited.hidden = !edCards.length;
