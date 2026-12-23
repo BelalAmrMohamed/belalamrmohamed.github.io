@@ -342,7 +342,7 @@ Belal Amr Mohamed/
 | `api` | 1589 |
 | `docs` | 1444 |
 | `scripts` | 1324 |
-| `(root)` | 523 |
+| `(root)` | 529 |
 | `tests` | 289 |
 
 ### Top 10 Largest Code Files
@@ -368,14 +368,14 @@ Belal Amr Mohamed/
 | .sql | 33 | 2447 | 104.99 KB |
 | .html | 19 | 3024 | 149.46 KB |
 | .css | 11 | 14874 | 382.27 KB |
-| .md | 9 | 2543 | 91.52 KB |
+| .md | 9 | 2549 | 91.41 KB |
 | .mjs | 6 | 870 | 41.15 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.91 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **200** | **62040** | **2.59 MB** |
+| **Total** | **200** | **62046** | **2.59 MB** |
 
 ### Binary / Media Files (Physical Size)
 
