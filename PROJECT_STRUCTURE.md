@@ -77,7 +77,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.48 MB, 34021 LOC]
+├── public/ [3.5 MB, 34365 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -89,7 +89,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [165.46 KB, 6587 LOC]
+│   ├── css/ [176.99 KB, 6717 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── styles.css
@@ -137,7 +137,7 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.png
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [465.51 KB, 6436 LOC]
+│   ├── js/ [475.84 KB, 6711 LOC]
 │   │   ├── admin/ [158.21 KB, 3505 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -157,7 +157,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [64.38 KB, 1643 LOC]
+│   │   ├── site/ [71.42 KB, 1832 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -167,6 +167,7 @@ Belal Amr Mohamed/
 │   │   │   ├── item-path.js
 │   │   │   ├── nav.js
 │   │   │   ├── portfolio-repo.js
+│   │   │   ├── preview-dialog.js
 │   │   │   ├── shell.js
 │   │   │   └── videos-page.js
 │   │   │
@@ -175,7 +176,8 @@ Belal Amr Mohamed/
 │   │   ├── main.js
 │   │   ├── plugins.js
 │   │   ├── portfolio.js
-│   │   └── site-config.js
+│   │   ├── site-config.js
+│   │   └── testimonials.js
 │   │
 │   ├── screenshots/ [175.11 KB, 0 LOC]
 │   │   ├── screenshot-desktop.png
@@ -283,8 +285,8 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [118.67 KB, 2821 LOC]
-│   ├── migrations/ [68.1 KB, 1559 LOC]
+├── supabase/ [122.13 KB, 2879 LOC]
+│   ├── migrations/ [71.4 KB, 1613 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -300,9 +302,10 @@ Belal Amr Mohamed/
 │   │   ├── 20261223000100_portfolio_backfill_covers_and_preview.sql
 │   │   ├── 20261223000200_portfolio_retire_featured_and_preview_path.sql
 │   │   ├── 20261223000300_portfolio_drop_image_url.sql
-│   │   └── 20261223000400_portfolio_android_links.sql
+│   │   ├── 20261223000400_portfolio_android_links.sql
+│   │   └── 20261224000100_portfolio_testimonials.sql
 │   │
-│   ├── rollbacks/ [7.76 KB, 142 LOC]
+│   ├── rollbacks/ [7.91 KB, 146 LOC]
 │   │   ├── 20261018000100_rollback.sql
 │   │   ├── 20261018000200_rollback.sql
 │   │   ├── 20261018000300_rollback.sql
@@ -316,6 +319,7 @@ Belal Amr Mohamed/
 │   │   ├── 20261223000200_rollback.sql
 │   │   ├── 20261223000300_rollback.sql
 │   │   ├── 20261223000400_rollback.sql
+│   │   ├── 20261224000100_rollback.sql
 │   │   └── README.md
 │   │
 │   ├── config.toml
@@ -336,9 +340,9 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 34021 |
+| `public` | 34365 |
 | `Animated UI Components` | 20031 |
-| `supabase` | 2821 |
+| `supabase` | 2879 |
 | `api` | 1589 |
 | `docs` | 1444 |
 | `scripts` | 1324 |
@@ -364,18 +368,18 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 113 | 37639 | 1.81 MB |
-| .sql | 33 | 2447 | 105.04 KB |
-| .html | 19 | 3012 | 148.79 KB |
-| .css | 11 | 14888 | 383.59 KB |
-| .md | 9 | 2549 | 91.41 KB |
+| .js | 115 | 37911 | 1.82 MB |
+| .sql | 35 | 2505 | 108.5 KB |
+| .html | 19 | 2954 | 145.41 KB |
+| .css | 11 | 15018 | 395.12 KB |
+| .md | 9 | 2549 | 91.79 KB |
 | .mjs | 6 | 870 | 41.15 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.93 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **200** | **62048** | **2.59 MB** |
+| **Total** | **204** | **62450** | **2.62 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -387,5 +391,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 100.13 KB |
 | **Total** | **43** | **2.05 MB** |
 
-**Grand Total Files:** 243  
-**Total Repository Size:** 4.64 MB
+**Grand Total Files:** 247  
+**Total Repository Size:** 4.66 MB

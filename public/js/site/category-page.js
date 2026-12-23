@@ -1,105 +1,127 @@
 // Renders a work-type category page (Websites, Apps & Tools).
 // Titles/summaries are written with textContent only (never innerHTML).
-import { fetchWorks, fetchCoverUrls, fetchSettings, safeUrl, WORK_TYPES } from './portfolio-repo.js';
+import { fetchWorks, fetchCoverUrls, safeUrl, WORK_TYPES } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
 import { itemUrl } from './item-path.js';
+import { createPreview, el } from './preview-dialog.js';
 
 renderShell();
 
 const grid = document.getElementById('workGrid');
 const status = document.getElementById('workStatus');
-const dialog = document.getElementById('workDialog');
 const workType = grid && grid.dataset.workType;
+const isApps = workType === 'app_tool';
 
 function setStatus(message) {
   status.textContent = message;
   status.hidden = !message;
 }
 
-function card(work) {
-  const li = document.createElement('li');
-  li.className = 'work-card';
+function host(url) {
+  const href = safeUrl(url);
+  return href ? new URL(href).hostname.replace(/^www\./, '') : '';
+}
 
-  const open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'work-card__open';
-  open.addEventListener('click', () => showDetails(work, open));
+function platforms(work) {
+  return [
+    safeUrl(work.project_url) && 'Web',
+    (safeUrl(work.android_url) || safeUrl(work.android_lite_url)) && 'Android',
+    safeUrl(work.github_url) && 'Source',
+  ].filter(Boolean);
+}
 
-  const imgUrl = safeUrl(work.cover_url, { allowRelative: true });
-  const pic = document.createElement('div');
-  pic.className = 'work-card__pic';
-  if (imgUrl) {
-    const img = document.createElement('img');
-    img.src = imgUrl;
-    img.alt = '';
-    img.loading = 'lazy';
+function badges(work) {
+  const row = el('span', 'pv-badges');
+  row.append(...platforms(work).map((name) => el('span', 'pv-badge', name)));
+  return row;
+}
+
+// A screenshot in a window frame; the address bar shows the real host name.
+function windowFrame(work, { alt = '', lazy = false } = {}) {
+  const frame = el('span', 'win');
+  const chrome = el('span', 'win__bar');
+  chrome.append(el('i'), el('i'), el('i'), el('span', 'win__url', host(work.project_url) || work.title));
+  const screen = el('span', 'win__screen');
+  const src = safeUrl(work.cover_url, { allowRelative: true });
+  const fallback = () => el('span', 'win__initial', (work.title || '?').trim().charAt(0).toUpperCase());
+  if (src) {
+    const img = el('img');
+    img.src = src;
+    img.alt = alt;
+    if (lazy) img.loading = 'lazy';
     img.decoding = 'async';
-    img.addEventListener('error', () => img.remove());
-    pic.appendChild(img);
+    img.addEventListener('error', () => img.replaceWith(fallback()));
+    screen.appendChild(img);
+  } else {
+    screen.appendChild(fallback());
+  }
+  frame.append(chrome, screen);
+  return frame;
+}
+
+function action(href, label, kind, external = true) {
+  const a = el('a', `pv-btn${kind ? ` pv-btn--${kind}` : ''}`, label);
+  a.href = href;
+  if (external) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
+  return a;
+}
+
+function render(work, body) {
+  const layout = el('div', `pv-split${isApps ? ' pv-split--app' : ''}`);
+  const stage = el('div', 'pv-stage');
+  stage.setAttribute('data-swipe', '');
+  stage.appendChild(windowFrame(work, { alt: work.title }));
+
+  const info = el('div', 'pv-info');
+  const title = el('h2', 'pv-title', work.title);
+  title.id = 'workDialogTitle';
+  info.append(el('span', 'pv-eyebrow', work.category || WORK_TYPES[workType].label), title);
+  if (isApps && platforms(work).length) info.appendChild(badges(work));
+  if (work.summary) info.appendChild(el('p', 'pv-summary', work.summary));
+
+  const actions = el('div', 'pv-actions');
+  const project = safeUrl(work.project_url);
+  const detail = itemUrl(work);
+  if (project) actions.appendChild(action(project, 'Open project ↗', 'primary'));
+  if (detail) actions.appendChild(action(detail, 'View full page', project ? '' : 'primary', false));
+  const source = safeUrl(work.github_url);
+  if (source) actions.appendChild(action(source, 'Source on GitHub'));
+  info.appendChild(actions);
+
+  const apks = [[work.android_url, 'Android (Full APK)'], [work.android_lite_url, 'Android (Lite APK)']]
+    .map(([url, label]) => [safeUrl(url), label]).filter(([href]) => href);
+  if (apks.length) {
+    const group = el('div', 'pv-android');
+    group.appendChild(el('span', 'pv-eyebrow', 'Get it on Android'));
+    group.append(...apks.map(([href, label]) => action(href, `↓ ${label}`)));
+    info.appendChild(group);
   }
 
-  const text = document.createElement('div');
-  text.className = 'work-card__text';
-  const cat = document.createElement('span');
-  cat.className = 'work-card__cat';
-  cat.textContent = work.category || '';
-  const title = document.createElement('span');
-  title.className = 'work-card__title';
-  title.textContent = work.title;
-  text.append(cat, title);
-  open.append(pic, text);
+  layout.append(stage, info);
+  body.appendChild(layout);
+}
+
+const preview = createPreview(document.getElementById('workDialog'), { render });
+
+function card(work, index, works) {
+  const li = el('li', 'work-card');
+  const open = el('button', 'work-card__open');
+  open.type = 'button';
+  open.addEventListener('click', () => preview.open(works, index, open));
+
+  const text = el('span', 'work-card__text');
+  text.append(el('span', 'work-card__cat', work.category || ''), el('span', 'work-card__title', work.title));
+  if (isApps) {
+    if (work.summary) text.appendChild(el('span', 'work-card__desc', work.summary));
+    text.appendChild(badges(work));
+  }
+  open.append(windowFrame(work, { lazy: true }), text);
   li.appendChild(open);
   return li;
 }
-
-let lastTrigger = null;
-function showDetails(work, trigger) {
-  lastTrigger = trigger;
-  const body = dialog.querySelector('[data-dialog-body]');
-  body.replaceChildren();
-
-  const imgUrl = safeUrl(work.cover_url, { allowRelative: true });
-  if (imgUrl) {
-    const img = document.createElement('img');
-    img.src = imgUrl;
-    img.alt = work.title;
-    body.appendChild(img);
-  }
-  const h = document.createElement('h2');
-  h.id = 'workDialogTitle';
-  h.textContent = work.title;
-  const p = document.createElement('p');
-  p.textContent = work.summary || '';
-  body.append(h, p);
-
-  const actions = document.createElement('p');
-  actions.className = 'work-dialog__actions';
-  const detailHref = itemUrl(work);
-  if (detailHref) {
-    const a = document.createElement('a');
-    a.className = 'btn btn--primary';
-    a.href = detailHref;
-    a.textContent = 'View full page';
-    actions.appendChild(a);
-  }
-  [[work.project_url, 'Open project'], [work.github_url, 'Source on GitHub'], [work.android_url, 'Android (Full APK)'], [work.android_lite_url, 'Android (Lite APK)']].forEach(([url, label]) => {
-    const href = safeUrl(url);
-    if (!href) return;
-    const a = document.createElement('a');
-    a.className = 'btn btn--medium';
-    a.href = href;
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-    a.textContent = label;
-    actions.appendChild(a);
-  });
-  if (actions.children.length) body.appendChild(actions);
-  dialog.showModal();
-}
-
-dialog.querySelector('[data-dialog-close]').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-dialog.addEventListener('close', () => { if (lastTrigger) window.setTimeout(() => lastTrigger.focus(), 0); });
 
 async function load() {
   setStatus('Loading…');
@@ -115,6 +137,4 @@ async function load() {
   }
 }
 
-// Settings are cosmetic: ignore failures.
-fetchSettings(['contact_email']).catch(() => {});
 load();

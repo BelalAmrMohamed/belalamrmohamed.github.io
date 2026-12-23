@@ -14,6 +14,7 @@ const search = document.getElementById('cmpSearch');
 const chipsBox = document.getElementById('cmpFormats');
 let items = [];
 let formatFilter = '';
+let viewport = 'desktop'; // preview frame width; kept while browsing components
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -78,7 +79,7 @@ function renderChips() {
 let dialog = null;
 function openDetail(it) {
   dialog?.remove();
-  dialog = el('dialog', 'work-dialog cmp-dialog cmp-showcase');
+  dialog = el('dialog', 'cmp-showcase');
   dialog.setAttribute('aria-label', it.work.title);
 
   const shell = el('div', 'cmp-shell');
@@ -118,6 +119,13 @@ function openDetail(it) {
   document.body.appendChild(dialog);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { dialog.remove(); dialog = null; });
+  // Close here: the mailto popup script in plugins.js otherwise swallows Escape.
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    dialog.close();
+  });
 
   showVariant({ stage, formatSlot, actionsSlot, filesSlot, depsSlot }, orderVariants(it.variants), 0);
   dialog.showModal();
@@ -130,7 +138,7 @@ function showVariant(slots, variants, index) {
   const files = orderFiles(sourceFiles(variant.files));
   let fileIndex = 0;
   let activeView = 'preview';
-  let expanded = false;
+  let expanded = dialog?.classList.contains('is-expanded') || false;
 
   stage.replaceChildren();
   formatSlot.replaceChildren();
@@ -173,21 +181,39 @@ function showVariant(slots, variants, index) {
   expandBtn.type = 'button';
   expandBtn.title = 'Toggle full-width preview';
   expandBtn.setAttribute('aria-label', 'Toggle full-width preview');
-  expandBtn.setAttribute('aria-pressed', 'false');
+  expandBtn.setAttribute('aria-pressed', String(expanded));
   expandBtn.addEventListener('click', () => {
     expanded = !expanded;
     dialog?.classList.toggle('is-expanded', expanded);
     expandBtn.setAttribute('aria-pressed', String(expanded));
   });
-  bar.append(viewTabs, expandBtn);
-
+  const sizes = el('div', 'cmp-seg cmp-sizes');
+  sizes.setAttribute('role', 'group');
+  sizes.setAttribute('aria-label', 'Preview width');
   const stageBody = el('div', 'cmp-stage-body');
+  // Only a class changes, so the sandboxed frame is never moved or reloaded.
+  const applyViewport = () => {
+    stageBody.classList.toggle('is-mobile', viewport === 'mobile');
+    [...sizes.children].forEach((b) => {
+      const on = b.dataset.size === viewport;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  };
+  for (const [size, label] of [['desktop', 'Desktop'], ['mobile', 'Mobile']]) {
+    const b = el('button', 'cmp-seg-btn', label);
+    b.type = 'button';
+    b.dataset.size = size;
+    b.addEventListener('click', () => { viewport = size; applyViewport(); });
+    sizes.appendChild(b);
+  }
+  applyViewport();
+  bar.append(viewTabs, sizes, expandBtn);
   let frame = null;
   if (doc) {
     frame = el('iframe', 'cmp-preview-frame');
     frame.setAttribute('sandbox', 'allow-scripts'); // deliberately NOT allow-same-origin
     frame.setAttribute('referrerpolicy', 'no-referrer');
-    frame.setAttribute('loading', 'lazy');
     frame.title = 'Component preview';
     frame.srcdoc = doc;
   }
@@ -197,18 +223,25 @@ function showVariant(slots, variants, index) {
   pre.tabIndex = 0;
   pre.appendChild(code);
 
+  let viewportBox = null;
+  if (frame) {
+    viewportBox = el('div', 'cmp-viewport');
+    viewportBox.appendChild(frame);
+    stageBody.appendChild(viewportBox);
+  }
+  const empty = el('p', 'cmp-empty', 'No source files available.');
+  stageBody.append(pre, empty);
+
   function syncView() {
     prevBtn.setAttribute('aria-selected', String(activeView === 'preview'));
     codeBtn.setAttribute('aria-selected', String(activeView === 'code'));
     prevBtn.classList.toggle('is-active', activeView === 'preview');
     codeBtn.classList.toggle('is-active', activeView === 'code');
-    if (activeView === 'preview' && frame) {
-      stageBody.replaceChildren(frame);
-    } else if (files.length) {
-      stageBody.replaceChildren(pre);
-    } else {
-      stageBody.replaceChildren(el('p', 'cmp-empty', 'No source files available.'));
-    }
+    const showPreview = activeView === 'preview' && Boolean(frame);
+    if (viewportBox) viewportBox.hidden = !showPreview;
+    pre.hidden = showPreview || !files.length;
+    empty.hidden = showPreview || Boolean(files.length);
+    sizes.hidden = !showPreview;
   }
   prevBtn.addEventListener('click', () => { if (doc) { activeView = 'preview'; syncView(); } });
   codeBtn.addEventListener('click', () => { activeView = 'code'; syncView(); });

@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v25";
+const CACHE_VERSION = "v26";
 const CACHE_NAME = `belal-portfolio-cache-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 
@@ -39,6 +39,8 @@ const filesToCache = [
   "js/site/portfolio-repo.js",
   "js/site/shell.js",
   "js/site/category-page.js",
+  "js/site/preview-dialog.js",
+  "js/testimonials.js",
   "js/site/graphics-page.js",
   "js/site/asset-model.js",
   "js/site/videos-page.js",
@@ -97,11 +99,6 @@ const filesToCache = [
   "images/portfolio/gellary/g-numbersystems.jpg",
   "images/portfolio/gellary/g-quiz.jpg",
 
-  // Avatar
-  "images/avatars/user-01.jpg",
-  "images/avatars/user-02.jpg",
-  "images/avatars/user-03.jpg",
-  "images/avatars/user-04.jpg",
 ];
 
 self.addEventListener("install", (event) => {

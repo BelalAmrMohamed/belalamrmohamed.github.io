@@ -382,85 +382,41 @@
                 </div> <!-- end works-portfolio -->
 
 
-                <div class="row testimonials">
-                    <div class="column lg-12" data-animate-block>
-
-                        <div class="swiper-container testimonial-slider" data-animate-el>
-
-                            <div class="swiper-wrapper">
-
-                                <div class="testimonial-slider__slide swiper-slide">
-                                    <div class="testimonial-slider__author">
-                                        <img src="images/avatars/user-02.jpg" alt="Author image"
-                                            class="testimonial-slider__avatar">
-                                        <cite class="testimonial-slider__cite">
-                                            <strong>Belal Amr</strong>
-                                            <span>Creative</span>
-                                        </cite>
-                                    </div>
-                                    <p>
-                                        I enjoy turning ideas into code and building projects that solve real problems.
-                                    </p>
-                                </div> <!-- end testimonial-slider__slide -->
-
-                                <div class="testimonial-slider__slide swiper-slide">
-                                    <div class="testimonial-slider__author">
-                                        <img src="images/avatars/user-03.jpg" alt="Author image"
-                                            class="testimonial-slider__avatar">
-                                        <cite class="testimonial-slider__cite">
-                                            <strong>Belal Amr</strong>
-                                            <span>Continuous Learner</span>
-                                        </cite>
-                                    </div>
-                                    <p>
-                                        With every project, I push myself to learn something new - whether it's a
-                                        cutting-edge framework or a fundamental concept. The best developers never stop
-                                        growing.
-                                    </p>
-                                </div> <!-- end testimonial-slider__slide -->
-
-                                <div class="testimonial-slider__slide swiper-slide">
-                                    <div class="testimonial-slider__author">
-                                        <img src="images/avatars/user-01.jpg" alt="Author image"
-                                            class="testimonial-slider__avatar">
-                                        <cite class="testimonial-slider__cite">
-                                            <strong>Belal Amr</strong>
-                                            <span>Problem Solver</span>
-                                        </cite>
-                                    </div>
-                                    <p>
-                                        Debugging is my superpower. I approach every challenge with patience and
-                                        persistence, knowing that the solution often comes from looking at problems from
-                                        new angles.
-                                    </p>
-                                </div> <!-- end testimonial-slider__slide -->
-
-                                <div class="testimonial-slider__slide swiper-slide">
-                                    <div class="testimonial-slider__author">
-                                        <img src="images/avatars/user-04.jpg" alt="Author image"
-                                            class="testimonial-slider__avatar">
-                                        <cite class="testimonial-slider__cite">
-                                            <strong>Belal Amr</strong>
-                                            <span>Full Stack Developer</span>
-                                        </cite>
-                                    </div>
-                                    <p>
-                                        I enjoy turning complex problems into elegant solutions through code. Whether
-                                        it's building responsive interfaces or optimizing backend processes, I thrive on
-                                        creating technology that makes a real difference.
-                                    </p>
-                                </div> <!-- end testimonial-slider__slide -->
-
-                            </div> <!-- end swiper-wrapper -->
-
-                            <div class="swiper-pagination"></div>
-
-                        </div> <!-- end swiper-container -->
-
-                    </div> <!-- end column -->
-                </div> <!-- end row testimonials -->
-
             </section> <!-- end s-works -->
+
+
+            <!-- ### testimonials (share as /#testimonial)
+            ================================================== -->
+            <section id="testimonial" class="s-testimonial target-section">
+                <div class="row">
+                    <div class="column lg-12">
+                        <h2 class="text-pretitle">Write a testimonial</h2>
+                        <p class="tm-lead">Worked or studied with me? I'd love to hear what it was like. Arabic or English.</p>
+
+                        <ul class="tm-list" data-testimonial-list hidden></ul>
+
+                        <form class="tm-form" novalidate>
+                            <label>Your name
+                                <input name="writer_name" type="text" maxlength="80" autocomplete="name" dir="auto" required>
+                            </label>
+                            <label>Your relationship to me <span>(optional)</span>
+                                <input name="relationship" type="text" maxlength="80" placeholder="Friend in college, relative…" dir="auto">
+                            </label>
+                            <label class="tm-wide">Your testimony
+                                <textarea name="testimony" rows="4" minlength="10" maxlength="600" dir="auto" required></textarea>
+                            </label>
+                            <label class="tm-trap" aria-hidden="true">Website
+                                <input name="website" type="text" tabindex="-1" autocomplete="off">
+                            </label>
+                            <div class="tm-wide tm-foot">
+                                <button type="submit" class="btn btn--primary">Send testimonial</button>
+                                <p data-testimonial-status role="status" aria-live="polite"></p>
+                            </div>
+                            <p class="tm-wide tm-note">Your name, relationship and words may be shown publicly after I review them.</p>
+                        </form>
+                    </div>
+                </div>
+            </section> <!-- end s-testimonial -->
 
 
             <!-- ### contact
@@ -552,6 +508,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
     <script src="js/site-config.js"></script>
     <script src="js/portfolio.js"></script>
+    <script src="js/testimonials.js"></script>
     <script type="module" src="js/ai-agent-bootstrap.js"></script>
     <script>
         if ('serviceWorker' in navigator) {

@@ -1,98 +1,141 @@
-// Graphic Designs: one card per client/project, dialog shows its labeled assets.
+// Graphic Designs: one card per client/project; the dialog is a gallery viewer
+// with thumbnails, arrow keys/swipe and a background switch (useful for logos).
 import { fetchWorks, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
 import { ROLE_LABELS, pickCoverAsset } from './asset-model.js';
+import { createPreview, el } from './preview-dialog.js';
 
 renderShell();
 
 const grid = document.getElementById('workGrid');
 const status = document.getElementById('workStatus');
-const dialog = document.getElementById('workDialog');
-let lastTrigger = null;
+let background = 'dark';
 
 function setStatus(message) { status.textContent = message; status.hidden = !message; }
 
 const imageAssets = (assets) => (assets || []).filter((a) => a.media_kind === 'image' && assetUrl(a));
+const assetName = (title, asset) => asset.alt_text || `${title}: ${ROLE_LABELS[asset.role] || 'image'}`;
 
-function coverUrl(work, assets) {
-  const hit = pickCoverAsset(imageAssets(assets));
-  return hit ? assetUrl(hit) : null;
+function render({ work, images }, body) {
+  const view = el('div', 'gv');
+  const stage = el('div', 'gv-stage');
+  stage.setAttribute('data-swipe', '');
+  stage.dataset.bg = background;
+
+  const info = el('div', 'gv-info');
+  const title = el('h2', 'pv-title', work.title);
+  title.id = 'workDialogTitle';
+  info.append(el('span', 'pv-eyebrow', work.category || 'Graphic design'), title);
+  if (work.summary) info.appendChild(el('p', 'pv-summary', work.summary));
+  view.append(stage, info);
+  body.appendChild(view);
+
+  if (!images.length) {
+    stage.appendChild(el('p', 'gv-empty', 'No images yet.'));
+    return null;
+  }
+
+  let current = 0;
+  const img = el('img', 'gv-image');
+  img.decoding = 'async';
+  const caption = el('p', 'gv-caption');
+  caption.setAttribute('role', 'status');
+  const thumbs = el('div', 'gv-thumbs');
+
+  function paint(to) {
+    current = (to + images.length) % images.length;
+    const asset = images[current];
+    img.src = assetUrl(asset);
+    img.alt = assetName(work.title, asset);
+    const label = [ROLE_LABELS[asset.role], asset.caption].filter(Boolean).join(': ');
+    caption.textContent = images.length > 1 ? `${current + 1} of ${images.length} · ${label}` : label;
+    [...thumbs.children].forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
+    const active = thumbs.children[current];
+    if (active) thumbs.scrollLeft = active.offsetLeft - (thumbs.clientWidth - active.clientWidth) / 2;
+  }
+
+  const swatches = el('div', 'gv-bg');
+  swatches.setAttribute('role', 'group');
+  swatches.setAttribute('aria-label', 'Preview background');
+  for (const [value, label] of [['dark', 'Dark'], ['light', 'Light'], ['grid', 'Transparency grid']]) {
+    const b = el('button', `gv-swatch gv-swatch--${value}`);
+    b.type = 'button';
+    b.title = label;
+    b.setAttribute('aria-label', `${label} background`);
+    b.setAttribute('aria-pressed', String(background === value));
+    b.addEventListener('click', () => {
+      background = value;
+      stage.dataset.bg = value;
+      [...swatches.children].forEach((s) => s.setAttribute('aria-pressed', String(s === b)));
+    });
+    swatches.appendChild(b);
+  }
+  stage.append(img, swatches);
+  info.append(caption);
+
+  if (images.length > 1) {
+    images.forEach((asset, i) => {
+      const b = el('button', 'gv-thumb');
+      b.type = 'button';
+      b.setAttribute('aria-label', `Show ${assetName(work.title, asset)}`);
+      const t = el('img');
+      t.src = assetUrl(asset);
+      t.alt = '';
+      t.loading = 'lazy';
+      b.appendChild(t);
+      b.addEventListener('click', () => paint(i));
+      thumbs.appendChild(b);
+    });
+    info.appendChild(thumbs);
+  }
+  const full = el('a', 'pv-btn', 'Open image ↗');
+  full.target = '_blank';
+  full.rel = 'noopener noreferrer';
+  full.addEventListener('click', () => { full.href = assetUrl(images[current]); });
+  full.href = assetUrl(images[0]);
+  info.appendChild(full);
+
+  paint(0);
+  // With one image, arrows and swipe move to the next project instead.
+  return images.length > 1 ? { step: (d) => paint(current + d) } : null;
 }
 
-function card(work, assets) {
-  const li = document.createElement('li');
-  li.className = 'work-card';
-  const open = document.createElement('button');
-  open.type = 'button';
-  open.className = 'work-card__open';
-  open.addEventListener('click', () => showDetails(work, assets, open));
+const preview = createPreview(document.getElementById('workDialog'), { render });
 
-  const pic = document.createElement('div');
-  pic.className = 'work-card__pic';
-  const src = coverUrl(work, assets);
-  if (src) {
-    const img = document.createElement('img');
-    img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+function card(item, index, list) {
+  const { work, images } = item;
+  const li = el('li', 'work-card');
+  const open = el('button', `work-card__open${images.length > 1 ? ' is-stack' : ''}`);
+  open.type = 'button';
+  open.addEventListener('click', () => preview.open(list, index, open));
+
+  const pic = el('span', 'work-card__pic');
+  const cover = pickCoverAsset(images);
+  if (cover) {
+    const img = el('img');
+    img.src = assetUrl(cover); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
     img.addEventListener('error', () => img.remove());
     pic.appendChild(img);
   }
-  const text = document.createElement('div');
-  text.className = 'work-card__text';
-  const cat = document.createElement('span');
-  cat.className = 'work-card__cat';
-  const count = imageAssets(assets).length;
-  cat.textContent = [work.category, count ? `${count} ${count === 1 ? 'asset' : 'assets'}` : ''].filter(Boolean).join(' · ');
-  const title = document.createElement('span');
-  title.className = 'work-card__title';
-  title.textContent = work.title;
-  text.append(cat, title);
+  const count = images.length;
+  const text = el('span', 'work-card__text');
+  text.append(
+    el('span', 'work-card__cat', [work.category, count ? `${count} ${count === 1 ? 'piece' : 'pieces'}` : ''].filter(Boolean).join(' · ')),
+    el('span', 'work-card__title', work.title),
+  );
   open.append(pic, text);
   li.appendChild(open);
   return li;
 }
 
-function showDetails(work, assets, trigger) {
-  lastTrigger = trigger;
-  const body = dialog.querySelector('[data-dialog-body]');
-  body.replaceChildren();
-  const h = document.createElement('h2');
-  h.id = 'workDialogTitle';
-  h.textContent = work.title;
-  const p = document.createElement('p');
-  p.textContent = work.summary || '';
-  body.append(h, p);
-
-  const list = document.createElement('ul');
-  list.className = 'asset-gallery';
-  for (const asset of imageAssets(assets)) {
-    const li = document.createElement('li');
-    const fig = document.createElement('figure');
-    const img = document.createElement('img');
-    img.src = assetUrl(asset);
-    img.alt = asset.alt_text || `${work.title} — ${ROLE_LABELS[asset.role] || 'image'}`;
-    img.loading = 'lazy';
-    img.decoding = 'async';
-    const cap = document.createElement('figcaption');
-    cap.textContent = [ROLE_LABELS[asset.role], asset.caption].filter(Boolean).join(' — ');
-    fig.append(img, cap);
-    li.appendChild(fig);
-    list.appendChild(li);
-  }
-  if (list.children.length) body.appendChild(list);
-  dialog.showModal();
-}
-
-dialog.querySelector('[data-dialog-close]').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
-dialog.addEventListener('close', () => { if (lastTrigger) window.setTimeout(() => lastTrigger.focus(), 0); });
-
 async function load() {
   setStatus('Loading…');
   try {
     const works = await fetchWorks({ workType: 'graphic_case' });
-    // Assets are decoration: a failure still shows the cases with legacy covers.
+    // Assets are decoration: a failure still lists the cases.
     const assets = await fetchAssetsFor(works.map((w) => w.id)).catch((e) => { console.warn(e); return {}; });
-    grid.replaceChildren(...works.map((w) => card(w, assets[w.id])));
+    const list = works.map((work) => ({ work, images: imageAssets(assets[work.id]) }));
+    grid.replaceChildren(...list.map(card));
     setStatus(works.length ? '' : 'Graphic designs will appear here soon.');
   } catch (error) {
     console.error('Failed to load graphic designs', error);

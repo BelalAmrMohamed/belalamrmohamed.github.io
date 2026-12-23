@@ -1,0 +1,92 @@
+// Shared dark preview dialog for /websites, /apps-tools and /graphic-designs:
+// header with previous/next, arrow keys, swipe, backdrop close and focus return.
+export function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function iconButton(symbol, label, onClick) {
+  const b = el('button', 'pv-icon', symbol);
+  b.type = 'button';
+  b.setAttribute('aria-label', label);
+  b.addEventListener('click', onClick);
+  return b;
+}
+
+// render(item, body) fills the body and may return { step(direction) } so that
+// arrows/swipe move inside the item (gallery) instead of between items.
+export function createPreview(dialog, { render }) {
+  let items = [];
+  let index = 0;
+  let trigger = null;
+  let inner = null;
+
+  const count = el('span', 'pv-count');
+  const prev = iconButton('‹', 'Previous project', () => show(index - 1));
+  const next = iconButton('›', 'Next project', () => show(index + 1));
+  const close = iconButton('×', 'Close preview', () => dialog.close());
+  const bar = el('div', 'pv-bar');
+  const nav = el('div', 'pv-nav');
+  nav.append(prev, count, next);
+  bar.append(nav, close);
+  const body = el('div', 'pv-body');
+  dialog.replaceChildren(bar, body);
+
+  function show(to) {
+    index = (to + items.length) % items.length;
+    count.textContent = `${index + 1} / ${items.length}`;
+    nav.hidden = items.length < 2;
+    body.replaceChildren();
+    inner = render(items[index], body) || null;
+    body.scrollTop = 0;
+  }
+
+  function step(direction) {
+    if (inner?.step) inner.step(direction);
+    else if (items.length > 1) show(index + direction);
+  }
+
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => {
+    body.replaceChildren();
+    const back = trigger;
+    if (back) setTimeout(() => back.focus(), 0);
+  });
+  dialog.addEventListener('keydown', (e) => {
+    // Close here: the mailto popup script in plugins.js otherwise swallows Escape.
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      dialog.close();
+      return;
+    }
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    step(e.key === 'ArrowRight' ? 1 : -1);
+  });
+
+  let start = null;
+  body.addEventListener('touchstart', (e) => {
+    start = e.touches.length === 1 && e.target.closest('[data-swipe]')
+      ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  body.addEventListener('touchend', (e) => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    start = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+  });
+
+  return {
+    open(list, at, from) {
+      items = list;
+      trigger = from;
+      show(at);
+      dialog.showModal();
+      close.focus();
+    },
+  };
+}
