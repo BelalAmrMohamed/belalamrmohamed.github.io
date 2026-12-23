@@ -20,7 +20,7 @@ const filesToCache = [
   "favicon.png",
   "favicon-16x16.png",
   "favicon-32x32.png",
-  "Belal CV.pdf",
+  "Belal_Amr_Mohamed_CV.pdf",
 
   // css
   "css/styles.css",

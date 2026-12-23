@@ -77,7 +77,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.5 MB, 34365 LOC]
+├── public/ [3.41 MB, 34365 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -137,8 +137,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.png
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [475.84 KB, 6711 LOC]
-│   │   ├── admin/ [158.21 KB, 3505 LOC]
+│   ├── js/ [475.85 KB, 6711 LOC]
+│   │   ├── admin/ [158.22 KB, 3505 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -260,7 +260,7 @@ Belal Amr Mohamed/
 │   ├── android-chrome-512x512.png
 │   ├── apple-touch-icon.png
 │   ├── apps-tools.html
-│   ├── Belal CV.pdf
+│   ├── Belal_Amr_Mohamed_CV.pdf
 │   ├── favicon-16x16.png
 │   ├── favicon-32x32.png
 │   ├── favicon.png
@@ -370,16 +370,16 @@ Belal Amr Mohamed/
 |-----------|-------|---------------|------------|
 | .js | 115 | 37911 | 1.82 MB |
 | .sql | 35 | 2505 | 108.5 KB |
-| .html | 19 | 2954 | 145.41 KB |
+| .html | 19 | 2954 | 145.42 KB |
 | .css | 11 | 15018 | 395.12 KB |
-| .md | 9 | 2553 | 91.6 KB |
+| .md | 9 | 2553 | 91.99 KB |
 | .mjs | 6 | 870 | 41.15 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.93 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **204** | **62454** | **2.61 MB** |
+| **Total** | **204** | **62454** | **2.62 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -388,8 +388,8 @@ Belal Amr Mohamed/
 | .jpg | 21 | 1.12 MB |
 | .png | 18 | 840.71 KB |
 | .svg | 3 | 3.27 KB |
-| .pdf | 1 | 100.13 KB |
-| **Total** | **43** | **2.05 MB** |
+| .pdf | 1 | 6.82 KB |
+| **Total** | **43** | **1.95 MB** |
 
 **Grand Total Files:** 247  
-**Total Repository Size:** 4.66 MB
+**Total Repository Size:** 4.57 MB

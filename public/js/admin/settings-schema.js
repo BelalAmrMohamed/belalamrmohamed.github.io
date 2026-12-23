@@ -32,7 +32,7 @@ export const SETTING_FIELDS = Object.freeze([
   { key: 'contact_linkedin', group: 'contact', label: 'LinkedIn', type: 'url', max: 300, isPublic: true, placeholder: 'https://www.linkedin.com/in/username' },
   { key: 'contact_telegram', group: 'contact', label: 'Telegram', type: 'telegram', max: 300, isPublic: true, placeholder: '@username or https://t.me/username',
     help: 'A bare @username is saved as https://t.me/username.' },
-  { key: 'cv_url', group: 'contact', label: 'CV link', type: 'urlOrPath', max: 500, isPublic: true, placeholder: 'https://… or Belal CV.pdf',
+  { key: 'cv_url', group: 'contact', label: 'CV link', type: 'urlOrPath', max: 500, isPublic: true, placeholder: 'https://… or Belal_Amr_Mohamed_CV.pdf',
     help: 'A full link, or a file path on this site.' },
   { key: 'availability_status', group: 'availability', label: 'Availability', type: 'select', isPublic: true,
     options: AVAILABILITY },
