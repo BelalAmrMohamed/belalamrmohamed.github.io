@@ -12,6 +12,8 @@ import { uploadProjectImage, removeObjects, removeUnreferencedImages } from './i
 import { initAssetsPanel } from './assets-panel.js';
 import { initVideoPanel } from './video-panel.js';
 import { initComponentPanel } from './component-panel.js';
+import { cropImage } from './cropper.js';
+import { ratioFor } from '../site/ratios.js';
 
 const TABLE = 'portfolio_projects';
 const DRAFT_KEY = 'portfolio_admin_project_draft';
@@ -52,6 +54,10 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
   let pendingFile = null; // File chosen but not yet uploaded
   let pendingPreviewUrl = null;
   let removeRequested = false;
+  let cropSource = null; // original of the chosen cover, so a type change can re-crop it
+  let croppedFor = '';
+  let needsReload = false; // a row was written but the editor stayed open (upload failed)
+  let lastDefaultCategory = '';
   let saving = false;
   let open = false;
 
@@ -63,6 +69,9 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
   const videoPanel = initVideoPanel({ getProject: () => editing, syncCover: (url) => syncCoverShared(url) });
   const componentPanel = initComponentPanel({ getProject: () => editing });
   registerDirty('video-upload', () => open && videoPanel.isUploading());
+  const panels = [assets, videoPanel, componentPanel];
+  const mediaPending = () => panels.some((p) => p.pending());
+  registerDirty('media', () => open && !saving && mediaPending());
   // Keeps the legacy image_url field/baseline in step after the server-side cover changed.
   function syncCoverShared(url) {
     if (!editing) return;
@@ -80,25 +89,21 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
   }
   // Each type only shows the link fields that make sense for it (values in hidden fields are kept).
   const TYPE_FIELDS = {
-    website: { url: 'Website URL', github: 'Source code (optional)' },
-    app_tool: { url: 'App URL', github: 'GitHub URL' },
+    website: { url: 'Main link (website URL)', github: 'Source code (optional)' },
+    app_tool: { url: 'Main link (app URL)', github: 'GitHub URL' },
     graphic_case: { url: 'Case link, e.g. Behance (optional)', github: null },
     ui_component: { url: null, github: 'Source repository (optional)' },
     edited_video: { url: 'Video link (optional)', github: null },
   };
   function applyTypeLayout(workType) {
     const cfg = TYPE_FIELDS[workType] || { url: 'Project URL', github: 'GitHub URL' };
-    let visibleCount = 0;
     for (const [key, id, labelFor] of [['url', 'projectUrl', 'projectUrl'], ['github', 'projectGithub', 'projectGithub']]) {
       const field = el(id).closest('.field');
       if (!field) continue;
       field.hidden = cfg[key] === null;
-      if (!field.hidden) visibleCount += 1;
       const label = field.querySelector(`label[for="${labelFor}"]`);
       if (label && cfg[key]) label.textContent = cfg[key];
     }
-    const linksSection = el('linksSection');
-    if (linksSection) linksSection.hidden = visibleCount === 0;
     const androidRow = el('androidLinksRow');
     if (androidRow) androidRow.hidden = !(workType === 'website' || workType === 'app_tool' || !workType);
   }
@@ -116,7 +121,7 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
 
   // ---- form <-> values --------------------------------------------------------------------------
   // The type/slug fields exist only after the 20261119000100 migration is applied.
-  const typeFieldsReady = () => getProjects().some((p) => 'work_type' in p);
+  const typeFieldsReady = () => !getProjects().length || getProjects().some((p) => 'work_type' in p);
 
   function readValues() {
     const typed = typeFieldsReady()
@@ -150,7 +155,7 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     el('projectAndroidUrl').value = project?.android_url || '';
     el('projectAndroidLiteUrl').value = project?.android_lite_url || '';
     el('projectStatus').value = project?.status || 'active';
-    el('projectPublished').checked = project ? Boolean(project.is_published) : false;
+    el('projectPublished').checked = project ? Boolean(project.is_published) : true;
   }
 
   const snapshot = () => JSON.stringify({ ...readValues(), file: pendingFile ? pendingFile.name + pendingFile.size : '', removeRequested });
@@ -221,6 +226,7 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     }
     const hasImage = Boolean(src) || (editing?.image_url && !removeRequested);
     el('removeImageBtn').hidden = !hasImage && !pendingFile;
+    el('recropBtn').hidden = !(pendingFile ? cropSource : src);
     el('uploadBtn').textContent = hasImage || pendingFile ? 'Replace image' : 'Upload image';
     el('projectImage').disabled = Boolean(pendingFile);
     el('imageFileNote').textContent = pendingFile
@@ -232,25 +238,58 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     if (pendingPreviewUrl) URL.revokeObjectURL(pendingPreviewUrl);
     pendingPreviewUrl = null;
     pendingFile = null;
+    cropSource = null;
     imageFile.value = '';
   }
 
+  const currentRatio = () => ratioFor(el('projectWorkType').value);
+  function applyRatio() {
+    const { width, height } = currentRatio();
+    el('projectEditorView').style.setProperty('--cover-ratio', `${width} / ${height}`);
+  }
+
+  async function crop(source) {
+    try {
+      const file = await cropImage(source, currentRatio());
+      imageFile.value = '';
+      if (!file) return;
+      dropPending();
+      cropSource = source;
+      croppedFor = el('projectWorkType').value;
+      pendingFile = file;
+      pendingPreviewUrl = URL.createObjectURL(file);
+      removeRequested = false;
+      setError('image_url', '');
+      renderImage();
+      renderPreview();
+      syncDirtyBadge();
+      announce('Cover ready. It uploads when you save.');
+    } catch (error) {
+      toast(error.message, { kind: 'error' });
+    }
+  }
+
+  // The source may be large: only the cropped export has to fit the upload limit.
   function chooseFile(file) {
-    const problem = validateImageFile(file);
+    const problem = validateImageFile({ type: file.type, size: Math.min(file.size, IMAGE_MAX_BYTES) });
     if (problem) {
       setError('image_url', problem);
       toast(problem, { kind: 'error' });
       imageFile.value = '';
       return;
     }
-    setError('image_url', '');
-    dropPending();
-    pendingFile = file;
-    pendingPreviewUrl = URL.createObjectURL(file);
-    removeRequested = false;
-    renderImage();
-    renderPreview();
-    announce(`Image ${file.name} selected.`);
+    crop(file);
+  }
+
+  async function recrop() {
+    if (cropSource) return crop(cropSource);
+    try {
+      const response = await fetch(effectiveImageSrc(), { cache: 'reload' });
+      if (!response.ok) throw new Error();
+      await crop(await response.blob());
+    } catch {
+      toast('This cover cannot be downloaded for cropping. Upload the original file instead.', { kind: 'error' });
+    }
   }
 
   function removeImage() {
@@ -284,12 +323,12 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
         h('div', { class: 'pv-title' }, title)));
 
     $('#previewModal').replaceChildren(
-      src ? picture() : null,
+      src ? picture() : '',
       h('div', { class: 'pv-desc' },
         h('h4', {}, title),
         h('p', {}, summary || 'No description yet.'),
         h('ul', { class: 'pv-catlist' }, h('li', {}, category))),
-      linkOk ? h('span', { class: 'pv-link' }, 'Project link') : null);
+      linkOk ? h('span', { class: 'pv-link' }, 'Project link') : '');
 
     const badge = $('#previewVisibility');
     const hidden = values.status === 'archived' ? 'Hidden: archived' : !values.is_published ? 'Hidden: saved as a draft' : null;
@@ -317,16 +356,21 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
 
   // ---- open / close -----------------------------------------------------------------------------------------------
   async function openEditor(project, opts = {}) {
-    if (open && !(await confirmDiscard(['project-form', 'video-upload']))) return;
+    if (open && !(await confirmDiscard(['project-form', 'video-upload', 'media']))) return;
+    panels.forEach((p) => p.reset());
     editing = project || null;
     dropPending();
     removeRequested = false;
     clearErrors();
     writeValues(project);
     if (!project && opts.workType && typeFieldsReady()) el('projectWorkType').value = opts.workType; // new item in a typed section
+    if (!project) el('projectCategory').value = WORK_TYPES[el('projectWorkType').value] || '';
+    lastDefaultCategory = el('projectCategory').value;
+    el('moreOptions').open = false;
+    applyRatio();
     $('#projectId').value = project?.id || '';
     $('#formTitle').textContent = project ? 'Edit project' : 'New project';
-    el('saveProjectBtn').textContent = project ? 'Save changes' : 'Create project';
+    el('saveProjectBtn').textContent = 'Save';
     open = true;
     assets.resetChanges();
     videoPanel.resetChanges();
@@ -342,17 +386,18 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
 
   async function close({ force = false } = {}) {
     if (!open) return true;
-    if (!force && !(await confirmDiscard(['project-form', 'video-upload']))) return false;
+    if (!force && !(await confirmDiscard(['project-form', 'video-upload', 'media']))) return false;
     open = false;
     dropPending();
     editing = null;
+    panels.forEach((p) => p.reset());
     assetsKey = '';
     assets.show({ project: null, workType: '', ready: false });
     videoPanel.show({ project: null, workType: '', ready: false });
     componentPanel.show({ project: null, workType: '', ready: false });
     showList();
     // Images are saved as they change, so the list may need a refresh (cover, counts).
-    if (assets.hasChanges() || videoPanel.hasChanges()) { assets.resetChanges(); videoPanel.resetChanges(); await onSaved(); }
+    if (needsReload || assets.hasChanges() || videoPanel.hasChanges()) { needsReload = false; assets.resetChanges(); videoPanel.resetChanges(); await onSaved(); }
     return true;
   }
 
@@ -402,17 +447,29 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     if (failing.length) {
       failing.forEach((field) => setError(field, errors[field]));
       const summary = el('formErrorSummary');
-      summary.textContent = `Fix ${failing.length} field${failing.length === 1 ? '' : 's'} before saving: ${failing.map((f) => ({ title: 'title', category: 'category', summary: 'description', image_url: 'image', project_url: 'project URL', github_url: 'GitHub URL', status: 'status', work_type: 'type', slug: 'slug' }[f])).join(', ')}.`;
+      summary.textContent = `Fix ${failing.length} field${failing.length === 1 ? '' : 's'} before saving: ${failing.map((f) => ({ title: 'title', category: 'category', summary: 'description', image_url: 'image', project_url: 'project URL', github_url: 'GitHub URL', android_url: 'Android link', android_lite_url: 'Android Lite link', status: 'status', work_type: 'type', slug: 'slug' }[f])).join(', ')}.`;
       summary.hidden = false;
+      if (el(FIELDS[failing[0]]).closest('details')) el('moreOptions').open = true;
       el(FIELDS[failing[0]]).focus();
+      return;
+    }
+
+    const mediaProblem = componentPanel.validate();
+    if (mediaProblem) {
+      const summary = el('formErrorSummary');
+      summary.textContent = mediaProblem;
+      summary.hidden = false;
+      summary.scrollIntoView({ block: 'center' });
       return;
     }
 
     saving = true;
     const button = el('saveProjectBtn');
-    setBusy(button, true, pendingFile ? 'Uploading image…' : 'Saving…');
+    setBusy(button, true, 'Saving…');
     let uploadedPath = null;
+    let failed = false;
     const previousImage = editing?.image_url || null;
+    const wasNew = !editing;
 
     try {
       let coverUrl = removeRequested ? null : (value.image_url || null);
@@ -423,27 +480,47 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
       }
       delete value.image_url; // covers live in portfolio_assets now
 
+      // Stay a draft until the media is up, so a failed upload never publishes an empty item.
+      const holdPublish = value.is_published && mediaPending() && !editing?.is_published;
+      const row = holdPublish ? { ...value, is_published: false } : value;
       const projects = getProjects();
-      let rows;
+      let id = editing?.id;
       if (editing) {
         // .select() so that a silently denied update (0 rows) is reported, not ignored.
-        rows = await run(() => client.from(TABLE).update(value).eq('id', editing.id).select('id'));
+        const rows = await run(() => client.from(TABLE).update(row).eq('id', id).select('id'));
         if (!rows.length) throw new Error('The project was not updated. It may have been deleted, or you may not have permission.');
       } else {
-        rows = await run(() => client.from(TABLE).insert({ ...value, sort_order: topSortOrder(projects) }).select('id'));
+        const rows = await run(() => client.from(TABLE).insert({ ...row, sort_order: topSortOrder(projects) }).select('id'));
+        id = rows[0].id;
+      }
+      // From here a retry updates this row instead of inserting a second one.
+      editing = { ...(editing || {}), ...row, id, image_url: previousImage };
+      assetsKey = `${id}|${typeFieldsReady() ? el('projectWorkType').value : ''}`;
+      needsReload = true;
+
+      if (pendingFile || removeRequested || coverUrl !== previousImage) {
+        await saveCoverAsset(id, coverUrl, value.title);
+        editing.image_url = coverUrl;
+        uploadedPath = null;
+        dropPending();
+        removeRequested = false;
+        el('projectImage').value = coverUrl || '';
+        renderImage();
+        if (previousImage && previousImage !== coverUrl) {
+          removeUnreferencedImages([previousImage], projects.filter((p) => p.id !== id));
+        }
       }
 
-      const savedId = editing ? editing.id : rows[0]?.id;
-      if (savedId && (pendingFile || removeRequested || coverUrl !== previousImage)) {
-        await saveCoverAsset(savedId, coverUrl, value.title);
+      for (const panel of panels) {
+        if (panel.pending()) await panel.commit(editing);
+      }
+      if (holdPublish) {
+        await run(() => client.from(TABLE).update({ is_published: true }).eq('id', id).select('id'));
       }
 
-      const wasNew = !editing;
-      if (previousImage && previousImage !== coverUrl) {
-        removeUnreferencedImages([previousImage], projects.filter((p) => p.id !== editing?.id));
-      }
       baseline = snapshot(); // so closing does not ask about discarding
       saving = false;
+      needsReload = false;
       toast(wasNew ? 'Project created.' : 'Project saved.', { kind: 'success' });
       // Best-effort deploy hook so static work detail pages rebuild on Vercel.
       client.auth.getSession().then(({ data }) => {
@@ -455,25 +532,21 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
         }).catch(() => {});
       }).catch(() => {});
       await close({ force: true });
-      await onSaved(rows[0]?.id);
-      // A new graphic case needs its id before images can be attached: reopen it.
-      if (wasNew && (value.work_type === 'graphic_case' || value.work_type === 'edited_video' || value.work_type === 'ui_component')) {
-        const created = getProjects().find((p) => p.id === rows[0]?.id);
-        if (created) {
-          await openEditor(created);
-          toast(value.work_type === 'edited_video' ? 'Now upload its video below.' : value.work_type === 'ui_component' ? 'Now add its formats and source below.' : 'Now add this case\'s images below.', { kind: 'info' });
-        }
-      }
+      await onSaved(id);
     } catch (error) {
       console.error('Project save failed', error);
+      failed = true;
       if (uploadedPath) removeObjects([uploadedPath]);
-      toast(`Could not save the project. ${error.message}`, { kind: 'error' });
+      const message = `Could not finish saving: ${error.message} Your entries are kept. Press Retry.`;
+      toast(message, { kind: 'error' });
       const summary = el('formErrorSummary');
-      summary.textContent = `Could not save: ${error.message}`;
+      summary.textContent = message;
       summary.hidden = false;
     } finally {
       saving = false;
       setBusy(button, false);
+      if (failed) button.textContent = 'Retry';
+      syncDirtyBadge();
     }
   }
 
@@ -515,7 +588,20 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
   form.addEventListener('submit', save);
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
-  el('projectWorkType').addEventListener('change', () => refreshAssets());
+  el('projectWorkType').addEventListener('change', () => {
+    refreshAssets();
+    applyRatio();
+    const category = el('projectCategory');
+    if (!category.value.trim() || category.value === lastDefaultCategory) {
+      category.value = lastDefaultCategory = WORK_TYPES[el('projectWorkType').value] || '';
+    }
+    if (pendingFile && cropSource && croppedFor !== el('projectWorkType').value) crop(cropSource);
+  });
+  $('#recropBtn').addEventListener('click', recrop);
+  el('imageThumb').addEventListener('click', () => imageFile.click());
+  el('imageThumb').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); imageFile.click(); }
+  });
   for (const [field, id] of Object.entries(FIELDS)) {
     if (!ERROR_IDS[field]) continue;
     el(id).addEventListener('blur', () => validateField(field));

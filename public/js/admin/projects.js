@@ -85,7 +85,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
           .order('sort_order', { ascending: true })).catch(() => []);
         const byProject = {};
         for (const a of coverRows || []) (byProject[a.portfolio_project_id] ||= []).push(a);
-        const baseUrl = client.storageUrl?.replace(/\/storage\/v1\/?$/, '') || window.BELAL_PORTFOLIO_CONFIG?.supabaseUrl || '';
+        const baseUrl = (window.BELAL_PORTFOLIO_CONFIG?.supabaseUrl || '').replace(/\/+$/, '');
         for (const p of projects) {
           const list = byProject[p.id] || [];
           const hit = list.find((a) => a.role === 'cover')
@@ -138,7 +138,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     filters.category = els.category.value;
     // Type controls only appear once the database has the work_type column.
     els.workTypeField.hidden = Boolean(scope) || !projects.some((p) => 'work_type' in p);
-    els.categoryOptions.replaceChildren(...categories().map((c) => h('option', { value: c })));
+    els.categoryOptions.replaceChildren(...[...new Set([...categories(), ...Object.values(WORK_TYPES)])].map((c) => h('option', { value: c })));
   }
 
   function renderBars(visible) {

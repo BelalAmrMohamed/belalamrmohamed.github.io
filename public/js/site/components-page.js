@@ -3,6 +3,7 @@
 // allow-same-origin), and source viewer (textContent only).
 import { fetchWorks, fetchCoverUrls, fetchComponentVariants, safeUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
+import { icon } from './icons.js';
 import { itemUrl } from './item-path.js';
 import { FORMATS, languageOf, orderFiles, orderVariants, downloadName, previewDocument, sourceFiles } from './component-model.js';
 
@@ -36,6 +37,40 @@ function renderGrid() {
   status.textContent = list.length ? '' : (items.length ? 'No components match your search.' : 'No components published yet.');
 }
 
+// Cards without a cover show a scaled, inert render of the sandboxed preview, built when scrolled near.
+const thumbSize = new ResizeObserver((entries) => {
+  for (const { target, contentRect } of entries) {
+    const frame = target.firstElementChild;
+    if (frame) frame.style.transform = `scale(${contentRect.width / 800})`;
+  }
+});
+const thumbSeen = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    if (!isIntersecting) continue;
+    thumbSeen.unobserve(target);
+    const frame = el('iframe');
+    frame.setAttribute('sandbox', 'allow-scripts'); // deliberately NOT allow-same-origin
+    frame.setAttribute('referrerpolicy', 'no-referrer');
+    frame.title = '';
+    frame.tabIndex = -1;
+    frame.srcdoc = target.previewDoc;
+    frame.style.transform = `scale(${target.clientWidth / 800})`;
+    target.appendChild(frame);
+    thumbSize.observe(target);
+  }
+}, { rootMargin: '200px' });
+
+function livePreview(it, pic) {
+  const doc = orderVariants(it.variants).map(previewDocument).find(Boolean);
+  if (!doc) return;
+  const box = el('div', 'cmp-thumb');
+  box.inert = true;
+  box.setAttribute('aria-hidden', 'true');
+  box.previewDoc = doc;
+  pic.appendChild(box);
+  thumbSeen.observe(box);
+}
+
 function card(it) {
   const li = el('li', 'work-card');
   const open = el('button', 'work-card__open');
@@ -48,8 +83,10 @@ function card(it) {
     i.src = img;
     i.alt = '';
     i.loading = 'lazy';
-    i.addEventListener('error', () => i.remove());
+    i.addEventListener('error', () => { i.remove(); livePreview(it, pic); });
     pic.appendChild(i);
+  } else {
+    livePreview(it, pic);
   }
   const text = el('div', 'work-card__text');
   text.append(
@@ -86,10 +123,7 @@ function openDetail(it) {
   const stage = el('div', 'cmp-stage');
   const side = el('aside', 'cmp-side');
 
-  const close = el('button', 'cmp-icon-btn cmp-close', '×');
-  close.type = 'button';
-  close.setAttribute('aria-label', 'Close');
-  close.addEventListener('click', () => dialog.close());
+  const close = closeButton('cmp-close');
 
   const title = el('h2', 'cmp-title', it.work.title);
   title.tabIndex = -1;
@@ -109,7 +143,8 @@ function openDetail(it) {
   side.append(formatSlot, actionsSlot, filesSlot, depsSlot);
   const fullHref = itemUrl(it.work);
   if (fullHref) {
-    const link = el('a', 'cmp-fullpage-link', 'Open full page ↗');
+    const link = el('a', 'cmp-fullpage-link', 'Open full page ');
+    link.appendChild(icon('external'));
     link.href = fullHref;
     side.append(link);
   }
@@ -130,6 +165,15 @@ function openDetail(it) {
   showVariant({ stage, formatSlot, actionsSlot, filesSlot, depsSlot }, orderVariants(it.variants), 0);
   dialog.showModal();
   title.focus();
+}
+
+function closeButton(cls) {
+  const b = el('button', `cmp-icon-btn ${cls}`);
+  b.type = 'button';
+  b.setAttribute('aria-label', 'Close');
+  b.appendChild(icon('close'));
+  b.addEventListener('click', () => dialog.close());
+  return b;
 }
 
 function showVariant(slots, variants, index) {
@@ -177,7 +221,8 @@ function showVariant(slots, variants, index) {
   codeBtn.setAttribute('role', 'tab');
   viewTabs.append(prevBtn, codeBtn);
 
-  const expandBtn = el('button', 'cmp-icon-btn cmp-expand', '⤢');
+  const expandBtn = el('button', 'cmp-icon-btn cmp-expand');
+  expandBtn.appendChild(icon('expand'));
   expandBtn.type = 'button';
   expandBtn.title = 'Toggle full-width preview';
   expandBtn.setAttribute('aria-label', 'Toggle full-width preview');
@@ -208,7 +253,7 @@ function showVariant(slots, variants, index) {
     sizes.appendChild(b);
   }
   applyViewport();
-  bar.append(viewTabs, sizes, expandBtn);
+  bar.append(viewTabs, sizes, expandBtn, closeButton('cmp-close cmp-close--bar'));
   let frame = null;
   if (doc) {
     frame = el('iframe', 'cmp-preview-frame');
@@ -258,7 +303,7 @@ function showVariant(slots, variants, index) {
       try {
         await navigator.clipboard.writeText(files[fileIndex].source);
         live.textContent = 'Copied.';
-        copy.textContent = 'Copied ✓';
+        copy.replaceChildren('Copied ', icon('check'));
       } catch {
         live.textContent = 'Copy failed. Select the text and copy it manually.';
         copy.textContent = 'Copy failed';

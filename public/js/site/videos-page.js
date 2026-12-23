@@ -36,6 +36,7 @@ function card(video) {
   const title = document.createElement('span');
   title.className = 'work-card__title';
   title.textContent = video.title;
+  title.title = video.title;
   text.append(cat, title);
   open.append(pic, text);
   open.addEventListener('click', () => {
@@ -71,7 +72,8 @@ function editedCard(work, assets) {
   const video = (assets || []).find((a) => a.media_kind === 'video' && a.role === 'edited_video');
   const src = video && assetUrl(video);
   if (!src) return null;
-  const poster = (assets || []).find((a) => a.media_kind === 'image' && a.role === 'poster');
+  const poster = (assets || []).find((a) => a.media_kind === 'image' && a.role === 'cover')
+    || (assets || []).find((a) => a.media_kind === 'image' && a.role === 'poster');
   const li = document.createElement('li');
   li.className = 'work-card';
   const box = document.createElement('div');
@@ -96,6 +98,7 @@ function editedCard(work, assets) {
   const title = document.createElement('span');
   title.className = 'work-card__title';
   title.textContent = work.title;
+  title.title = work.title;
   text.append(cat, title);
   if (work.summary) {
     const p = document.createElement('p');

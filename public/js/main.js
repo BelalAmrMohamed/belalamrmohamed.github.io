@@ -13,22 +13,43 @@
 
    /* Animations
     * -------------------------------------------------- */
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Honour /#about, /#contact ... from other pages. Async content above the target
+    // changes its position, so re-align until the visitor takes over.
+    function followHash() {
+        const id = window.location.hash.slice(1);
+        const target = id && id !== 'testimonial' && document.getElementById(id);
+        if (!target) {
+            if (!id) window.scrollTo(0, 0);
+            return;
+        }
+        let moved = false;
+        ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach(function(type) {
+            window.addEventListener(type, function() { moved = true; }, { once: true, passive: true });
+        });
+        const go = function() { if (!moved) target.scrollIntoView({ behavior: 'auto' }); };
+        go();
+        [window.BELAL_PORTFOLIO_PROJECTS_READY, window.BELAL_TESTIMONIALS_READY].forEach(function(ready) {
+            if (ready) ready.then(go, go);
+        });
+    }
+
     const tl = anime.timeline( {
-        easing: 'easeInOutCubic',
-        duration: 800,
+        easing: 'easeOutCubic',
+        duration: 350,
         autoplay: false
     })
     .add({
         targets: '#loader',
         opacity: 0,
-        duration: 1000,
-        begin: function(anim) {
-            window.scrollTo(0, 0);
-        }
+        duration: 200,
+        begin: followHash
     })
     .add({
         targets: '#preloader',
         opacity: 0,
+        duration: 200,
         complete: function(anim) {
             document.querySelector("#preloader").style.visibility = "hidden";
             document.querySelector("#preloader").style.display = "none";
@@ -36,34 +57,34 @@
     })
     .add({
         targets: '.s-header',
-        translateY: [-100, 0],
+        translateY: [-24, 0],
         opacity: [0, 1]
-    }, '-=200')
+    }, '-=100')
     .add({
         targets: [ '.s-intro .text-pretitle', '.s-intro .text-huge-title'],
-        translateX: [100, 0],
+        translateX: [24, 0],
         opacity: [0, 1],
-        delay: anime.stagger(400)
-    })
+        delay: anime.stagger(60)
+    }, '-=300')
     .add({
         targets: '.circles span',
         keyframes: [
             {opacity: [0, .3]},
-            {opacity: [.3, .1], delay: anime.stagger(100, {direction: 'reverse'})}
+            {opacity: [.3, .1]}
         ],
-        delay: anime.stagger(100, {direction: 'reverse'})
-    })
+        delay: anime.stagger(40, {direction: 'reverse'})
+    }, '-=250')
     .add({
         targets: '.intro-social li',
-        translateX: [-50, 0],
+        translateX: [-24, 0],
         opacity: [0, 1],
-        delay: anime.stagger(100, {direction: 'reverse'})
-    })
+        delay: anime.stagger(40, {direction: 'reverse'})
+    }, '-=500')
     .add({
         targets: '.intro-scrolldown',
-        translateY: [100, 0],
+        translateY: [24, 0],
         opacity: [0, 1]
-    }, '-=800');
+    }, '-=300');
 
 
 
@@ -82,7 +103,13 @@
                 item.classList.remove('ss-animated');
             });
 
-            tl.play();
+            if (reducedMotion) {
+                followHash();
+                preloader.style.display = 'none';
+                tl.seek(tl.duration);
+            } else {
+                tl.play();
+            }
             // Keep a stalled intro animation from blocking the page.
             window.setTimeout(function() {
                 if (preloader.style.display !== 'none') {
@@ -184,38 +211,35 @@
     * ------------------------------------------------------ */
     const ssViewAnimate = function() {
 
-        const blocks = document.querySelectorAll("[data-animate-block]");
+        const blocks = Array.from(document.querySelectorAll("[data-animate-block]"));
+        let queued = false;
 
-        window.addEventListener("scroll", viewportAnimation);
-
-        function viewportAnimation() {
-
-            let scrollY = window.pageYOffset;
-
-            blocks.forEach(function(current) {
-
-                const viewportHeight = window.innerHeight;
-                const triggerTop = (current.offsetTop + (viewportHeight * .2)) - viewportHeight;
-                const blockHeight = current.offsetHeight;
-                const blockSpace = triggerTop + blockHeight;
-                const inView = scrollY > triggerTop && scrollY <= blockSpace;
-                const isAnimated = current.classList.contains("ss-animated");
-
-                if (inView && (!isAnimated)) {
-                    anime({
-                        targets: current.querySelectorAll("[data-animate-el]"),
-                        opacity: [0, 1],
-                        translateY: [100, 0],
-                        delay: anime.stagger(400, {start: 200}),
-                        duration: 800,
-                        easing: 'easeInOutCubic',
-                        begin: function(anim) {
-                            current.classList.add("ss-animated");
-                        }
-                    });
+        // Reveals every block that is on screen OR already scrolled past, so a fast
+        // scroll or a hash jump can never leave content invisible.
+        function reveal() {
+            queued = false;
+            blocks.forEach(function(block) {
+                if (block.classList.contains('ss-animated')) return;
+                const rect = block.getBoundingClientRect();
+                if (rect.top > window.innerHeight * 0.95) return;
+                if (rect.bottom > 0 && !reducedMotion) {
+                    const items = block.querySelectorAll('[data-animate-el]');
+                    items.forEach(function(item, i) { item.style.transitionDelay = Math.min(i * 60, 360) + 'ms'; });
+                    window.setTimeout(function() {
+                        items.forEach(function(item) { item.style.transitionDelay = ''; });
+                    }, 800);
                 }
+                block.classList.add('ss-animated');
             });
         }
+        function schedule() {
+            if (!queued) { queued = true; window.requestAnimationFrame(reveal); }
+        }
+
+        window.addEventListener('scroll', schedule, { passive: true });
+        window.addEventListener('resize', schedule);
+        window.addEventListener('load', schedule);
+        if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
 
     }; // end ssViewAnimate
 
@@ -382,4 +406,4 @@
 
     })();
 
-})(document.documentElement);
+})(document.documentElement);

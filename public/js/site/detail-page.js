@@ -13,6 +13,7 @@ import {
 } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
 import { parseItemPath } from './item-path.js';
+import { icon } from './icons.js';
 import { roleLabel } from './asset-model.js';
 import {
   FORMATS,
@@ -83,7 +84,7 @@ function updateHead(work, coverUrl) {
 function renderBackLink(workType) {
   const info = WORK_TYPES[workType];
   back.replaceChildren(
-    el('a', { href: info ? info.path : '/' }, info ? `← Back to ${info.label}` : '← Back to portfolio')
+    el('a', { href: info ? info.path : '/' }, icon('back'), info ? ` Back to ${info.label}` : ' Back to portfolio')
   );
 }
 
@@ -153,7 +154,8 @@ function renderVideoPlayer(assets, coverUrl) {
   const video = assets.find((a) => a.media_kind === 'video');
   const src = video ? assetUrl(video) : null;
   if (!src) return null;
-  const poster = assets.find((a) => a.media_kind === 'image' && a.role === 'poster');
+  const poster = assets.find((a) => a.media_kind === 'image' && a.role === 'cover')
+    || assets.find((a) => a.media_kind === 'image' && a.role === 'poster');
   const posterUrl = (poster && assetUrl(poster)) || coverUrl || undefined;
   return el('section', { class: 'detail-section' },
     el('h2', { text: 'Video' }),
@@ -331,7 +333,7 @@ async function load() {
 
     const nodes = [header];
     if (coverUrl && data.work_type !== 'edited_video') {
-      nodes.push(el('figure', { class: 'detail-cover' },
+      nodes.push(el('figure', { class: `detail-cover detail-cover--${data.work_type}` },
         el('img', { src: coverUrl, alt: data.title, decoding: 'async' })));
     }
 

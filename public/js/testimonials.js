@@ -7,12 +7,43 @@
   const list = section.querySelector('[data-testimonial-list]');
   const status = section.querySelector('[data-testimonial-status]');
   const button = form.querySelector('button[type="submit"]');
+  const dialog = section.querySelector('dialog');
+  const success = section.querySelector('[data-testimonial-success]');
+  const counter = section.querySelector('[data-testimonial-counter]');
   const config = window.BELAL_PORTFOLIO_CONFIG || {};
 
-  // Shared links (/#testimonial): the intro animation scrolls to the top, so scroll back.
-  if (window.location.hash === '#testimonial') {
-    window.addEventListener('load', () => setTimeout(() => section.scrollIntoView(), 400));
+  const count = () => { counter.textContent = `${form.elements.testimony.value.length} / 600`; };
+  form.addEventListener('input', count);
+
+  function openDialog() {
+    if (dialog.open) return;
+    form.hidden = false;
+    success.hidden = true;
+    say('');
+    count();
+    dialog.showModal();
+    form.elements.writer_name.focus();
   }
+  section.querySelectorAll('[data-testimonial-open]').forEach((b) => b.addEventListener('click', openDialog));
+  section.querySelectorAll('[data-testimonial-close]').forEach((b) => b.addEventListener('click', () => dialog.close()));
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  // Close here: the mailto popup script in plugins.js otherwise swallows Escape.
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopPropagation();
+    dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    if (window.location.hash === '#testimonial') history.replaceState(null, '', window.location.pathname + window.location.search);
+  });
+  const fromHash = () => {
+    if (window.location.hash !== '#testimonial') return;
+    section.scrollIntoView();
+    openDialog();
+  };
+  window.addEventListener('hashchange', fromHash);
+  window.addEventListener('load', () => setTimeout(fromHash, 100));
 
   function say(message, isError) {
     status.textContent = message;
@@ -48,7 +79,7 @@
     return li;
   }
 
-  client.from('portfolio_testimonials')
+  window.BELAL_TESTIMONIALS_READY = client.from('portfolio_testimonials')
     .select('writer_name, testimony, relationship')
     .eq('status', 'approved')
     .order('created_at', { ascending: false })
@@ -57,6 +88,8 @@
       if (error || !data || !data.length) return;
       list.replaceChildren(...data.map(card));
       list.hidden = false;
+      section.querySelector('[data-testimonial-invite]').hidden = true;
+      section.querySelector('.tm-head [data-testimonial-open]').hidden = false;
     });
 
   form.addEventListener('submit', async (event) => {
@@ -74,7 +107,11 @@
       const { error } = await client.from('portfolio_testimonials').insert(row);
       if (error) throw error;
       form.reset();
-      say('Thank you! Your testimonial will appear after review.');
+      count();
+      say('');
+      form.hidden = true;
+      success.hidden = false;
+      success.querySelector('h3').focus();
     } catch (error) {
       console.warn('Testimonial submission failed', error);
       say('Could not send it. Please try again later.', true);

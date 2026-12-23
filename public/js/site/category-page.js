@@ -2,7 +2,7 @@
 // Titles/summaries are written with textContent only (never innerHTML).
 import { fetchWorks, fetchCoverUrls, safeUrl, WORK_TYPES } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
-import { itemUrl } from './item-path.js';
+import { icon } from './icons.js';
 import { createPreview, el } from './preview-dialog.js';
 
 renderShell();
@@ -59,13 +59,11 @@ function windowFrame(work, { alt = '', lazy = false } = {}) {
   return frame;
 }
 
-function action(href, label, kind, external = true) {
+function action(href, label, kind) {
   const a = el('a', `pv-btn${kind ? ` pv-btn--${kind}` : ''}`, label);
   a.href = href;
-  if (external) {
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
-  }
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
   return a;
 }
 
@@ -84,9 +82,11 @@ function render(work, body) {
 
   const actions = el('div', 'pv-actions');
   const project = safeUrl(work.project_url);
-  const detail = itemUrl(work);
-  if (project) actions.appendChild(action(project, 'Open project ↗', 'primary'));
-  if (detail) actions.appendChild(action(detail, 'View full page', project ? '' : 'primary', false));
+  if (project) {
+    const open = action(project, 'Open project ', 'primary');
+    open.appendChild(icon('external'));
+    actions.appendChild(open);
+  }
   const source = safeUrl(work.github_url);
   if (source) actions.appendChild(action(source, 'Source on GitHub'));
   info.appendChild(actions);
@@ -96,7 +96,11 @@ function render(work, body) {
   if (apks.length) {
     const group = el('div', 'pv-android');
     group.appendChild(el('span', 'pv-eyebrow', 'Get it on Android'));
-    group.append(...apks.map(([href, label]) => action(href, `↓ ${label}`)));
+    group.append(...apks.map(([href, label]) => {
+      const link = action(href, ` ${label}`);
+      link.prepend(icon('download'));
+      return link;
+    }));
     info.appendChild(group);
   }
 

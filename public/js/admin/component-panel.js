@@ -17,6 +17,7 @@ export function initComponentPanel({ getProject }) {
   let generation = 0;
   let variants = {}; // format -> { row, files }
   let busy = false;
+  let drafts = {}; // format -> { dirty, validate(), save() }
 
   async function load() {
     const mine = ++generation;
@@ -40,6 +41,7 @@ export function initComponentPanel({ getProject }) {
   }
 
   function render() {
+    drafts = {};
     body.replaceChildren(...Object.keys(FORMATS).map(formatBlock));
   }
 
@@ -72,12 +74,19 @@ export function initComponentPanel({ getProject }) {
       h('textarea', { rows: 10, spellcheck: false, 'aria-label': `Source of ${r.path}`, class: 'cmp-admin-source', oninput: (e) => { r.source = e.target.value; } }, r.source))));
     paintFiles();
 
+    const draft = drafts[format] = { dirty: false };
+    let previewId = previewRow?.id || null;
+    draft.validate = () => {
+      const errors = validateVariantDraft({ preview: preview.value, depsText: deps.value, files: rows.map((r) => ({ ...r, path: r.path.trim() })) });
+      errorBox.hidden = !errors.length;
+      errorBox.textContent = errors.join(' ');
+      return errors.length ? `${FORMATS[format].label}: ${errors[0]}` : '';
+    };
+
     async function save() {
-      if (busy) return;
+      if (busy || draft.validate()) return false;
       const draftFiles = rows.map((r) => ({ ...r, path: r.path.trim() }));
-      const errors = validateVariantDraft({ preview: preview.value, depsText: deps.value, files: draftFiles });
-      if (errors.length) { errorBox.hidden = false; errorBox.textContent = errors.join(' '); return; }
-      errorBox.hidden = true; busy = true;
+      busy = true;
       try {
         const variantRow = await run(() => client.from('portfolio_component_variants').upsert({
           portfolio_project_id: projectId, format,
@@ -90,10 +99,9 @@ export function initComponentPanel({ getProject }) {
         for (const [order, f] of draftFiles.entries()) {
           const values = { variant_id: variantRow.id, path: validateFilePath(f.path).value, source: f.source, is_entry: !!f.is_entry, sort_order: order, updated_at: new Date().toISOString() };
           if (f.id) await run(() => client.from('portfolio_component_files').update(values).eq('id', f.id).select('id'));
-          else { const row = await run(() => client.from('portfolio_component_files').insert(values).select('id').single()); keep.push(row.id); }
+          else { const row = await run(() => client.from('portfolio_component_files').insert(values).select('id').single()); keep.push(row.id); rows[order].id = row.id; } // remembered, so a retry updates it
         }
         // The preview page is a reserved file row; empty text removes it.
-        let previewId = previewRow?.id || null;
         if (previewText.value.trim()) {
           const pv = { variant_id: variantRow.id, path: PREVIEW_FILE, source: previewText.value, is_entry: false, sort_order: 999, updated_at: new Date().toISOString() };
           if (previewId) await run(() => client.from('portfolio_component_files').update(pv).eq('id', previewId).select('id'));
@@ -103,10 +111,13 @@ export function initComponentPanel({ getProject }) {
         // Removals last, so a failed save never loses source that was only partly rewritten.
         const stale = (existing?.files || []).map((f) => f.id).filter((id) => !keep.includes(id));
         if (stale.length) await run(() => client.from('portfolio_component_files').delete().in('id', stale).select('id'));
+        draft.dirty = false;
         toast(`${FORMATS[format].label} saved.`, { kind: 'success' });
-      } catch (e) { errorBox.hidden = false; errorBox.textContent = `Could not save. ${e.message}`; }
-      finally { busy = false; await load(); }
+        return true;
+      } catch (e) { errorBox.hidden = false; errorBox.textContent = `Could not save. ${e.message}`; return false; }
+      finally { busy = false; }
     }
+    draft.save = save;
 
     async function remove() {
       if (!existing || !(await confirmDialog({ title: `Remove ${FORMATS[format].label}?`, message: 'Its source files are deleted. The component stays published with its other format, if any.', confirmLabel: 'Remove', danger: true }))) return;
@@ -115,7 +126,7 @@ export function initComponentPanel({ getProject }) {
       await load();
     }
 
-    return h('fieldset', { class: 'cmp-admin-format' },
+    const block = h('fieldset', { class: 'cmp-admin-format' },
       h('legend', {}, `${FORMATS[format].label}${existing ? '' : ' (not added)'}`),
       h('label', { class: 'hint' }, 'Dependencies (exact versions, allowlisted)'), deps,
       filesBox,
@@ -124,10 +135,15 @@ export function initComponentPanel({ getProject }) {
       previewHost,
       h('div', { class: 'image-buttons' },
         h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: () => { rows.push({ id: null, path: '', source: '', is_entry: false }); paintFiles(); } }, 'Add file'),
-        h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: save }, existing ? 'Save format' : 'Add format'),
+        projectId ? h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: async () => { if (await save()) await load(); } }, existing ? 'Save format' : 'Add format') : null,
         existing ? h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: remove }, 'Remove format') : null),
       errorBox);
+    block.addEventListener('input', () => { draft.dirty = true; });
+    block.addEventListener('click', (e) => { if (/^(Add file|Remove)$/.test(e.target.textContent)) draft.dirty = true; });
+    return block;
   }
+
+  const dirty = () => Object.values(drafts).filter((d) => d.dirty);
 
   return {
     show({ project, workType, ready }) {
@@ -136,10 +152,19 @@ export function initComponentPanel({ getProject }) {
       projectId = project?.id || null;
       generation++;
       if (!visible) { body.replaceChildren(); return; }
-      if (!projectId) { note.hidden = false; note.textContent = 'Save this component first, then add its formats and source.'; body.replaceChildren(); return; }
+      if (!projectId) { note.hidden = true; if (!body.childElementCount) { variants = {}; render(); } return; }
       note.hidden = true; load();
     },
     hasChanges: () => false,
     resetChanges() {},
+    pending: () => !root.hidden && dirty().length > 0,
+    validate: () => (root.hidden ? '' : dirty().map((d) => d.validate()).find(Boolean) || ''),
+    reset: () => { drafts = {}; body.replaceChildren(); },
+    async commit(project) {
+      projectId = project.id;
+      for (const draft of dirty()) {
+        if (!(await draft.save())) throw new Error('A component format did not save.');
+      }
+    },
   };
 }

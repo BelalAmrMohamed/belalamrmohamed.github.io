@@ -7,10 +7,10 @@
 import { $, h, newId, announce } from './dom.js';
 import { client, config, run, call } from './api.js';
 import { toast, confirmDialog } from './ui.js';
-import { validateImageFile, IMAGE_BUCKET, IMAGE_TYPES } from './validators.js';
+import { IMAGE_BUCKET } from './validators.js';
 import { removeObjects } from './images.js';
 import {
-  VIDEO_BUCKET, VIDEO_MAX_BYTES, validateVideoFile, makeVideoPath, makeAssetPath, pickVideoAsset,
+  VIDEO_BUCKET, VIDEO_MAX_BYTES, validateVideoFile, makeVideoPath, pickVideoAsset,
   storagePublicUrl, coverSyncPlan,
 } from '../site/asset-model.js';
 
@@ -63,6 +63,7 @@ export function initVideoPanel({ getProject, syncCover }) {
   let generation = 0;
   let abort = null;
   let progress = null; // { name, ratio } while uploading
+  let staged = null; // video waiting for Save (new item, or a failed upload)
 
   const setStatus = (m) => { status.textContent = m || ''; };
   const video = () => pickVideoAsset(assets);
@@ -91,14 +92,15 @@ export function initVideoPanel({ getProject, syncCover }) {
       player.src = url;
       children.push(player, playError,
         h('p', { class: 'hint' }, `${((v.byte_size || 0) / 1048576).toFixed(1)} MB · ${v.mime_type || 'video/mp4'}. Play it above to check it before you publish.`));
-    } else if (!progress) {
-      children.push(h('p', { class: 'hint' }, 'No video uploaded yet.'));
+    } else if (!progress && !staged) {
+      children.push(h('p', { class: 'hint' }, 'No video uploaded yet. The cover above is used as its poster.'));
     }
+
+    if (staged && !progress) children.push(h('p', { class: 'hint' }, `${staged.name}: uploads when you press Save.`));
 
     children.push(h('div', { class: 'image-buttons' },
       h('button', { class: 'btn btn-outline btn-sm', type: 'button', disabled: busy, onclick: () => $('#videoFile').click() }, v ? 'Replace video' : 'Upload video'),
       v ? h('button', { class: 'btn btn-outline btn-sm', type: 'button', disabled: busy, onclick: () => removeVideo(v) }, 'Remove video') : null,
-      h('button', { class: 'btn btn-outline btn-sm', type: 'button', disabled: busy, onclick: () => $('#posterFile').click() }, p ? 'Replace poster' : 'Upload poster'),
       p ? h('button', { class: 'btn btn-outline btn-sm', type: 'button', disabled: busy, onclick: () => removePoster(p) }, 'Remove poster') : null));
     if (p && urlOf(p)) children.push(h('img', { class: 'video-poster-thumb', src: urlOf(p), alt: 'Poster image', loading: 'lazy' }));
     body.replaceChildren(...children);
@@ -132,7 +134,10 @@ export function initVideoPanel({ getProject, syncCover }) {
   // ---- actions ---------------------------------------------------------------------------------------
   async function uploadVideo(file) {
     const problem = validateVideoFile(file);
-    if (problem) { toast(`${file.name}: ${problem}`, { kind: 'error' }); return; }
+    if (problem) { toast(`${file.name}: ${problem}`, { kind: 'error' }); return false; }
+    if (!projectId) { staged = file; $('#videoFile').value = ''; render(); return true; }
+    staged = null;
+    let ok = false;
     const previous = video();
     const path = makeVideoPath(projectId, newId());
     busy = true; abort = new AbortController(); progress = { name: file.name, ratio: 0 }; render();
@@ -160,16 +165,19 @@ export function initVideoPanel({ getProject, syncCover }) {
         call(() => client.storage.from(VIDEO_BUCKET).remove([previous.storage_path])).catch(() => {});
       }
       changed = true;
+      ok = true;
       toast('Video uploaded. Play it to check before you publish.', { kind: 'success' });
       announce('Video uploaded.');
     } catch (e) {
       if (uploaded) call(() => client.storage.from(VIDEO_BUCKET).remove([path])).catch(() => {}); // no orphan if the row failed
+      if (!e.cancelled) staged = file;
       if (!e.cancelled) toast(`Could not upload the video. ${e.message}`, { kind: 'error' });
       else toast('Upload cancelled.', { kind: 'info' });
     } finally {
       busy = false; abort = null; progress = null; $('#videoFile').value = '';
       await reload();
     }
+    return ok;
   }
 
   async function removeVideo(v) {
@@ -183,33 +191,6 @@ export function initVideoPanel({ getProject, syncCover }) {
       changed = true; announce('Video removed.');
     } catch (e) { toast(`Could not remove the video. ${e.message}`, { kind: 'error' }); }
     busy = false; await reload();
-  }
-
-  async function uploadPoster(file) {
-    const problem = validateImageFile(file);
-    if (problem) { toast(`${file.name}: ${problem}`, { kind: 'error' }); return; }
-    const previous = poster();
-    const path = makeAssetPath(projectId, newId(), IMAGE_TYPES[file.type]);
-    busy = true; render(); setStatus('Uploading poster…');
-    try {
-      const { error } = await call(() => client.storage.from(IMAGE_BUCKET).upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false }));
-      if (error) throw new Error(error.message || 'Upload failed.');
-      try {
-        const rows = await run(() => client.from(TABLE).insert({
-          portfolio_project_id: projectId, media_kind: 'image', role: 'poster', bucket: IMAGE_BUCKET, storage_path: path,
-          mime_type: file.type, byte_size: file.size, alt_text: '', caption: '', sort_order: 1,
-        }).select(COLUMNS));
-        assets = [...assets.filter((a) => a.id !== previous?.id), rows[0]];
-      } catch (e) { removeObjects([path]); throw e; }
-      if (previous) {
-        await run(() => client.from(TABLE).delete().eq('id', previous.id).select('id'));
-        removeObjects([previous.storage_path]);
-      }
-      changed = true;
-      await syncLegacyCover();
-      toast('Poster saved.', { kind: 'success' });
-    } catch (e) { toast(`Could not save the poster. ${e.message}`, { kind: 'error' }); }
-    busy = false; $('#posterFile').value = ''; await reload();
   }
 
   async function removePoster(p) {
@@ -227,7 +208,6 @@ export function initVideoPanel({ getProject, syncCover }) {
   }
 
   $('#videoFile').addEventListener('change', (e) => { if (e.target.files[0]) uploadVideo(e.target.files[0]); });
-  $('#posterFile').addEventListener('change', (e) => { if (e.target.files[0]) uploadPoster(e.target.files[0]); });
 
   return {
     async show({ project, workType, ready }) {
@@ -237,8 +217,8 @@ export function initVideoPanel({ getProject, syncCover }) {
       root.hidden = !visible;
       if (!visible) { assets = []; projectId = null; return; }
       if (!project) {
-        projectId = null; assets = []; body.replaceChildren();
-        note.hidden = false; note.textContent = 'Save the item first, then upload its video here.'; setStatus('');
+        projectId = null; assets = [];
+        note.hidden = true; setStatus(''); render();
         return;
       }
       projectId = project.id; note.hidden = true; setStatus('Loading…');
@@ -247,5 +227,12 @@ export function initVideoPanel({ getProject, syncCover }) {
     hasChanges: () => changed,
     resetChanges: () => { changed = false; },
     isUploading: () => Boolean(progress),
+    pending: () => !root.hidden && Boolean(staged),
+    reset: () => { staged = null; },
+    async commit(project) {
+      projectId = project.id;
+      note.hidden = true;
+      if (!(await uploadVideo(staged))) throw new Error('The video did not upload.');
+    },
   };
 }

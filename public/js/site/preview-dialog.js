@@ -1,5 +1,7 @@
 // Shared dark preview dialog for /websites, /apps-tools and /graphic-designs:
 // header with previous/next, arrow keys, swipe, backdrop close and focus return.
+import { icon } from './icons.js';
+
 export function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -7,8 +9,9 @@ export function el(tag, className, text) {
   return node;
 }
 
-function iconButton(symbol, label, onClick) {
-  const b = el('button', 'pv-icon', symbol);
+function iconButton(name, label, onClick) {
+  const b = el('button', 'pv-icon');
+  b.appendChild(icon(name));
   b.type = 'button';
   b.setAttribute('aria-label', label);
   b.addEventListener('click', onClick);
@@ -24,9 +27,9 @@ export function createPreview(dialog, { render }) {
   let inner = null;
 
   const count = el('span', 'pv-count');
-  const prev = iconButton('‹', 'Previous project', () => show(index - 1));
-  const next = iconButton('›', 'Next project', () => show(index + 1));
-  const close = iconButton('×', 'Close preview', () => dialog.close());
+  const prev = iconButton('prev', 'Previous project', () => show(index - 1));
+  const next = iconButton('next', 'Next project', () => show(index + 1));
+  const close = iconButton('close', 'Close preview', () => dialog.close());
   const bar = el('div', 'pv-bar');
   const nav = el('div', 'pv-nav');
   nav.append(prev, count, next);

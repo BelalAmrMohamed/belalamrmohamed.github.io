@@ -3,6 +3,7 @@
 import { fetchWorks, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
 import { ROLE_LABELS, pickCoverAsset } from './asset-model.js';
+import { icon } from './icons.js';
 import { createPreview, el } from './preview-dialog.js';
 
 renderShell();
@@ -88,7 +89,8 @@ function render({ work, images }, body) {
     });
     info.appendChild(thumbs);
   }
-  const full = el('a', 'pv-btn', 'Open image ↗');
+  const full = el('a', 'pv-btn', 'Open image ');
+  full.appendChild(icon('external'));
   full.target = '_blank';
   full.rel = 'noopener noreferrer';
   full.addEventListener('click', () => { full.href = assetUrl(images[current]); });

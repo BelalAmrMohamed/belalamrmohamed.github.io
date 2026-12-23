@@ -449,6 +449,7 @@
         </ul>
         <p class="nav-group">Site</p>
         <ul>
+          <li><button type="button" class="nav-btn" data-tab="testimonials"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Testimonials <span id="testimonialBadge" class="badge badge-warn" hidden></span></button></li>
           <li><button type="button" class="nav-btn" data-tab="settings"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.400 15a1.700 1.700 0 0 0 .3 1.800l.1.1a2 2 0 1 1-2.800 2.800l-.1-.1a1.700 1.700 0 0 0-1.800-.3 1.700 1.700 0 0 0-1 1.500V21a2 2 0 1 1-4 0v-.1a1.700 1.700 0 0 0-1.100-1.500 1.700 1.700 0 0 0-1.800.3l-.1.1a2 2 0 1 1-2.800-2.800l.1-.1a1.700 1.700 0 0 0 .3-1.800 1.700 1.700 0 0 0-1.500-1H3a2 2 0 1 1 0-4h.1a1.700 1.700 0 0 0 1.500-1.100 1.700 1.700 0 0 0-.3-1.800l-.1-.1a2 2 0 1 1 2.800-2.800l.1.1a1.700 1.700 0 0 0 1.800.3H9a1.700 1.700 0 0 0 1-1.500V3a2 2 0 1 1 4 0v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.800-.3l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1a1.700 1.700 0 0 0-.3 1.800V9a1.700 1.700 0 0 0 1.500 1H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg><span class="nav-label">Settings</span></button></li>
           <li><button type="button" class="nav-btn" data-tab="ai"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg><span class="nav-label">AI assistant</span></button></li>
           <li><button type="button" class="nav-btn" data-tab="admins"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.500a3.500 3.500 0 0 1 0 7M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/></svg><span class="nav-label">Admins</span></button></li>
@@ -582,24 +583,44 @@
                 <p id="formErrorSummary" class="form-summary" role="alert" hidden></p>
                 <input id="projectId" type="hidden">
 
-                <fieldset class="dashboard-card editor-section">
-                  <legend class="editor-section-legend">Details</legend>
-                  <p class="editor-section-desc">Title, classification, and the description shown on cards and detail views.</p>
-                  <div class="dashboard-form-row">
-                    <div class="field">
+                <div class="dashboard-card editor-section">
+                <div class="field" id="coverField">
+                  <span class="label">Cover image</span>
+                  <div class="image-thumb cover-drop" id="imageThumb" role="button" tabindex="0" aria-label="Choose a cover image">
+                    <img id="imagePreview" alt="Selected cover" hidden>
+                    <span id="imagePlaceholder">Drop an image here, or click to choose</span>
+                  </div>
+                  <div class="image-buttons">
+                    <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload image</button>
+                    <button id="recropBtn" class="btn btn-outline btn-sm" type="button" hidden>Re-crop</button>
+                    <button id="removeImageBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove image</button>
+                    <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
+                  </div>
+                  <p id="imageFileNote" class="hint" role="status"></p>
+                </div>
+                <div class="field">
                       <div class="label-row"><label class="label" for="projectTitle">Project title <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectTitle" data-max="120"></span></div>
                       <input class="input" id="projectTitle" type="text" maxlength="140" required aria-required="true" aria-describedby="projectTitleError" autocomplete="off">
                       <p class="field-error" id="projectTitleError" hidden></p>
                     </div>
-                    <div class="field">
+                <div class="field">
+                      <label class="label" for="projectUrl">Project URL</label>
+                      <input class="input" id="projectUrl" type="url" maxlength="520" placeholder="https://example.com" aria-describedby="projectUrlError" autocomplete="off">
+                      <p class="field-error" id="projectUrlError" hidden></p>
+                    </div>
+                <div class="field">
                       <div class="label-row"><label class="label" for="projectCategory">Category <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectCategory" data-max="80"></span></div>
                       <input class="input" id="projectCategory" type="text" maxlength="100" required aria-required="true" list="categoryOptions" aria-describedby="projectCategoryError" autocomplete="off">
-                      <datalist id="categoryOptions"></datalist>
+                      
                       <p class="field-error" id="projectCategoryError" hidden></p>
                     </div>
-                  </div>
-                  <div class="dashboard-form-row" id="workTypeRow" hidden>
-                    <div class="field">
+                <datalist id="categoryOptions"></datalist>
+              </div>
+
+              <details class="dashboard-card editor-section" id="moreOptions">
+                <summary>More options</summary>
+                <div class="dashboard-form-row" id="workTypeRow" hidden>
+                  <div class="field">
                       <label class="label" for="projectWorkType">Type</label>
                       <select class="input" id="projectWorkType" aria-describedby="projectWorkTypeError">
                         <option value="">Not classified (home page only)</option>
@@ -611,80 +632,36 @@
                       </select>
                       <p class="field-error" id="projectWorkTypeError" hidden></p>
                     </div>
-                    <div class="field">
+                </div>
+                <div class="field">
+                    <div class="label-row"><label class="label" for="projectSummary">Description</label><span class="counter" data-count-for="projectSummary" data-max="1200"></span></div>
+                    <textarea class="input dashboard-textarea" id="projectSummary" maxlength="1500" aria-describedby="projectSummaryError"></textarea>
+                    <p class="field-error" id="projectSummaryError" hidden></p>
+                  </div>
+                <div class="field">
+                      <label class="label" for="projectGithub">GitHub URL</label>
+                      <input class="input" id="projectGithub" type="url" maxlength="520" placeholder="https://github.com/owner/repo" aria-describedby="projectGithubError" autocomplete="off">
+                      <p class="field-error" id="projectGithubError" hidden></p>
+                    </div>
+                <div class="dashboard-form-row" id="androidLinksRow">
+                  <div class="field">
+                      <label class="label" for="projectAndroidUrl">Android APK URL (Full, optional)</label>
+                      <input class="input" id="projectAndroidUrl" type="url" maxlength="520" placeholder="https://github.com/.../app.apk" aria-describedby="projectAndroidUrlError" autocomplete="off">
+                      <p class="field-error" id="projectAndroidUrlError" hidden></p>
+                    </div>
+                  <div class="field">
+                      <label class="label" for="projectAndroidLiteUrl">Android APK URL (Lite, optional)</label>
+                      <input class="input" id="projectAndroidLiteUrl" type="url" maxlength="520" placeholder="https://github.com/.../app-lite.apk" aria-describedby="projectAndroidLiteUrlError" autocomplete="off">
+                      <p class="field-error" id="projectAndroidLiteUrlError" hidden></p>
+                    </div>
+                </div>
+                <div class="field">
                       <div class="label-row"><label class="label" for="projectSlug">Slug</label><span class="counter" data-count-for="projectSlug" data-max="80"></span></div>
                       <input class="input" id="projectSlug" type="text" maxlength="100" aria-describedby="projectSlugError projectSlugHint" autocomplete="off" spellcheck="false">
                       <p class="hint" id="projectSlugHint">Leave blank to generate from the title.</p>
                       <p class="field-error" id="projectSlugError" hidden></p>
                     </div>
-                  </div>
-
-                  <div class="field">
-                    <div class="label-row"><label class="label" for="projectSummary">Description</label><span class="counter" data-count-for="projectSummary" data-max="1200"></span></div>
-                    <textarea class="input dashboard-textarea" id="projectSummary" maxlength="1500" aria-describedby="projectSummaryError"></textarea>
-                    <p class="field-error" id="projectSummaryError" hidden></p>
-                  </div>
-                </fieldset>
-
-                <fieldset class="dashboard-card editor-section image-field">
-                  <legend class="editor-section-legend">Cover image</legend>
-                  <p class="editor-section-desc">Shown on the portfolio grid and social previews. Drop a file on the thumbnail or paste a link.</p>
-                  <div class="image-box">
-                    <div class="image-thumb" id="imageThumb">
-                      <img id="imagePreview" alt="Selected project image" hidden>
-                      <span id="imagePlaceholder">No image</span>
-                    </div>
-                    <div class="image-controls">
-                      <div class="image-buttons">
-                        <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload image</button>
-                        <button id="removeImageBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove image</button>
-                        <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
-                      </div>
-                      <p id="imageFileNote" class="hint" role="status"></p>
-                      <div class="field image-url-field">
-                        <label class="label" for="projectImage">Or use an image link / site path</label>
-                        <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
-                        <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
-                        <p class="field-error" id="projectImageError" hidden></p>
-                      </div>
-                    </div>
-                  </div>
-                </fieldset>
-
-                <fieldset class="dashboard-card editor-section" id="linksSection">
-                  <legend class="editor-section-legend">Links</legend>
-                  <p class="editor-section-desc">External destinations for this item. Only links relevant to the selected type are shown.</p>
-                  <div class="dashboard-form-row">
-                    <div class="field">
-                      <label class="label" for="projectUrl">Project URL</label>
-                      <input class="input" id="projectUrl" type="url" maxlength="520" placeholder="https://example.com" aria-describedby="projectUrlError" autocomplete="off">
-                      <p class="field-error" id="projectUrlError" hidden></p>
-                    </div>
-                    <div class="field">
-                      <label class="label" for="projectGithub">GitHub URL</label>
-                      <input class="input" id="projectGithub" type="url" maxlength="520" placeholder="https://github.com/owner/repo" aria-describedby="projectGithubError" autocomplete="off">
-                      <p class="field-error" id="projectGithubError" hidden></p>
-                    </div>
-                  </div>
-                  <div class="dashboard-form-row" id="androidLinksRow">
-                    <div class="field">
-                      <label class="label" for="projectAndroidUrl">Android APK URL (Full, optional)</label>
-                      <input class="input" id="projectAndroidUrl" type="url" maxlength="520" placeholder="https://github.com/.../app.apk" aria-describedby="projectAndroidUrlError" autocomplete="off">
-                      <p class="field-error" id="projectAndroidUrlError" hidden></p>
-                    </div>
-                    <div class="field">
-                      <label class="label" for="projectAndroidLiteUrl">Android APK URL (Lite, optional)</label>
-                      <input class="input" id="projectAndroidLiteUrl" type="url" maxlength="520" placeholder="https://github.com/.../app-lite.apk" aria-describedby="projectAndroidLiteUrlError" autocomplete="off">
-                      <p class="field-error" id="projectAndroidLiteUrlError" hidden></p>
-                    </div>
-                  </div>
-                </fieldset>
-
-                <fieldset class="dashboard-card editor-section">
-                  <legend class="editor-section-legend">Publishing</legend>
-                  <p class="editor-section-desc">Control whether visitors see this item and whether it is featured on the home page.</p>
-                  <div class="dashboard-form-row dashboard-options">
-                    <div class="field">
+                <div class="field">
                       <label class="label" for="projectStatus">Status</label>
                       <select class="input" id="projectStatus">
                         <option value="featured">Featured</option>
@@ -692,21 +669,19 @@
                         <option value="archived">Archived (hidden from the site)</option>
                       </select>
                     </div>
-                    <label class="dashboard-checkbox publish-toggle">
-                      <input id="projectPublished" type="checkbox" checked>
-                      <span>Published on the public portfolio</span>
-                    </label>
-                  </div>
-                </fieldset>
+                <div class="field image-url-field">
+                        <label class="label" for="projectImage">Or use an image link / site path</label>
+                        <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
+                        <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
+                        <p class="field-error" id="projectImageError" hidden></p>
+                      </div>
+              </details>
 
-                <div class="editor-save-bar" role="region" aria-label="Save project">
-                  <span id="editorSaveState" class="save-bar-state" aria-live="polite">All changes saved</span>
-                  <div class="save-bar-actions">
-                    <button id="cancelEditBtn" class="btn btn-outline" type="button">Cancel</button>
-                    <button id="saveProjectBtn" class="btn btn-default" type="submit">Save project</button>
-                  </div>
-                </div>
-              </form>
+              <label class="dashboard-checkbox publish-toggle">
+                <input id="projectPublished" type="checkbox" checked>
+                <span>Published on the public portfolio</span>
+              </label>
+            </form>
 
               <section id="assetsSection" class="dashboard-card assets-section" aria-labelledby="assetsTitle" hidden>
                 <div class="assets-head">
@@ -725,23 +700,29 @@
               <section id="videoSection" class="dashboard-card assets-section" aria-labelledby="videoTitle" hidden>
                 <div>
                   <h3 id="videoTitle" class="preview-title">Video</h3>
-                  <p class="hint">MP4 only (H.264 video, AAC audio), up to 50&nbsp;MB. Export the finished video first; uploads are not converted or compressed. Optional poster: a JPEG, PNG, WebP, GIF or AVIF image up to 5&nbsp;MB.</p>
+                  <p class="hint">MP4 only (H.264 video, AAC audio), up to 50&nbsp;MB. Export the finished video first; uploads are not converted or compressed. The cover image is used as the poster.</p>
                 </div>
                 <p id="videoNote" class="hint" hidden></p>
                 <div id="videoBody" class="video-body"></div>
                 <input id="videoFile" type="file" accept="video/mp4" hidden>
-                <input id="posterFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
                 <p id="videoStatus" class="hint" role="status" aria-live="polite"></p>
               </section>
               <section id="componentSection" class="dashboard-card assets-section" aria-labelledby="componentTitle" hidden>
                 <div>
                   <h3 id="componentTitle" class="preview-title">Component formats</h3>
-                  <p class="hint">Add a format, paste or type its source files, add a preview page, then press Add format. The preview runs only inside a sandboxed frame with no access to this site. Changes here are saved immediately, per format.</p>
+                  <p class="hint">Add a format, paste or type its source files, add a preview page, then press Save. The preview runs only inside a sandboxed frame with no access to this site. Changes here are saved immediately, per format.</p>
                 </div>
                 <p id="componentNote" class="hint" hidden></p>
                 <div id="componentBody"></div>
               </section>
-              </div>
+                <div class="editor-save-bar" role="region" aria-label="Save project">
+                  <span id="editorSaveState" class="save-bar-state" aria-live="polite">All changes saved</span>
+                  <div class="save-bar-actions">
+                    <button id="cancelEditBtn" class="btn btn-outline" type="button">Cancel</button>
+                    <button id="saveProjectBtn" form="projectForm" class="btn btn-default" type="submit">Save</button>
+                  </div>
+                </div>
+          </div>
 
               <aside class="preview dashboard-card" aria-labelledby="previewTitle">
                 <h3 id="previewTitle" class="preview-title">Live preview</h3>
@@ -795,7 +776,21 @@
           </div>
         </section>
 
-        <!-- ================= Settings ================= -->
+        <!-- ================= Testimonials ================= -->
+      <section id="panel-testimonials" class="dashboard-panel" data-panel="testimonials" aria-labelledby="h-testimonials" hidden>
+        <header class="panel-head">
+          <h2 id="h-testimonials" tabindex="-1">Testimonials</h2>
+          <div class="panel-actions" role="group" aria-label="Filter by status">
+            <button type="button" class="btn btn-outline btn-sm" data-tm-filter="pending" aria-pressed="true">Pending</button>
+            <button type="button" class="btn btn-outline btn-sm" data-tm-filter="approved" aria-pressed="false">Approved</button>
+            <button type="button" class="btn btn-outline btn-sm" data-tm-filter="rejected" aria-pressed="false">Rejected</button>
+          </div>
+        </header>
+        <div id="testimonialState"></div>
+        <ul id="testimonialList" class="tm-admin-list"></ul>
+      </section>
+
+      <!-- ================= Settings ================= -->
         <section id="panel-settings" class="dashboard-panel" data-panel="settings" aria-labelledby="h-settings" hidden>
           <header class="panel-head">
             <div>

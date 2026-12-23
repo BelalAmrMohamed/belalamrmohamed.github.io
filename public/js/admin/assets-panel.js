@@ -46,13 +46,14 @@ export function initAssetsPanel({ getProject, syncCover }) {
   let busy = false;
   let changed = false;
   let generation = 0; // ignores answers that arrive after the editor moved on
+  let staged = []; // files waiting for Save (new item, or a failed upload)
 
   const setStatus = (message) => { status.textContent = message || ''; };
 
   function setBusy(value) {
     busy = value;
     root.setAttribute('aria-busy', String(value));
-    addBtn.disabled = value || !projectId || assets.length >= MAX_ASSETS_PER_CASE;
+    addBtn.disabled = value || assets.length >= MAX_ASSETS_PER_CASE;
     list.querySelectorAll('button, select, input').forEach((control) => { control.disabled = value; });
   }
 
@@ -121,8 +122,11 @@ export function initAssetsPanel({ getProject, syncCover }) {
   }
 
   function render() {
-    list.replaceChildren(...assets.map(row));
-    addBtn.disabled = busy || !projectId || assets.length >= MAX_ASSETS_PER_CASE;
+    list.replaceChildren(...assets.map(row), ...staged.map((file) => h('li', { class: 'asset-row' },
+      h('span', { class: 'hint' }, `${file.name}: uploads when you press Save`),
+      h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: () => { staged = staged.filter((f) => f !== file); render(); } }, 'Remove'))));
+    addBtn.disabled = busy || assets.length + staged.length >= MAX_ASSETS_PER_CASE;
+    if (!projectId) { setStatus(staged.length ? `${staged.length} selected.` : 'No images yet.'); return; }
     setStatus(assets.length
       ? `${assets.length} ${assets.length === 1 ? 'image' : 'images'}. Changes here are saved immediately.`
       : 'No images yet. Changes here are saved immediately.');
@@ -213,12 +217,23 @@ export function initAssetsPanel({ getProject, syncCover }) {
     }
   }
 
-  async function addFiles(files) {
-    const room = Math.max(MAX_ASSETS_PER_CASE - assets.length, 0);
+  async function addFiles(files, { retry = false } = {}) {
+    const room = Math.max(MAX_ASSETS_PER_CASE - assets.length - (retry ? 0 : staged.length), 0);
     const picked = [...files];
     if (picked.length > room) toast(`A case can hold ${MAX_ASSETS_PER_CASE} images. Only the first ${room} will be added.`, { kind: 'info' });
+    if (!projectId) {
+      for (const file of picked.slice(0, room)) {
+        const problem = validateImageFile(file);
+        if (problem) toast(`${file.name}: ${problem}`, { kind: 'error' });
+        else staged.push(file);
+      }
+      input.value = '';
+      render();
+      return;
+    }
     setBusy(true);
     let added = 0;
+    const failed = [];
     try {
       for (const file of picked.slice(0, room)) {
         const problem = validateImageFile(file);
@@ -227,7 +242,7 @@ export function initAssetsPanel({ getProject, syncCover }) {
         const path = makeAssetPath(projectId, newId(), IMAGE_TYPES[file.type]);
         const { error: uploadError } = await call(() => client.storage.from(IMAGE_BUCKET)
           .upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false }));
-        if (uploadError) { toast(`${file.name}: ${uploadError.message || 'Upload failed.'}`, { kind: 'error' }); continue; }
+        if (uploadError) { failed.push(file); toast(`${file.name}: ${uploadError.message || 'Upload failed.'}`, { kind: 'error' }); continue; }
         const size = await imageSize(file);
         try {
           const rows = await run(() => client.from(TABLE).insert({
@@ -240,6 +255,7 @@ export function initAssetsPanel({ getProject, syncCover }) {
           added += 1;
         } catch (e) {
           removeObjects([path]); // do not leave an orphaned file behind
+          failed.push(file);
           toast(`${file.name}: could not save. ${e.message}`, { kind: 'error' });
         }
       }
@@ -251,6 +267,7 @@ export function initAssetsPanel({ getProject, syncCover }) {
     } catch (e) {
       toast(`Could not finish adding images. ${e.message}`, { kind: 'error' });
     } finally {
+      staged = retry ? failed : [...staged, ...failed];
       setBusy(false);
       input.value = '';
       render();
@@ -268,14 +285,12 @@ export function initAssetsPanel({ getProject, syncCover }) {
       const visible = ready && workType === 'graphic_case';
       root.hidden = !visible;
       if (!visible) { assets = []; projectId = null; return; }
+      addBtn.disabled = false;
       if (!project) {
         projectId = null;
         assets = [];
-        list.replaceChildren();
-        addBtn.disabled = true;
-        note.hidden = false;
-        note.textContent = 'Save the project first, then add its logo, thumbnail, banner and other images here.';
-        setStatus('');
+        note.hidden = true;
+        render();
         return;
       }
       projectId = project.id;
@@ -286,6 +301,14 @@ export function initAssetsPanel({ getProject, syncCover }) {
     },
     /** True once an asset was changed during this editing session. */
     hasChanges: () => changed,
+    pending: () => !root.hidden && staged.length > 0,
+    reset: () => { staged = []; },
+    async commit(project) {
+      projectId = project.id;
+      note.hidden = true;
+      await addFiles([...staged], { retry: true });
+      if (staged.length) throw new Error(`${staged.length} image(s) did not upload.`);
+    },
     resetChanges: () => { changed = false; },
   };
 }

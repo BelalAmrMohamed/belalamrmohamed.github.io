@@ -16,6 +16,7 @@ import { initAiPanel } from './admin/ai-panel.js';
 import { initAdmins } from './admin/admins.js';
 import { initActivity } from './admin/activity.js';
 import { initYoutube } from './admin/youtube.js';
+import { initTestimonials } from './admin/testimonials.js';
 
 const authView = $('.login');
 const dashboardView = $('#dashboardView');
@@ -24,10 +25,10 @@ const WORK_TABS = {
   'w-website': 'website', 'w-app_tool': 'app_tool', 'w-graphic_case': 'graphic_case',
   'w-ui_component': 'ui_component', 'w-edited_video': 'edited_video',
 };
-const TABS = [...Object.keys(WORK_TABS), 'videos', 'settings', 'ai', 'admins', 'activity'];
+const TABS = [...Object.keys(WORK_TABS), 'videos', 'testimonials', 'settings', 'ai', 'admins', 'activity'];
 const TAB_LABEL = {
   'w-website': 'Websites', 'w-app_tool': 'Apps & Tools', 'w-graphic_case': 'Graphic Designs', 'w-ui_component': 'UI Components',
-  'w-edited_video': 'Edited Videos', videos: 'YouTube', settings: 'Settings', ai: 'AI assistant',
+  'w-edited_video': 'Edited Videos', videos: 'YouTube', testimonials: 'Testimonials', settings: 'Settings', ai: 'AI assistant',
   admins: 'Admins', activity: 'Activity',
 };
 const DEFAULT_TAB = 'w-website';
@@ -73,6 +74,7 @@ function buildModules() {
     admins: initAdmins(),
     activity: initActivity(),
     videos: initYoutube(),
+    testimonials: initTestimonials(),
   };
 }
 
@@ -105,6 +107,7 @@ async function switchTab(name, { fromHash = false } = {}) {
   else if (name === 'admins') modules.admins.load();
   else if (name === 'activity') modules.activity.load();
   else if (name === 'videos') modules.videos.load();
+  else if (name === 'testimonials') modules.testimonials.load();
   else if (panelName === 'projects' && modules.projects.isReady()) modules.projects.load();
 }
 
@@ -163,6 +166,7 @@ async function acceptSessionUser(user) {
   await switchTab(TABS.includes(startTab) ? startTab : DEFAULT_TAB);
   await modules.projects.load();
   modules.editor.offerDraft();
+  void modules.testimonials.count();
 }
 
 // ---- auth actions -------------------------------------------------------------------------------------------

@@ -316,7 +316,7 @@ async function loadPortfolioContext(client) {
   const [projectsResult, settingsResult, extraResult] = await Promise.all([
     client
       .from("portfolio_projects")
-      .select("title, summary, category, project_url, github_url, featured")
+      .select("title, summary, category, project_url, github_url, status")
       .eq("is_published", true)
       .neq("status", "archived")
       // Same ordering as public/js/portfolio.js and the admin dashboard.
@@ -355,7 +355,7 @@ async function loadPortfolioContext(client) {
     category: project.category,
     url: project.project_url,
     source: project.github_url,
-    featured: project.featured,
+    featured: project.status === "featured",
   }));
 
   return [

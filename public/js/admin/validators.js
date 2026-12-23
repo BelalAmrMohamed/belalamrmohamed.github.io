@@ -165,9 +165,10 @@ export function projectToExport(project) {
     summary: project.summary,
     status: project.status,
     is_published: Boolean(project.is_published),
-    image_url: project.image_url ?? null,
     project_url: project.project_url ?? null,
     github_url: project.github_url ?? null,
+    android_url: project.android_url ?? null,
+    android_lite_url: project.android_lite_url ?? null,
     ...(project.work_type !== undefined ? { work_type: project.work_type ?? null } : {}),
     ...(project.slug !== undefined ? { slug: project.slug ?? null } : {}),
   };
@@ -210,8 +211,10 @@ export function parseImport(text) {
       errors.push({ index, label: `Item ${index + 1}`, messages: ['Not an object.'] });
       return;
     }
+    // Old exports carried image_url; covers now live in portfolio_assets, so it is ignored.
+    const { image_url: _obsolete, ...fields } = item;
     const { errors: fieldErrors, value } = validateProject({
-      ...item,
+      ...fields,
       status: item.status ?? 'active',
       is_published: item.is_published ?? false,
     });

@@ -2059,12 +2059,12 @@ input[type="button"] {
 }
 
 .btn:focus,
-button:focus,
+button:not(:where(.work-card__open, .cmp-chip, .pv button, .cmp-showcase button, .tm-dialog button)):focus,
 input[type="submit"]:focus,
 input[type="reset"]:focus,
 input[type="button"]:focus,
 .btn:hover,
-button:hover,
+button:not(:where(.work-card__open, .cmp-chip, .pv button, .cmp-showcase button, .tm-dialog button)):hover,
 input[type="submit"]:hover,
 input[type="reset"]:hover,
 input[type="button"]:hover {
@@ -2632,6 +2632,15 @@ td:last-child {
 
 [data-animate-el] {
   opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .3s ease-out, transform .3s ease-out;
+}
+.ss-animated [data-animate-el], .no-js [data-animate-el] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-animate-el] { opacity: 1; transform: none; transition: none; }
 }
 
 /* ------------------------------------------------------------------- 
@@ -4300,19 +4309,19 @@ img.u-pull-left {
   line-height: var(--vspace-0_875);
 }
 
-.ss-copyright span {
+.ss-copyright > span {
   font-size: var(--text-sm);
   display: inline-block;
 }
 
-.ss-copyright span::after {
+.ss-copyright > span::after {
   content: "|";
   display: inline-block;
   padding: 0 0.8rem 0 1rem;
   color: rgba(255, 255, 255, 0.1);
 }
 
-.ss-copyright span:last-child::after {
+.ss-copyright > span:last-child::after {
   display: none;
 }
 

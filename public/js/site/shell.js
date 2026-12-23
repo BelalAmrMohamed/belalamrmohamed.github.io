@@ -69,9 +69,6 @@ export function renderShell() {
     footer.className = 's-footer';
     footer.replaceChildren(el('div', { class: 'row' },
       el('div', { class: 'column ss-copyright' },
-        el('span', {}, `© Belal Amr Mohamed ${new Date().getFullYear()}`),
-        el('span', {}, 'Rights reserved ', el('a', {
-          href: 'https://belalamrmohamed.github.io/License/', target: '_blank', rel: 'noopener noreferrer',
-        }, 'License')))));
+        el('span', {}, `© Belal Amr Mohamed ${new Date().getFullYear()}`))));
   }
 }

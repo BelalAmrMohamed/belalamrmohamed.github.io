@@ -55,8 +55,8 @@ Belal Amr Mohamed/
 │   │
 │   └── sign-in-page-template.md
 │
-├── api/ [75.75 KB, 1589 LOC]
-│   ├── ai-agent/ [58.96 KB, 1248 LOC]
+├── api/ [75.76 KB, 1589 LOC]
+│   ├── ai-agent/ [58.97 KB, 1248 LOC]
 │   │   ├── _keyPool.js
 │   │   ├── _providerClients.js
 │   │   ├── _tools.js
@@ -77,7 +77,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.41 MB, 34365 LOC]
+├── public/ [3.43 MB, 34929 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -89,7 +89,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [176.99 KB, 6717 LOC]
+│   ├── css/ [185.49 KB, 6828 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── styles.css
@@ -137,14 +137,15 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.png
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [475.85 KB, 6711 LOC]
-│   │   ├── admin/ [158.22 KB, 3505 LOC]
+│   ├── js/ [495.92 KB, 7193 LOC]
+│   │   ├── admin/ [172.09 KB, 3831 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
 │   │   │   ├── api.js
 │   │   │   ├── assets-panel.js
 │   │   │   ├── component-panel.js
+│   │   │   ├── cropper.js
 │   │   │   ├── dom.js
 │   │   │   ├── images.js
 │   │   │   ├── model.js
@@ -152,22 +153,25 @@ Belal Amr Mohamed/
 │   │   │   ├── projects.js
 │   │   │   ├── settings-schema.js
 │   │   │   ├── settings.js
+│   │   │   ├── testimonials.js
 │   │   │   ├── ui.js
 │   │   │   ├── validators.js
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [71.42 KB, 1832 LOC]
+│   │   ├── site/ [74.53 KB, 1923 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
 │   │   │   ├── components-page.js
 │   │   │   ├── detail-page.js
 │   │   │   ├── graphics-page.js
+│   │   │   ├── icons.js
 │   │   │   ├── item-path.js
 │   │   │   ├── nav.js
 │   │   │   ├── portfolio-repo.js
 │   │   │   ├── preview-dialog.js
+│   │   │   ├── ratios.js
 │   │   │   ├── shell.js
 │   │   │   └── videos-page.js
 │   │   │
@@ -232,8 +236,8 @@ Belal Amr Mohamed/
 │   │       ├── supabaseClientRegistry.js
 │   │       └── userLevel.js
 │   │
-│   ├── ui-components/ [3.58 KB, 61 LOC]
-│   │   └── sign-in-page/ [3.58 KB, 61 LOC]
+│   ├── ui-components/ [3.52 KB, 61 LOC]
+│   │   └── sign-in-page/ [3.52 KB, 61 LOC]
 │   │       └── index.html
 │   │
 │   ├── websites/ [22.51 KB, 370 LOC]
@@ -327,7 +331,8 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [17.44 KB, 289 LOC]
+└── tests/ [18.46 KB, 313 LOC]
+    ├── admin-export.test.mjs
     ├── asset-model.test.mjs
     ├── component-model.test.mjs
     ├── item-path.test.mjs
@@ -340,20 +345,20 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 34365 |
+| `public` | 34929 |
 | `Animated UI Components` | 20031 |
 | `supabase` | 2879 |
 | `api` | 1589 |
 | `docs` | 1448 |
 | `scripts` | 1324 |
 | `(root)` | 533 |
-| `tests` | 289 |
+| `tests` | 313 |
 
 ### Top 10 Largest Code Files
 
 | File | Lines of Code |
 |------|---------------|
-| `public/css/styles.css` | 4387 |
+| `public/css/styles.css` | 4396 |
 | `public/src/components/ai-agent/ai-agent-chat.js` | 3004 |
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/components/ai-agent/ai-agent-chat.js` | 2953 |
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
@@ -362,24 +367,24 @@ Belal Amr Mohamed/
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown.js` | 2389 |
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown-css.js` | 1280 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/css/admin-dashboard.css` | 1018 |
+| `public/css/admin-dashboard.css` | 1042 |
 
 ### Code Files
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 115 | 37911 | 1.82 MB |
+| .js | 119 | 38395 | 1.84 MB |
 | .sql | 35 | 2505 | 108.5 KB |
-| .html | 19 | 2954 | 145.42 KB |
-| .css | 11 | 15018 | 395.12 KB |
-| .md | 9 | 2557 | 92.08 KB |
-| .mjs | 6 | 870 | 41.15 KB |
+| .html | 19 | 2923 | 144.63 KB |
+| .css | 11 | 15129 | 403.62 KB |
+| .md | 9 | 2557 | 91.69 KB |
+| .mjs | 7 | 894 | 42.16 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.93 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **204** | **62458** | **2.62 MB** |
+| **Total** | **209** | **63046** | **2.64 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -391,5 +396,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 6.98 KB |
 | **Total** | **43** | **1.95 MB** |
 
-**Grand Total Files:** 247  
-**Total Repository Size:** 4.57 MB
+**Grand Total Files:** 252  
+**Total Repository Size:** 4.6 MB
