@@ -18,41 +18,7 @@ Belal Amr Mohamed/
 ├── README.md
 ├── skills-lock.json
 ├── vercel.json
-├── Animated UI Components/ [841.67 KB, 20031 LOC]
-│   ├── Professional-AI-Agent-Template.md/ [818.3 KB, 19422 LOC]
-│   │   ├── api/ [63.71 KB, 1352 LOC]
-│   │   │   ├── ai-agent/ [58.67 KB, 1217 LOC]
-│   │   │   │   ├── _keyPool.js
-│   │   │   │   ├── _providerClients.js
-│   │   │   │   ├── _tools.js
-│   │   │   │   └── chat.js
-│   │   │   │
-│   │   │   └── _middleware.js
-│   │   │
-│   │   ├── public/ [748.54 KB, 17958 LOC]
-│   │   │   ├── assets/ [26.59 KB, 0 LOC]
-│   │   │   │   └── images/ [26.59 KB, 0 LOC]
-│   │   │   │       └── ... (max depth reached)
-│   │   │   │
-│   │   │   └── src/ [721.95 KB, 17958 LOC]
-│   │   │       ├── components/ [465.59 KB, 11499 LOC]
-│   │   │       │   └── ... (max depth reached)
-│   │   │       │
-│   │   │       ├── features/ [39.02 KB, 955 LOC]
-│   │   │       │   └── ... (max depth reached)
-│   │   │       │
-│   │   │       ├── shared/ [199.03 KB, 4964 LOC]
-│   │   │       │   └── ... (max depth reached)
-│   │   │       │
-│   │   │       └── styles/ [18.31 KB, 540 LOC]
-│   │   │           └── ... (max depth reached)
-│   │   │
-│   │   ├── supabase/ [2.72 KB, 59 LOC]
-│   │   │   └── migrations/ [2.72 KB, 59 LOC]
-│   │   │       └── 20260925163938_ai_agent_daily_usage.sql
-│   │   │
-│   │   └── README.md
-│   │
+├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
 ├── api/ [76 KB, 1592 LOC]
@@ -77,7 +43,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.59 MB, 36078 LOC]
+├── public/ [3.58 MB, 36039 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -89,7 +55,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [203.33 KB, 7084 LOC]
+│   ├── css/ [203.97 KB, 7095 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -136,7 +102,7 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.png
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [667.51 KB, 7962 LOC]
+│   ├── js/ [668.18 KB, 7987 LOC]
 │   │   ├── admin/ [184.73 KB, 4099 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -159,7 +125,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [87.71 KB, 2238 LOC]
+│   │   ├── site/ [88.1 KB, 2254 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -195,7 +161,7 @@ Belal Amr Mohamed/
 │   │   ├── screenshot-desktop.png
 │   │   └── screenshot-mobile.png
 │   │
-│   ├── src/ [710.01 KB, 17713 LOC]
+│   ├── src/ [705.5 KB, 17589 LOC]
 │   │   ├── components/ [471.67 KB, 11792 LOC]
 │   │   │   ├── ai-agent/ [398.21 KB, 9405 LOC]
 │   │   │   │   ├── ai-agent-actions.js
@@ -232,7 +198,7 @@ Belal Amr Mohamed/
 │   │   │       ├── lesson-access.js
 │   │   │       └── lesson-schema.js
 │   │   │
-│   │   └── shared/ [199.32 KB, 4966 LOC]
+│   │   └── shared/ [194.81 KB, 4842 LOC]
 │   │       ├── adminAuth.js
 │   │       ├── markdown-css.js
 │   │       ├── markdown.js
@@ -241,8 +207,7 @@ Belal Amr Mohamed/
 │   │       ├── quizId.js
 │   │       ├── quizManifest.js
 │   │       ├── storage-helpers.js
-│   │       ├── supabaseClientRegistry.js
-│   │       └── userLevel.js
+│   │       └── supabaseClientRegistry.js
 │   │
 │   ├── ui-components/ [3.52 KB, 61 LOC]
 │   │   └── sign-in-page/ [3.52 KB, 61 LOC]
@@ -290,7 +255,7 @@ Belal Amr Mohamed/
 │   ├── websites.html
 │   └── work-detail.html
 │
-├── scripts/ [50.04 KB, 1324 LOC]
+├── scripts/ [44.54 KB, 1222 LOC]
 │   ├── build-item-pages.mjs
 │   ├── commit.js
 │   ├── git-changes.js
@@ -356,13 +321,13 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 36078 |
-| `Animated UI Components` | 20031 |
+| `public` | 36039 |
 | `supabase` | 2886 |
 | `api` | 1592 |
 | `docs` | 1448 |
-| `scripts` | 1324 |
-| `(root)` | 549 |
+| `scripts` | 1222 |
+| `Animated UI Components` | 609 |
+| `(root)` | 555 |
 | `tests` | 327 |
 
 ### Top 10 Largest Code Files
@@ -371,41 +336,41 @@ Belal Amr Mohamed/
 |------|---------------|
 | `public/css/styles.css` | 3998 |
 | `public/src/components/ai-agent/ai-agent-chat.js` | 3004 |
-| `Animated UI Components/Professional-AI-Agent-Template.md/public/src/components/ai-agent/ai-agent-chat.js` | 2953 |
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
-| `Animated UI Components/Professional-AI-Agent-Template.md/public/src/components/ai-agent/ai-agent.css` | 2681 |
 | `public/src/shared/markdown.js` | 2391 |
-| `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown.js` | 2389 |
-| `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown-css.js` | 1280 |
 | `public/src/shared/markdown-css.js` | 1280 |
 | `public/css/admin-dashboard.css` | 1163 |
+| `public/admin.html` | 1027 |
+| `public/css/vendor.css` | 872 |
+| `public/src/components/telegram-bot-card/telegram-bot-card.css` | 731 |
+| `public/src/components/ai-agent/ai-agent.js` | 722 |
 
 ### Code Files
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 125 | 39150 | 2 MB |
-| .sql | 37 | 2512 | 108.91 KB |
-| .html | 21 | 3036 | 151.08 KB |
-| .css | 13 | 15413 | 422.03 KB |
-| .md | 9 | 2573 | 92.37 KB |
-| .mjs | 7 | 908 | 42.93 KB |
-| .json | 4 | 75 | 16.2 KB |
-| .txt | 2 | 33 | 1.8 KB |
-| .webmanifest | 1 | 84 | 1.93 KB |
-| .xml | 1 | 36 | 1.04 KB |
+| .js | 88 | 24060 | 1.34 MB |
+| .sql | 36 | 2453 | 106.18 KB |
+| .html | 21 | 3052 | 152.28 KB |
+| .css | 9 | 11074 | 307.22 KB |
+| .md | 8 | 2525 | 89.94 KB |
+| .mjs | 7 | 806 | 37.43 KB |
+| .json | 4 | 76 | 16.25 KB |
+| .txt | 2 | 34 | 1.81 KB |
+| .webmanifest | 1 | 83 | 1.92 KB |
+| .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **221** | **64235** | **2.84 MB** |
+| **Total** | **178** | **44678** | **2.06 MB** |
 
 ### Binary / Media Files (Physical Size)
 
 | Extension | Files | Size |
 |-----------|-------|------------|
-| .png | 18 | 840.71 KB |
+| .png | 17 | 814.12 KB |
 | .jpg | 17 | 1.08 MB |
 | .svg | 3 | 3.27 KB |
 | .pdf | 1 | 6.98 KB |
-| **Total** | **39** | **1.91 MB** |
+| **Total** | **38** | **1.89 MB** |
 
-**Grand Total Files:** 260  
-**Total Repository Size:** 4.75 MB
+**Grand Total Files:** 216  
+**Total Repository Size:** 3.95 MB
