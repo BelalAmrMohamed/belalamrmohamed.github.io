@@ -3,13 +3,23 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { TRANSLATIONS } from '../public/js/site/i18n.js';
 
-test('every data-i18n key used in public/index.html exists in EN and AR', () => {
-  const html = fs.readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+test('every data-i18n key used in public HTML pages exists in EN and AR', () => {
+  const pages = [
+    '../public/index.html',
+    '../public/websites.html',
+    '../public/apps-tools.html',
+    '../public/graphic-designs.html',
+    '../public/ui-components.html',
+    '../public/videos.html',
+  ];
   const keys = new Set();
-  for (const match of html.matchAll(/data-i18n(?:-(?:html|placeholder|aria-label|title))?="([^"]+)"/g)) {
-    keys.add(match[1]);
+  for (const rel of pages) {
+    const html = fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
+    for (const match of html.matchAll(/data-i18n(?:-(?:html|placeholder|aria-label|title))?="([^"]+)"/g)) {
+      keys.add(match[1]);
+    }
   }
-  assert.ok(keys.size >= 40, `expected at least 40 i18n keys, found ${keys.size}`);
+  assert.ok(keys.size >= 55, `expected at least 55 i18n keys, found ${keys.size}`);
 
   const missingAr = [...keys].filter((k) => !(k in TRANSLATIONS.ar));
   const missingEn = [...keys].filter((k) => !(k in TRANSLATIONS.en) && k !== 'about.bio');

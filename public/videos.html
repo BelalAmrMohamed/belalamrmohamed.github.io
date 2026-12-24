@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html class="no-js ss-preload" lang="en">
+<html class="no-js ss-preload" lang="en" data-page-key="videos">
 <head>
     <meta charset="utf-8">
     <title>Videos | Belal Amr</title>
     <meta name="description" content="Videos from Belal Amr Mohamed's YouTube channels and videos he has edited.">
     <meta name="author" content="Belal Amr Mohamed">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>try{if(localStorage.getItem('belal_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0088cc">
     <link rel="canonical" href="https://belal-amr.vercel.app/videos">
@@ -33,17 +34,17 @@
             <div class="row">
                 <div class="column lg-12">
                     <div class="s-page__head">
-                        <h1>Videos</h1>
-                        <p>Videos from my YouTube channels, and videos I edited for others.</p>
+                        <h1 data-i18n="page.videos.heading">Videos</h1>
+                        <p data-i18n="page.videos.subtitle">Videos from my YouTube channels, and videos I edited for others.</p>
                     </div>
-                    <p id="workStatus" class="work-status" role="status" aria-live="polite">Loading…</p>
+                    <p id="workStatus" class="work-status" role="status" aria-live="polite" data-i18n="common.loading">Loading…</p>
                     <section id="ytSection" aria-labelledby="ytHeading" hidden>
-                        <h2 id="ytHeading">From my YouTube channels</h2>
+                        <h2 id="ytHeading" data-i18n="page.videos.yt_heading">From my YouTube channels</h2>
                         <ul id="ytGrid" class="work-grid"></ul>
                         <ul id="ytGridVertical" class="work-grid work-grid--vertical" aria-label="Vertical videos"></ul>
                     </section>
                     <section id="editedSection" aria-labelledby="editedHeading" hidden>
-                        <h2 id="editedHeading">Videos I edited</h2>
+                        <h2 id="editedHeading" data-i18n="page.videos.edited_heading">Videos I edited</h2>
                         <ul id="editedGrid" class="work-grid"></ul>
                         <ul id="editedGridVertical" class="work-grid work-grid--vertical" aria-label="Vertical edited videos"></ul>
                     </section>

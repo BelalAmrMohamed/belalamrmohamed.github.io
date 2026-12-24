@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html class="no-js ss-preload" lang="en">
+<html class="no-js ss-preload" lang="en" data-page-key="components">
 <head>
     <meta charset="utf-8">
     <title>UI Components | Belal Amr</title>
     <meta name="description" content="UI components by Belal Amr Mohamed: live previews with copyable source in React + TypeScript + Tailwind and plain HTML/CSS/JS.">
     <meta name="author" content="Belal Amr Mohamed">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>try{if(localStorage.getItem('belal_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0088cc">
     <link rel="canonical" href="https://belal-amr.vercel.app/ui-components">
@@ -33,15 +34,15 @@
             <div class="row">
                 <div class="column lg-12">
                     <div class="s-page__head">
-                        <h1>UI Components</h1>
-                        <p>Reusable interface pieces with a live preview and the source to copy.</p>
+                        <h1 data-i18n="page.components.heading">UI Components</h1>
+                        <p data-i18n="page.components.subtitle">Reusable interface pieces with a live preview and the source to copy.</p>
                     </div>
                     <div class="cmp-filters">
-                        <label class="cmp-search"><span class="visually-hidden">Search components</span>
-                            <input id="cmpSearch" type="search" placeholder="Search components" autocomplete="off"></label>
+                        <label class="cmp-search"><span class="visually-hidden" data-i18n="page.components.search">Search components</span>
+                            <input id="cmpSearch" type="search" placeholder="Search components" data-i18n-placeholder="page.components.search" autocomplete="off"></label>
                         <div id="cmpFormats" class="cmp-chips" role="group" aria-label="Filter by format"></div>
                     </div>
-                    <p id="workStatus" class="work-status" role="status" aria-live="polite">Loading…</p>
+                    <p id="workStatus" class="work-status" role="status" aria-live="polite" data-i18n="common.loading">Loading…</p>
                     <ul id="cmpGrid" class="work-grid"></ul>
                 </div>
             </div>

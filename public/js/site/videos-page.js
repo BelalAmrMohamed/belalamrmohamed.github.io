@@ -5,6 +5,7 @@
 // role edited_video). Plain <video controls preload="metadata">, no autoplay.
 import { getClient, fetchWorks, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
+import { t } from './i18n.js';
 
 renderShell();
 
@@ -139,8 +140,8 @@ async function load() {
   edited.hidden = !edCards.length;
   const failed = yt.status === 'rejected' && ed.status === 'rejected';
   if (failed) console.error('Failed to load videos', yt.reason, ed.reason);
-  status.textContent = failed ? 'This section is temporarily unavailable. Please try again later.'
-    : (!ytCards.length && !edCards.length ? 'Videos will appear here soon.' : '');
+  status.textContent = failed ? t('common.unavailable')
+    : (!ytCards.length && !edCards.length ? t('page.videos.empty') : '');
   status.hidden = !status.textContent;
 }
 load();

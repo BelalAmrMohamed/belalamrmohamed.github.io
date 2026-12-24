@@ -42,7 +42,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.33 MB, 37680 LOC]
+├── public/ [3.34 MB, 37856 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -54,7 +54,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [212.64 KB, 7501 LOC]
+│   ├── css/ [213.34 KB, 7529 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -101,7 +101,7 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [696.35 KB, 8657 LOC]
+│   ├── js/ [704 KB, 8800 LOC]
 │   │   ├── admin/ [184.73 KB, 4099 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -124,7 +124,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [107.44 KB, 2674 LOC]
+│   │   ├── site/ [114.97 KB, 2815 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -307,7 +307,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [22.6 KB, 418 LOC]
+└── tests/ [22.83 KB, 428 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
@@ -323,20 +323,20 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 37680 |
+| `public` | 37856 |
 | `supabase` | 2886 |
 | `docs` | 1448 |
 | `scripts` | 1222 |
 | `api` | 1198 |
 | `Animated UI Components` | 609 |
-| `(root)` | 547 |
-| `tests` | 418 |
+| `(root)` | 550 |
+| `tests` | 428 |
 
 ### Top 10 Largest Code Files
 
 | File | Lines of Code |
 |------|---------------|
-| `public/css/styles.css` | 4305 |
+| `public/css/styles.css` | 4333 |
 | `public/src/components/ai-agent/ai-agent-chat.js` | 3004 |
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
@@ -351,19 +351,19 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 88 | 24366 | 1.35 MB |
+| .js | 88 | 24509 | 1.36 MB |
 | .sql | 36 | 2453 | 106.18 KB |
-| .html | 21 | 3104 | 158.48 KB |
-| .css | 9 | 11480 | 315.89 KB |
-| .mjs | 9 | 897 | 40.81 KB |
-| .md | 8 | 2490 | 88.08 KB |
+| .html | 21 | 3109 | 159.97 KB |
+| .css | 9 | 11508 | 316.59 KB |
+| .mjs | 9 | 907 | 41.04 KB |
+| .md | 8 | 2493 | 87.82 KB |
 | .json | 4 | 103 | 17.57 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **182** | **46008** | **2.2 MB** |
+| **Total** | **182** | **46197** | **2.21 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -376,4 +376,4 @@ Belal Amr Mohamed/
 | **Total** | **36** | **1.47 MB** |
 
 **Grand Total Files:** 218  
-**Total Repository Size:** 3.67 MB
+**Total Repository Size:** 3.68 MB

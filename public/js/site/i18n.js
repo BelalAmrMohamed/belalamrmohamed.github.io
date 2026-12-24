@@ -99,6 +99,60 @@ export const TRANSLATIONS = {
     'footer.name': 'Belal Amr Mohamed',
     'footer.admin': 'Admin',
     'footer.top': 'Back to Top',
+
+    'common.loading': 'Loading…',
+    'common.unavailable': 'This section is temporarily unavailable. Please try again later.',
+    'pv.prev': 'Previous project',
+    'pv.next': 'Next project',
+    'pv.close': 'Close preview',
+    'pv.open_project': 'Open project ',
+    'pv.open_component': 'Open component ',
+    'pv.open_image': 'Open image ',
+    'pv.source_github': 'Source on GitHub',
+    'pv.get_android': 'Get it on Android',
+    'pv.android_full': 'Android (Full APK)',
+    'pv.android_lite': 'Android (Lite APK)',
+    'pv.watch_youtube': 'Watch on YouTube ',
+    'pv.youtube_video': 'YouTube video',
+    'pv.graphic_design': 'Graphic design',
+    'pv.video': 'Video',
+    'pv.project': 'Project',
+    'pv.no_images': 'No images yet.',
+    'pv.empty_projects': 'Projects will appear here soon.',
+
+    'page.websites.title': 'Websites | Belal Amr',
+    'page.websites.description': 'Websites designed and built by Belal Amr Mohamed.',
+    'page.websites.heading': 'Websites',
+    'page.websites.subtitle': 'Websites and traditional site builds.',
+    'page.websites.empty': 'Websites will appear here soon.',
+
+    'page.apps.title': 'Apps & Tools | Belal Amr',
+    'page.apps.description': 'Web apps, software projects and utilities by Belal Amr Mohamed.',
+    'page.apps.heading': 'Apps & Tools',
+    'page.apps.subtitle': 'Web apps, software projects, utilities and interactive tools.',
+    'page.apps.empty': 'Apps & Tools will appear here soon.',
+
+    'page.graphics.title': 'Graphic Designs | Belal Amr',
+    'page.graphics.description': 'Logos, thumbnails, banners and brand visuals designed by Belal Amr Mohamed, grouped by client or project.',
+    'page.graphics.heading': 'Graphic Designs',
+    'page.graphics.subtitle': 'Brand and social visuals grouped by client or project.',
+    'page.graphics.empty': 'Graphic designs will appear here soon.',
+
+    'page.components.title': 'UI Components | Belal Amr',
+    'page.components.description': 'UI components by Belal Amr Mohamed: live previews with copyable source in React + TypeScript + Tailwind and plain HTML/CSS/JS.',
+    'page.components.heading': 'UI Components',
+    'page.components.subtitle': 'Reusable interface pieces with a live preview and the source to copy.',
+    'page.components.search': 'Search components',
+    'page.components.no_match': 'No components match your search.',
+    'page.components.empty': 'No components published yet.',
+
+    'page.videos.title': 'Videos | Belal Amr',
+    'page.videos.description': "Videos from Belal Amr Mohamed's YouTube channels and videos he has edited.",
+    'page.videos.heading': 'Videos',
+    'page.videos.subtitle': 'Videos from my YouTube channels, and videos I edited for others.',
+    'page.videos.yt_heading': 'From my YouTube channels',
+    'page.videos.edited_heading': 'Videos I edited',
+    'page.videos.empty': 'Videos will appear here soon.',
   },
 
   ar: {
@@ -194,6 +248,60 @@ export const TRANSLATIONS = {
     'footer.name': 'بلال عمرو محمد',
     'footer.admin': 'الإدارة',
     'footer.top': 'العودة للأعلى',
+
+    'common.loading': 'جارٍ التحميل…',
+    'common.unavailable': 'هذا القسم غير متاح مؤقتاً. يُرجى المحاولة مرة أخرى لاحقاً.',
+    'pv.prev': 'المشروع السابق',
+    'pv.next': 'المشروع التالي',
+    'pv.close': 'إغلاق المعاينة',
+    'pv.open_project': 'فتح المشروع ',
+    'pv.open_component': 'فتح المكوّن ',
+    'pv.open_image': 'فتح الصورة ',
+    'pv.source_github': 'الكود على GitHub',
+    'pv.get_android': 'حمّله على أندرويد',
+    'pv.android_full': 'أندرويد (النسخة الكاملة APK)',
+    'pv.android_lite': 'أندرويد (النسخة الخفيفة APK)',
+    'pv.watch_youtube': 'مشاهدة على يوتيوب ',
+    'pv.youtube_video': 'فيديو يوتيوب',
+    'pv.graphic_design': 'تصميم جرافيكي',
+    'pv.video': 'فيديو',
+    'pv.project': 'مشروع',
+    'pv.no_images': 'لا توجد صور بعد.',
+    'pv.empty_projects': 'ستظهر المشاريع هنا قريباً.',
+
+    'page.websites.title': 'المواقع الإلكترونية | بلال عمرو',
+    'page.websites.description': 'مواقع إلكترونية من تصميم وتطوير بلال عمرو محمد.',
+    'page.websites.heading': 'المواقع الإلكترونية',
+    'page.websites.subtitle': 'مواقع ويب كاملة ومنصات مخصّصة.',
+    'page.websites.empty': 'ستظهر المواقع الإلكترونية هنا قريباً.',
+
+    'page.apps.title': 'التطبيقات والأدوات | بلال عمرو',
+    'page.apps.description': 'تطبيقات ويب ومشاريع برمجية وأدوات من تطوير بلال عمرو محمد.',
+    'page.apps.heading': 'التطبيقات والأدوات',
+    'page.apps.subtitle': 'تطبيقات ويب، مشاريع برمجية، أدوات عملية وتفاعلية.',
+    'page.apps.empty': 'ستظهر التطبيقات والأدوات هنا قريباً.',
+
+    'page.graphics.title': 'التصاميم الجرافيكية | بلال عمرو',
+    'page.graphics.description': 'شعارات وصور مصغّرة وبنرات وهويات بصرية من تصميم بلال عمرو محمد.',
+    'page.graphics.heading': 'التصاميم الجرافيكية',
+    'page.graphics.subtitle': 'هويات بصرية وتصاميم منصات التواصل مجمّعة حسب العميل أو المشروع.',
+    'page.graphics.empty': 'ستظهر التصاميم الجرافيكية هنا قريباً.',
+
+    'page.components.title': 'مكوّنات الواجهة | بلال عمرو',
+    'page.components.description': 'مكوّنات واجهة مستخدم من تطوير بلال عمرو محمد مع معاينة حيّة وكود مصدري جاهز للنسخ.',
+    'page.components.heading': 'مكوّنات الواجهة',
+    'page.components.subtitle': 'عناصر واجهة قابلة لإعادة الاستخدام مع معاينة حيّة وكود مصدري للنسخ.',
+    'page.components.search': 'ابحث في المكوّنات',
+    'page.components.no_match': 'لا توجد مكوّنات مطابقة لبحثك.',
+    'page.components.empty': 'لم تُنشر مكوّنات بعد.',
+
+    'page.videos.title': 'الفيديوهات | بلال عمرو',
+    'page.videos.description': 'فيديوهات من قنوات بلال عمرو محمد على يوتيوب وفيديوهات قام بمونتاجها.',
+    'page.videos.heading': 'الفيديوهات',
+    'page.videos.subtitle': 'مقاطع من قنواتي على يوتيوب، وفيديوهات قمت بمونتاجها للآخرين.',
+    'page.videos.yt_heading': 'من قنواتي على يوتيوب',
+    'page.videos.edited_heading': 'فيديوهات قمت بمونتاجها',
+    'page.videos.empty': 'ستظهر الفيديوهات هنا قريباً.',
   },
 };
 
@@ -272,9 +380,12 @@ function applyTranslations(lang) {
   document.documentElement.lang = lang;
   document.documentElement.dir = isAr ? 'rtl' : 'ltr';
 
-  document.title = t('meta.title', lang);
+  const pageKey = document.documentElement.dataset.pageKey;
+  const titleKey = pageKey ? `page.${pageKey}.title` : 'meta.title';
+  const descKey = pageKey ? `page.${pageKey}.description` : 'meta.description';
+  document.title = t(titleKey, lang);
   const metaDesc = document.querySelector('meta[name="description"]');
-  if (metaDesc) metaDesc.setAttribute('content', t('meta.description', lang));
+  if (metaDesc) metaDesc.setAttribute('content', t(descKey, lang));
 
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.getAttribute('data-i18n');

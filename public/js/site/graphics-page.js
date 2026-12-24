@@ -5,6 +5,7 @@ import { renderShell } from './shell.js';
 import { ROLE_LABELS, pickCoverAsset } from './asset-model.js';
 import { icon } from './icons.js';
 import { createPreview, el } from './preview-dialog.js';
+import { t } from './i18n.js';
 
 renderShell();
 
@@ -26,13 +27,18 @@ function render({ work, images }, body) {
   const info = el('div', 'gv-info');
   const title = el('h2', 'pv-title', work.title);
   title.id = 'workDialogTitle';
-  info.append(el('span', 'pv-eyebrow', work.category || 'Graphic design'), title);
-  if (work.summary) info.appendChild(el('p', 'pv-summary', work.summary));
+  title.dir = 'auto';
+  info.append(el('span', 'pv-eyebrow', work.category || t('pv.graphic_design')), title);
+  if (work.summary) {
+    const summary = el('p', 'pv-summary', work.summary);
+    summary.dir = 'auto';
+    info.appendChild(summary);
+  }
   view.append(stage, info);
   body.appendChild(view);
 
   if (!images.length) {
-    stage.appendChild(el('p', 'gv-empty', 'No images yet.'));
+    stage.appendChild(el('p', 'gv-empty', t('pv.no_images')));
     return null;
   }
 
@@ -89,7 +95,7 @@ function render({ work, images }, body) {
     });
     info.appendChild(thumbs);
   }
-  const full = el('a', 'pv-btn', 'Open image ');
+  const full = el('a', 'pv-btn', t('pv.open_image'));
   full.appendChild(icon('external'));
   full.target = '_blank';
   full.rel = 'noopener noreferrer';
@@ -135,17 +141,17 @@ function card(item, index, list) {
 }
 
 async function load() {
-  setStatus('Loading…');
+  setStatus(t('common.loading'));
   try {
     const works = await fetchWorks({ workType: 'graphic_case' });
     // Assets are decoration: a failure still lists the cases.
     const assets = await fetchAssetsFor(works.map((w) => w.id)).catch((e) => { console.warn(e); return {}; });
     const list = works.map((work) => ({ work, images: imageAssets(assets[work.id]) }));
     grid.replaceChildren(...list.map(card));
-    setStatus(works.length ? '' : 'Graphic designs will appear here soon.');
+    setStatus(works.length ? '' : t('page.graphics.empty'));
   } catch (error) {
     console.error('Failed to load graphic designs', error);
-    setStatus('This section is temporarily unavailable. Please try again later.');
+    setStatus(t('common.unavailable'));
   }
 }
 load();

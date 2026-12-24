@@ -4,6 +4,7 @@ import { fetchWorks, fetchCoverUrls, safeUrl, WORK_TYPES } from './portfolio-rep
 import { renderShell } from './shell.js';
 import { icon } from './icons.js';
 import { createPreview, el } from './preview-dialog.js';
+import { t } from './i18n.js';
 
 renderShell();
 
@@ -76,26 +77,31 @@ function render(work, body) {
   const info = el('div', 'pv-info');
   const title = el('h2', 'pv-title', work.title);
   title.id = 'workDialogTitle';
+  title.dir = 'auto';
   info.append(el('span', 'pv-eyebrow', work.category || WORK_TYPES[workType].label), title);
   if (isApps && platforms(work).length) info.appendChild(badges(work));
-  if (work.summary) info.appendChild(el('p', 'pv-summary', work.summary));
+  if (work.summary) {
+    const summary = el('p', 'pv-summary', work.summary);
+    summary.dir = 'auto';
+    info.appendChild(summary);
+  }
 
   const actions = el('div', 'pv-actions');
   const project = safeUrl(work.project_url);
   if (project) {
-    const open = action(project, 'Open project ', 'primary');
+    const open = action(project, t('pv.open_project'), 'primary');
     open.appendChild(icon('external'));
     actions.appendChild(open);
   }
   const source = safeUrl(work.github_url);
-  if (source) actions.appendChild(action(source, 'Source on GitHub'));
+  if (source) actions.appendChild(action(source, t('pv.source_github')));
   info.appendChild(actions);
 
-  const apks = [[work.android_url, 'Android (Full APK)'], [work.android_lite_url, 'Android (Lite APK)']]
+  const apks = [[work.android_url, t('pv.android_full')], [work.android_lite_url, t('pv.android_lite')]]
     .map(([url, label]) => [safeUrl(url), label]).filter(([href]) => href);
   if (apks.length) {
     const group = el('div', 'pv-android');
-    group.appendChild(el('span', 'pv-eyebrow', 'Get it on Android'));
+    group.appendChild(el('span', 'pv-eyebrow', t('pv.get_android')));
     group.append(...apks.map(([href, label]) => {
       const link = action(href, ` ${label}`);
       link.prepend(icon('download'));
@@ -128,16 +134,17 @@ function card(work, index, works) {
 }
 
 async function load() {
-  setStatus('Loading…');
+  setStatus(t('common.loading'));
   try {
     const works = await fetchWorks({ workType });
     const covers = await fetchCoverUrls(works.map((w) => w.id)).catch(() => ({}));
     const withCovers = works.map((w) => ({ ...w, cover_url: covers[w.id] || null }));
     grid.replaceChildren(...withCovers.map(card));
-    setStatus(withCovers.length ? '' : `${WORK_TYPES[workType].label} will appear here soon.`);
+    const emptyKey = isApps ? 'page.apps.empty' : 'page.websites.empty';
+    setStatus(withCovers.length ? '' : t(emptyKey));
   } catch (error) {
     console.error('Failed to load works', error);
-    setStatus('This section is temporarily unavailable. Please try again later.');
+    setStatus(t('common.unavailable'));
   }
 }
 

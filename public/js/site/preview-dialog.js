@@ -1,6 +1,7 @@
 // Shared dark preview dialog for /websites, /apps-tools and /graphic-designs:
 // header with previous/next, arrow keys, swipe, backdrop close and focus return.
 import { icon } from './icons.js';
+import { t } from './i18n.js';
 
 export function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -20,27 +21,41 @@ function iconButton(name, label, onClick) {
 
 // render(item, body) fills the body and may return { step(direction) } so that
 // arrows/swipe move inside the item (gallery) instead of between items.
-export function createPreview(dialog, { render }) {
+export function createPreview(dialog, { render, showNav = true }) {
   let items = [];
   let index = 0;
   let trigger = null;
   let inner = null;
 
   const count = el('span', 'pv-count');
-  const prev = iconButton('prev', 'Previous project', () => show(index - 1));
-  const next = iconButton('next', 'Next project', () => show(index + 1));
-  const close = iconButton('close', 'Close preview', () => dialog.close());
+  const prev = iconButton('prev', t('pv.prev'), () => show(index - 1));
+  const next = iconButton('next', t('pv.next'), () => show(index + 1));
+  const close = iconButton('close', t('pv.close'), () => dialog.close());
   const bar = el('div', 'pv-bar');
   const nav = el('div', 'pv-nav');
-  nav.append(prev, count, next);
-  bar.append(nav, close);
+  if (showNav) {
+    nav.append(prev, count, next);
+    bar.append(nav, close);
+  } else {
+    bar.style.justifyContent = 'flex-end';
+    bar.append(close);
+  }
   const body = el('div', 'pv-body');
   dialog.replaceChildren(bar, body);
 
+  function updateLabels() {
+    prev.setAttribute('aria-label', t('pv.prev'));
+    next.setAttribute('aria-label', t('pv.next'));
+    close.setAttribute('aria-label', t('pv.close'));
+  }
+
   function show(to) {
     index = (to + items.length) % items.length;
-    count.textContent = `${index + 1} / ${items.length}`;
-    nav.hidden = items.length < 2;
+    if (showNav) {
+      count.textContent = `${index + 1} / ${items.length}`;
+      nav.hidden = items.length < 2;
+    }
+    updateLabels();
     body.replaceChildren();
     inner = render(items[index], body) || null;
     body.scrollTop = 0;
@@ -48,14 +63,14 @@ export function createPreview(dialog, { render }) {
 
   function step(direction) {
     if (inner?.step && inner.step(direction) !== false) return;
-    if (items.length > 1) show(index + direction);
+    if (showNav && items.length > 1) show(index + direction);
   }
 
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => {
     body.replaceChildren();
     const back = trigger;
-    if (back) setTimeout(() => back.focus(), 0);
+    if (back) setTimeout(() => back.focus({ preventScroll: true }), 0);
   });
   dialog.addEventListener('keydown', (e) => {
     // Close here: the mailto popup script in plugins.js otherwise swallows Escape.

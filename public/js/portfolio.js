@@ -3,6 +3,7 @@ import { icon } from './site/icons.js';
 import { safeUrl, WORK_TYPES, fetchAssetsFor, assetUrl } from './site/portfolio-repo.js';
 import { ROLE_LABELS, pickCoverAsset } from './site/asset-model.js';
 import { itemUrl } from './site/item-path.js';
+import { t } from './site/i18n.js';
 
 const config = window.BELAL_PORTFOLIO_CONFIG || {};
 const listRoot = document.getElementById('portfolioList');
@@ -81,7 +82,7 @@ if (listRoot && dialog) {
     const title = el('h2', 'pv-title', work.title || 'Project');
     title.id = 'workDialogTitle';
     title.dir = 'auto';
-    const eyebrowText = work.category || WORK_TYPES[work.work_type]?.label || 'Project';
+    const eyebrowText = work.category || WORK_TYPES[work.work_type]?.label || t('pv.project');
     const eyebrow = el('span', 'pv-eyebrow', eyebrowText);
     eyebrow.dir = 'auto';
     info.append(eyebrow, title);
@@ -97,25 +98,25 @@ if (listRoot && dialog) {
     const detailPath = itemUrl(work);
     const project = safeUrl(work.project_url);
     if (isComponent && detailPath) {
-      const open = el('a', 'pv-btn pv-btn--primary', 'Open component ');
+      const open = el('a', 'pv-btn pv-btn--primary', t('pv.open_component'));
       open.href = detailPath;
       open.appendChild(icon('external'));
       actions.appendChild(open);
     } else if (project) {
-      const open = action(project, 'Open project ', 'primary');
+      const open = action(project, t('pv.open_project'), 'primary');
       open.appendChild(icon('external'));
       actions.appendChild(open);
     }
     const source = safeUrl(work.github_url);
-    if (source) actions.appendChild(action(source, 'Source on GitHub'));
+    if (source) actions.appendChild(action(source, t('pv.source_github')));
     if (actions.childElementCount) info.appendChild(actions);
 
-    const apks = [[work.android_url, 'Android (Full APK)'], [work.android_lite_url, 'Android (Lite APK)']]
+    const apks = [[work.android_url, t('pv.android_full')], [work.android_lite_url, t('pv.android_lite')]]
       .map(([url, label]) => [safeUrl(url), label])
       .filter(([href]) => href);
     if (apks.length) {
       const group = el('div', 'pv-android');
-      group.appendChild(el('span', 'pv-eyebrow', 'Get it on Android'));
+      group.appendChild(el('span', 'pv-eyebrow', t('pv.get_android')));
       group.append(...apks.map(([href, label]) => {
         const link = action(href, ` ${label}`);
         link.prepend(icon('download'));
@@ -150,12 +151,12 @@ if (listRoot && dialog) {
     const title = el('h2', 'pv-title', work.title || 'Video');
     title.id = 'workDialogTitle';
     title.dir = 'auto';
-    info.append(el('span', 'pv-eyebrow', work.category || 'YouTube video'), title);
+    info.append(el('span', 'pv-eyebrow', work.category || t('pv.youtube_video')), title);
 
     const actions = el('div', 'pv-actions');
     const ytHref = safeUrl(work.project_url);
     if (ytHref) {
-      const open = action(ytHref, 'Watch on YouTube ', 'primary');
+      const open = action(ytHref, t('pv.watch_youtube'), 'primary');
       open.appendChild(icon('external'));
       actions.appendChild(open);
     }
@@ -308,7 +309,7 @@ if (listRoot && dialog) {
         });
         info.appendChild(thumbs);
       }
-      const full = el('a', 'pv-btn', 'Open image ');
+      const full = el('a', 'pv-btn', t('pv.open_image'));
       full.appendChild(icon('external'));
       full.target = '_blank';
       full.rel = 'noopener noreferrer';
@@ -340,7 +341,7 @@ if (listRoot && dialog) {
     return null;
   }
 
-  const preview = createPreview(dialog, { render: renderWork });
+  const preview = createPreview(dialog, { render: renderWork, showNav: false });
 
   function createProjectCard(project, index, allProjects) {
     const item = document.createElement('li');
@@ -372,6 +373,7 @@ if (listRoot && dialog) {
     title.className = 'folio-list__item-title';
     title.dir = 'auto';
     title.textContent = project.title || 'Untitled project';
+    title.title = project.title || '';
     text.append(category, title);
     openLink.append(picture, text);
     item.appendChild(openLink);
@@ -402,7 +404,7 @@ if (listRoot && dialog) {
     if (!projects.length) {
       const empty = document.createElement('li');
       empty.className = 'portfolio-empty';
-      empty.textContent = 'Projects will appear here soon.';
+      empty.textContent = t('pv.empty_projects');
       listRoot.appendChild(empty);
     }
   }

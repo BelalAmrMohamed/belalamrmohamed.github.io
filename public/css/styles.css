@@ -3373,26 +3373,26 @@ img.u-pull-left {
   position: relative;
 }
 
-.folio-list__item-link:focus,
+.folio-list__item-link:focus-visible,
 .folio-list__item-link:hover {
   color: var(--color-1);
   outline: 0;
 }
 
-.folio-list__item-link:focus .folio-list__item-pic::before,
+.folio-list__item-link:focus-visible .folio-list__item-pic::before,
 .folio-list__item-link:hover .folio-list__item-pic::before {
   opacity: 1;
   visibility: visible;
 }
 
-.folio-list__item-link:focus .folio-list__item-pic::after,
+.folio-list__item-link:focus-visible .folio-list__item-pic::after,
 .folio-list__item-link:hover .folio-list__item-pic::after {
   opacity: 1;
   visibility: visible;
   transform: scale(1);
 }
 
-.folio-list__item-link:focus .folio-list__item-text::before,
+.folio-list__item-link:focus-visible .folio-list__item-text::before,
 .folio-list__item-link:hover .folio-list__item-text::before {
   width: 100%;
 }
@@ -3481,6 +3481,11 @@ img.u-pull-left {
   font-family: var(--font-1);
   font-weight: 500;
   font-size: var(--text-lg);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .folio-list__item-cat {
@@ -4267,9 +4272,32 @@ html[dir="rtl"] .tm-counter {
   text-align: left;
 }
 
-/* Mirror featured work card arrow, underline, and spacing in RTL */
+/* Mirror featured work card thumbnail, padding, arrow, underline & spacing in RTL */
 .folio-list__item-text {
   padding-inline-end: 3.6rem;
+}
+
+html[dir="rtl"] #portfolioList .folio-list__item-pic {
+  left: auto;
+  right: 0;
+}
+
+html[dir="rtl"] #portfolioList .folio-list__item-link {
+  padding-left: 0;
+  padding-right: calc(var(--thumb-w) + 2rem);
+}
+
+@media screen and (max-width: 500px) {
+  html[dir="rtl"] #portfolioList .folio-list__item-link {
+    padding-left: 0;
+    padding-right: calc(var(--thumb-w) + 1.2rem);
+  }
+}
+
+@media screen and (max-width: 400px) {
+  html[dir="rtl"] #portfolioList .folio-list__item-link {
+    padding-right: 0;
+  }
 }
 
 html[dir="rtl"] .folio-list__item-text::before {

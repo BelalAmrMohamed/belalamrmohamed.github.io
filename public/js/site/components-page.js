@@ -6,6 +6,7 @@ import { renderShell } from './shell.js';
 import { icon } from './icons.js';
 import { FORMATS, languageOf, orderFiles, orderVariants, downloadName, previewDocument, sourceFiles } from './component-model.js';
 import { itemUrl } from './item-path.js';
+import { t } from './i18n.js';
 
 renderShell();
 
@@ -43,7 +44,7 @@ function visibleItems() {
 function renderGrid() {
   const list = visibleItems();
   grid.replaceChildren(...list.map(card));
-  status.textContent = list.length ? '' : (items.length ? 'No components match your search.' : 'No components published yet.');
+  status.textContent = list.length ? '' : (items.length ? t('page.components.no_match') : t('page.components.empty'));
 }
 
 // Cards without a cover show a scaled, inert render of the sandboxed preview, built when scrolled near.
