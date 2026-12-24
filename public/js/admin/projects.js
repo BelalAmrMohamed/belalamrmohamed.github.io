@@ -43,6 +43,16 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   let reorderMissing = false;
   let busy = false;
   const selected = new Set();
+  // Each quick action: which projects it would change, and how. Used by the bulk bar and the rows.
+  const ACTIONS = {
+    publish: { id: 'bulkPublish', label: 'Publish', done: 'Published', applies: (p) => !p.is_published, patch: { is_published: true } },
+    unpublish: { id: 'bulkUnpublish', label: 'Unpublish', done: 'Unpublished', applies: (p) => p.is_published, patch: { is_published: false } },
+    feature: { id: 'bulkFeature', label: 'Feature', done: 'Added to Featured', applies: (p) => p.status === 'active', patch: { status: 'featured', featured: true } },
+    unfeature: { id: 'bulkUnfeature', label: 'Unfeature', done: 'Removed from Featured', applies: (p) => p.status === 'featured', patch: { status: 'active', featured: false } },
+    archive: { id: 'bulkArchive', label: 'Archive', done: 'Archived', applies: (p) => p.status !== 'archived', patch: { status: 'archived', featured: false } },
+    restore: { id: 'bulkRestore', label: 'Restore', done: 'Restored', applies: (p) => p.status === 'archived', patch: { status: 'active', featured: false } },
+  };
+  const selectedProjects = () => [...selected].map(byId).filter(Boolean);
   const filters = { query: '', status: '', category: '', published: '', workType: '' };
   let scope = ''; // work type this view is limited to ('' = all, 'none' = unclassified)
   const inScope = (p) => !scope || (scope === 'none' ? !p.work_type : p.work_type === scope);
@@ -155,6 +165,14 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     els.bulkBar.hidden = selected.size === 0;
     els.bulkText.textContent = `${selected.size} selected`;
     for (const button of $$('button', els.bulkBar)) button.disabled = busy;
+    const picked = selectedProjects();
+    for (const action of Object.values(ACTIONS)) {
+      const button = $(`#${action.id}`);
+      const count = picked.filter(action.applies).length;
+      button.disabled = busy || !count;
+      button.textContent = count && count < picked.length ? `${action.label} (${count})` : action.label;
+      button.title = picked.length && !count ? `Nothing selected to ${action.label.toLowerCase()}` : '';
+    }
 
     const visibleSelected = visible.filter((p) => selected.has(p.id)).length;
     els.selectAll.checked = visible.length > 0 && visibleSelected === visible.length;
@@ -269,9 +287,26 @@ export function initProjects({ editor, onUpgradeNeeded }) {
         h('span', { class: 'move-buttons' },
           button('Move up', '↑', () => moveBy(project.id, -1), { disabled: !reorderable || index <= 0, dataset: { action: 'up' } }),
           button('Move down', '↓', () => moveBy(project.id, 1), { disabled: !reorderable || index === ids.length - 1, dataset: { action: 'down' } })),
+        project.status === 'archived'
+          ? quick(project, 'restore', 'Restore')
+          : button('Featured', project.status === 'featured' ? '★ Featured' : '☆ Feature',
+            () => apply(project.status === 'featured' ? 'unfeature' : 'feature', [project], 'feature'),
+            { class: 'btn btn-outline btn-sm btn-feature', 'aria-pressed': String(project.status === 'featured'), dataset: { action: 'feature' } }),
+        quick(project, project.is_published ? 'unpublish' : 'publish', project.is_published ? 'Unpublish' : 'Publish', 'publish'),
         button('Edit', 'Edit', () => editor.open(project)),
-        button('Duplicate', 'Duplicate', () => duplicate(project)),
-        button('Delete', 'Delete', () => remove([project]), { class: 'btn btn-outline btn-sm btn-danger-outline' })));
+        h('details', { class: 'row-menu' },
+          h('summary', { class: 'btn btn-outline btn-sm', 'aria-label': `More actions: ${project.title}` }, '⋯'),
+          h('div', { class: 'row-menu-list' },
+            button('Duplicate', 'Duplicate', () => duplicate(project)),
+            project.status === 'archived' ? null : button('Archive', 'Archive', () => archive([project])),
+            button('Delete', 'Delete…', () => remove([project]), { class: 'btn btn-outline btn-sm btn-danger-outline' })))));
+  }
+
+  function quick(project, key, text, slot = key) {
+    return h('button', {
+      class: 'btn btn-outline btn-sm', type: 'button', disabled: busy, dataset: { action: slot },
+      'aria-label': `${text}: ${project.title}`, onclick: () => apply(key, [project], slot),
+    }, text);
   }
 
   // ---- reordering -----------------------------------------------------------------------
@@ -470,39 +505,41 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     return lines;
   };
 
-  async function bulkUpdate(patch, doneText) {
-    const ids = [...selected];
-    if (!ids.length) return;
+  /** Runs one quick action on the projects it actually changes, then updates them in place. */
+  async function apply(key, list, focusAction) {
+    const action = ACTIONS[key];
+    const targets = list.filter(action.applies);
+    if (!targets.length || busy) return;
+    const ids = targets.map((p) => p.id);
+    const scrollY = window.scrollY;
     const ok = await mutate('Update', async () => {
       // .select() makes a silent RLS denial (0 rows) visible instead of looking like success.
-      const rows = await run(() => client.from(TABLE).update(patch).in('id', ids).select('id'));
+      const rows = await run(() => client.from(TABLE).update(action.patch).in('id', ids).select('*'));
+      rows.forEach((row) => Object.assign(byId(row.id) || {}, row));
       if (rows.length !== ids.length) throw new Error(`Only ${rows.length} of ${ids.length} projects were updated.`);
     });
-    if (ok) {
-      selected.clear();
-      toast(`${doneText} (${ids.length}).`, { kind: 'success' });
+    render();
+    window.scrollTo(0, scrollY);
+    if (focusAction) {
+      els.list.querySelector(`[data-id="${CSS.escape(ids[0])}"] [data-action="${focusAction}"]`)?.focus({ preventScroll: true });
     }
-    await load();
-  }
-
-  async function bulkPublish() {
-    const archived = [...selected].map(byId).filter((p) => p?.status === 'archived').length;
-    await bulkUpdate({ is_published: true }, 'Published');
-    if (archived) {
-      toast(`${archived} archived project${archived === 1 ? ' stays' : 's stay'} hidden until you change its status.`, { kind: 'info' });
+    if (!ok) return;
+    toast(targets.length === 1 ? `${action.done}: “${targets[0].title}”.` : `${action.done} (${targets.length}).`, { kind: 'success' });
+    if (key === 'publish' && targets.some((p) => p.status === 'archived')) {
+      toast('Archived projects stay hidden until you restore them.', { kind: 'info' });
     }
   }
 
-  async function bulkArchive() {
-    const picked = [...selected].map(byId).filter(Boolean);
+  async function archive(list) {
+    const picked = list.filter(ACTIONS.archive.applies);
     if (!picked.length) return;
     const ok = await confirmDialog({
       title: `Archive ${picked.length} project${picked.length === 1 ? '' : 's'}?`,
-      message: 'Archived projects are hidden from the public site and the AI assistant. Change the status later to restore them.',
+      message: 'Archived projects are hidden from the public site and the AI assistant. Use Restore to bring them back.',
       details: summarize(picked),
       confirmLabel: 'Archive',
     });
-    if (ok) await bulkUpdate({ status: 'archived' }, 'Archived');
+    if (ok) await apply('archive', picked);
   }
 
   async function remove(list) {
@@ -619,9 +656,17 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     visibleProjects().forEach((p) => (checked ? selected.add(p.id) : selected.delete(p.id)));
     render();
   });
-  $('#bulkPublish').addEventListener('click', bulkPublish);
-  $('#bulkUnpublish').addEventListener('click', () => bulkUpdate({ is_published: false }, 'Unpublished'));
-  $('#bulkArchive').addEventListener('click', bulkArchive);
+  for (const key of ['publish', 'unpublish', 'feature', 'unfeature', 'restore']) {
+    $(`#${ACTIONS[key].id}`).addEventListener('click', () => apply(key, selectedProjects()));
+  }
+  $('#bulkArchive').addEventListener('click', () => archive(selectedProjects()));
+  // Only one row menu open at a time; close it on an outside click or Escape.
+  const closeMenus = (except) => $$('.row-menu[open]', els.list).forEach((menu) => { if (menu !== except) menu.open = false; });
+  document.addEventListener('click', (event) => closeMenus(event.target.closest('.row-menu')));
+  els.list.addEventListener('keydown', (event) => {
+    const menu = event.target.closest('.row-menu[open]');
+    if (event.key === 'Escape' && menu) { menu.open = false; menu.querySelector('summary').focus(); }
+  });
   $('#bulkDelete').addEventListener('click', () => remove([...selected].map(byId).filter(Boolean)));
   $('#bulkClear').addEventListener('click', () => { selected.clear(); render(); });
   const presetType = () => (scope && scope !== 'none' ? scope : '');

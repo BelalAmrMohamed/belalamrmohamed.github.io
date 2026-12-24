@@ -1067,7 +1067,8 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
   scrollbar-width: thin; scrollbar-color: #2e3036 transparent;
 }
 .dashboard-nav ul { gap: 2px; }
-.dashboard-nav .nav-group { display: block; margin: 1rem 0 0.25rem; padding: 0 0.75rem; }
+/* Same box in every sidebar state, so items never move. */
+.dashboard-nav .nav-group { display: block; height: 1rem; line-height: 1rem; margin: 1rem 0 0.25rem; padding: 0 0.75rem; white-space: nowrap; overflow: hidden; }
 .dashboard-nav .nav-group:first-child { margin-top: 0; }
 .dashboard-nav .nav-btn {
   height: 2.25rem; padding: 0 0.75rem; border: 0; border-radius: 6px; box-shadow: none;
@@ -1117,8 +1118,9 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
   .is-rail .nav-label {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
-  .is-rail .dashboard-nav .nav-group { height: 1px; overflow: hidden; margin: 0.5rem; padding: 0; background: var(--border); color: transparent; }
-  .is-rail .dashboard-nav .nav-group:first-child { display: none; }
+  .is-rail .dashboard-nav .nav-group { position: relative; padding: 0; color: transparent; }
+  .is-rail .dashboard-nav .nav-group::after { content: ""; position: absolute; inset: 50% 0.5rem auto; height: 1px; background: var(--border); }
+  .is-rail .dashboard-nav .nav-group:first-child::after { display: none; }
   .is-rail #testimonialBadge { position: absolute; top: 0; right: 0; }
 }
 
@@ -1142,3 +1144,17 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
   .nav-account .account-email { overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { .dashboard-side, .dashboard-side.is-open, .is-narrow .dashboard-side { transition: none; } }
+
+/* ---------- Project row actions ---------- */
+.btn-feature[aria-pressed="true"] { color: var(--accent-yellow); border-color: rgba(234, 190, 124, 0.35); background: var(--accent-yellow-dim); }
+.row-menu { position: relative; }
+.row-menu > summary { list-style: none; cursor: pointer; }
+.row-menu > summary::-webkit-details-marker { display: none; }
+.row-menu-list {
+  position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: grid; gap: 4px; min-width: 10rem; padding: 4px;
+  background: var(--card-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.row-menu-list .btn { justify-content: flex-start; }
+@media (max-width: 700px) { .row-menu-list { right: auto; left: 0; } }
+.project-item:has(.row-menu[open]) { position: relative; z-index: 5; }
