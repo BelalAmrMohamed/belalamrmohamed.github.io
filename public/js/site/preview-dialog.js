@@ -82,7 +82,9 @@ export function createPreview(dialog, { render, showNav = true }) {
     }
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    step(e.key === 'ArrowRight' ? 1 : -1);
+    const isRtl = document.documentElement.dir === 'rtl';
+    const delta = e.key === 'ArrowRight' ? 1 : -1;
+    step(isRtl ? -delta : delta);
   });
 
   let start = null;

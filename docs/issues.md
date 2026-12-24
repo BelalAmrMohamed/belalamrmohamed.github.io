@@ -13,6 +13,11 @@ Issues in here have to be studies and tested well, then turned into a plan, befo
 
 ### AI Agent: Bring the AI Agent from the basmagi-quiz to here. 
 
+### MCP Server
+I want to be able to connect Claude to the platform, so it can help me add UI Components as an admin, since some UI components are huge and are multi-file, so Claude's help would be great.
+
+Also, I would like it to edit existing ui-components.
+
 ### Telegram Bot
 الربط بـ Telegram: 
 * موديل الذكاء الإصطناعي ده هيكون مربوط ببوت Telegram

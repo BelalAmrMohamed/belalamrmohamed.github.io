@@ -34,7 +34,7 @@ Belal Amr Mohamed/
 │       ├── _youtube.js
 │       └── sync.js
 │
-├── docs/ [47.32 KB, 1448 LOC]
+├── docs/ [47.58 KB, 1453 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -42,7 +42,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.34 MB, 37856 LOC]
+├── public/ [3.34 MB, 37860 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -54,7 +54,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [213.34 KB, 7529 LOC]
+│   ├── css/ [213.47 KB, 7531 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -101,7 +101,7 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [704 KB, 8800 LOC]
+│   ├── js/ [704.1 KB, 8802 LOC]
 │   │   ├── admin/ [184.73 KB, 4099 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -124,7 +124,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [114.97 KB, 2815 LOC]
+│   │   ├── site/ [115.07 KB, 2817 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -323,9 +323,9 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 37856 |
+| `public` | 37860 |
 | `supabase` | 2886 |
-| `docs` | 1448 |
+| `docs` | 1453 |
 | `scripts` | 1222 |
 | `api` | 1198 |
 | `Animated UI Components` | 609 |
@@ -351,19 +351,19 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 88 | 24509 | 1.36 MB |
+| .js | 88 | 24511 | 1.36 MB |
 | .sql | 36 | 2453 | 106.18 KB |
 | .html | 21 | 3109 | 159.97 KB |
-| .css | 9 | 11508 | 316.59 KB |
+| .css | 9 | 11510 | 316.72 KB |
 | .mjs | 9 | 907 | 41.04 KB |
-| .md | 8 | 2493 | 87.82 KB |
+| .md | 8 | 2498 | 88.08 KB |
 | .json | 4 | 103 | 17.57 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **182** | **46197** | **2.21 MB** |
+| **Total** | **182** | **46206** | **2.21 MB** |
 
 ### Binary / Media Files (Physical Size)
 
