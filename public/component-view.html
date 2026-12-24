@@ -14,7 +14,12 @@
 <body class="cv-body">
     <p id="cvStatus" class="cv-status" role="status">Loading…</p>
     <main id="cvMain"></main>
-    <a class="cv-back" href="/ui-components">Back</a>
+    <div id="cvFabWrap" class="cv-fab-wrap">
+        <div id="cvTooltip" class="cv-tooltip" role="region" aria-label="Component details" hidden></div>
+        <button id="cvFab" class="cv-fab" type="button" aria-expanded="false" aria-controls="cvTooltip" aria-label="About this component">
+            <img src="/images/icons/icon-192x192.png" alt="">
+        </button>
+    </div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
     <script src="/js/site-config.js"></script>
     <script type="module" src="/js/site/component-view.js"></script>
