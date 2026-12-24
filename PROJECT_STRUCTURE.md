@@ -345,7 +345,7 @@ Belal Amr Mohamed/
 | `public` | 38181 |
 | `api` | 3824 |
 | `supabase` | 3255 |
-| `(root)` | 1584 |
+| `(root)` | 1591 |
 | `docs` | 1460 |
 | `scripts` | 1222 |
 | `tests` | 821 |
@@ -375,7 +375,7 @@ Belal Amr Mohamed/
 | .html | 21 | 3169 | 164.25 KB |
 | .mjs | 10 | 1300 | 58.75 KB |
 | .css | 9 | 11532 | 319.21 KB |
-| .md | 8 | 2520 | 90.14 KB |
+| .md | 8 | 2527 | 90.32 KB |
 | .json | 4 | 104 | 31.54 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
@@ -384,7 +384,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **197** | **50956** | **2.42 MB** |
+| **Total** | **197** | **50963** | **2.42 MB** |
 
 ### Binary / Media Files (Physical Size)
 
