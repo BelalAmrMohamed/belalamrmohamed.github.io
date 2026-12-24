@@ -5,6 +5,7 @@ import { fetchWorks, fetchCoverUrls, fetchComponentVariants, safeUrl } from './p
 import { renderShell } from './shell.js';
 import { icon } from './icons.js';
 import { FORMATS, languageOf, orderFiles, orderVariants, downloadName, previewDocument, sourceFiles } from './component-model.js';
+import { itemUrl } from './item-path.js';
 
 renderShell();
 
@@ -149,9 +150,15 @@ function openDetail(it) {
   const depsSlot = el('div', 'cmp-side-section');
 
   side.append(formatSlot, actionsSlot, filesSlot, depsSlot);
+  const footerLinks = el('div', 'cmp-side-links');
   const fullLink = el('a', 'cmp-fullpage-link', 'Open full page ');
   fullLink.appendChild(icon('external'));
-  side.append(fullLink);
+  const pageUrl = itemUrl(it.work);
+  const pageLink = el('a', 'cmp-fullpage-link', 'View page');
+  if (pageUrl) pageLink.href = pageUrl;
+  else pageLink.hidden = true;
+  footerLinks.append(fullLink, pageLink);
+  side.append(footerLinks);
 
   shell.append(stage, side);
   dialog.append(shell);

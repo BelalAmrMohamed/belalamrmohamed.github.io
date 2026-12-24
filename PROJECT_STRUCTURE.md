@@ -77,7 +77,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.62 MB, 35812 LOC]
+├── public/ [3.59 MB, 36071 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -89,7 +89,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [199.49 KB, 7019 LOC]
+│   ├── css/ [203.33 KB, 7084 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -100,13 +100,7 @@ Belal Amr Mohamed/
 │   │   └── basmagi-quiz/ [3.36 KB, 61 LOC]
 │   │       └── index.html
 │   │
-│   ├── images/ [1.65 MB, 0 LOC]
-│   │   ├── avatars/ [42.06 KB, 0 LOC]
-│   │   │   ├── user-01.jpg
-│   │   │   ├── user-02.jpg
-│   │   │   ├── user-03.jpg
-│   │   │   └── user-04.jpg
-│   │   │
+│   ├── images/ [1.61 MB, 0 LOC]
 │   │   ├── icons/ [113.97 KB, 0 LOC]
 │   │   │   ├── icon-128x128.png
 │   │   │   ├── icon-192x192.png
@@ -142,7 +136,7 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.png
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [661.72 KB, 7766 LOC]
+│   ├── js/ [667.3 KB, 7955 LOC]
 │   │   ├── admin/ [184.73 KB, 4099 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -165,7 +159,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [81.94 KB, 2042 LOC]
+│   │   ├── site/ [87.52 KB, 2231 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -362,7 +356,7 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 35812 |
+| `public` | 36071 |
 | `Animated UI Components` | 20031 |
 | `supabase` | 2886 |
 | `api` | 1592 |
@@ -390,28 +384,28 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 125 | 38954 | 2 MB |
+| .js | 125 | 39143 | 2 MB |
 | .sql | 37 | 2512 | 108.91 KB |
-| .html | 21 | 3031 | 150.75 KB |
-| .css | 13 | 15348 | 418.19 KB |
-| .md | 9 | 2579 | 93 KB |
+| .html | 21 | 3036 | 151.08 KB |
+| .css | 13 | 15413 | 422.03 KB |
+| .md | 9 | 2579 | 92.59 KB |
 | .mjs | 7 | 908 | 42.93 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.93 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **221** | **63975** | **2.83 MB** |
+| **Total** | **221** | **64234** | **2.84 MB** |
 
 ### Binary / Media Files (Physical Size)
 
 | Extension | Files | Size |
 |-----------|-------|------------|
-| .jpg | 21 | 1.12 MB |
 | .png | 18 | 840.71 KB |
+| .jpg | 17 | 1.08 MB |
 | .svg | 3 | 3.27 KB |
 | .pdf | 1 | 6.98 KB |
-| **Total** | **43** | **1.95 MB** |
+| **Total** | **39** | **1.91 MB** |
 
-**Grand Total Files:** 264  
-**Total Repository Size:** 4.78 MB
+**Grand Total Files:** 260  
+**Total Repository Size:** 4.75 MB

@@ -236,14 +236,22 @@ html:has(dialog[open]) { overflow: hidden; }
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 .cmp-btn-secondary:hover { background: rgba(255, 255, 255, 0.06); }
-.cmp-fullpage-link {
+.cmp-side-links {
   margin-top: auto;
   padding-top: 1.2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2rem;
+}
+.cmp-fullpage-link {
   font-size: 1.35rem;
   color: #eabe7c;
   text-decoration: none;
 }
+.cmp-fullpage-link[hidden] { display: none; }
 .cmp-fullpage-link:hover { text-decoration: underline; }
 .cmp-showcase .cmp-chip {
   color: #d4d4d8;
