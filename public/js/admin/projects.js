@@ -47,10 +47,10 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   const ACTIONS = {
     publish: { id: 'bulkPublish', label: 'Publish', done: 'Published', applies: (p) => !p.is_published, patch: { is_published: true } },
     unpublish: { id: 'bulkUnpublish', label: 'Unpublish', done: 'Unpublished', applies: (p) => p.is_published, patch: { is_published: false } },
-    feature: { id: 'bulkFeature', label: 'Feature', done: 'Added to Featured', applies: (p) => p.status === 'active', patch: { status: 'featured', featured: true } },
-    unfeature: { id: 'bulkUnfeature', label: 'Unfeature', done: 'Removed from Featured', applies: (p) => p.status === 'featured', patch: { status: 'active', featured: false } },
-    archive: { id: 'bulkArchive', label: 'Archive', done: 'Archived', applies: (p) => p.status !== 'archived', patch: { status: 'archived', featured: false } },
-    restore: { id: 'bulkRestore', label: 'Restore', done: 'Restored', applies: (p) => p.status === 'archived', patch: { status: 'active', featured: false } },
+    feature: { id: 'bulkFeature', label: 'Feature', done: 'Added to Featured', applies: (p) => p.status === 'active', patch: { status: 'featured' } },
+    unfeature: { id: 'bulkUnfeature', label: 'Unfeature', done: 'Removed from Featured', applies: (p) => p.status === 'featured', patch: { status: 'active' } },
+    archive: { id: 'bulkArchive', label: 'Archive', done: 'Archived', applies: (p) => p.status !== 'archived', patch: { status: 'archived' } },
+    restore: { id: 'bulkRestore', label: 'Restore', done: 'Restored', applies: (p) => p.status === 'archived', patch: { status: 'active' } },
   };
   const selectedProjects = () => [...selected].map(byId).filter(Boolean);
   const filters = { query: '', status: '', category: '', published: '', workType: '' };
