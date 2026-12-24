@@ -6,7 +6,7 @@ import { stateBlock, setBusy } from './ui.js';
 
 const PAGE = 30;
 
-const ENTITY_LABEL = { project: 'project', setting: 'setting', admin: 'admin' };
+const ENTITY_LABEL = { project: 'project', setting: 'setting', admin: 'admin', component: 'component', mcp_token: 'MCP token' };
 
 function describe(row) {
   const label = row.entity_label ? `“${row.entity_label}”` : '';
@@ -15,6 +15,11 @@ function describe(row) {
     case 'project:update': return `edited project ${label}`;
     case 'project:delete': return `deleted project ${label}`;
     case 'project:reorder': return `reordered projects (${row.changes?.moved ?? '?'} moved)`;
+    case 'component:insert': return `added component ${label}`;
+    case 'component:update': return `updated component ${label}`;
+    case 'component:delete': return `deleted file from component ${label}`;
+    case 'mcp_token:insert': return `created MCP token ${label}`;
+    case 'mcp_token:update': return `revoked MCP token ${label}`;
     case 'setting:insert': return `created setting ${label}`;
     case 'setting:update': return `changed setting ${label}`;
     case 'setting:delete': return `deleted setting ${label}`;

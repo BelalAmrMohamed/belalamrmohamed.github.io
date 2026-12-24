@@ -1,0 +1,343 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createMcpDispatcher, negotiateProtocolVersion } from '../api/_lib/mcpProtocol.js';
+import { createHandler as createPublicHandler } from '../api/mcp.js';
+import { createHandler as createAdminHandler } from '../api/mcp-admin.js';
+import { createAdminMcpDispatcher } from '../api/_lib/mcpAdmin.js';
+import { hashToken } from '../api/_lib/portfolioData.js';
+
+function createMockRes() {
+  const headers = {};
+  return {
+    statusCode: 200,
+    headers,
+    body: null,
+    ended: false,
+    setHeader(k, v) { headers[k.toLowerCase()] = v; return this; },
+    status(code) { this.statusCode = code; return this; },
+    json(data) { this.body = data; this.ended = true; return this; },
+    end() { this.ended = true; return this; },
+  };
+}
+
+function createFakeSupabase({ projects = [], variants = [], files = [], settings = [], testimonials = [], videos = [], validTokenHash = null } = {}) {
+  const state = {
+    projects: projects.map((p) => ({ ...p })),
+    variants: variants.map((v) => ({ ...v })),
+    files: files.map((f) => ({ ...f })),
+    settings: settings.map((s) => ({ ...s })),
+    testimonials: testimonials.map((t) => ({ ...t })),
+    videos: videos.map((v) => ({ ...v })),
+    audits: [],
+    idSeq: 1,
+  };
+
+  function makeQuery(table) {
+    const filters = [];
+    let selected = null;
+    let insertPayload = null;
+    let updatePayload = null;
+    let isDelete = false;
+    let limitN = null;
+
+    const getRows = () => state[table] || [];
+    const setRows = (next) => { state[table] = next; };
+
+    const matches = (row) => filters.every((fn) => fn(row));
+
+    const execute = () => {
+      if (insertPayload !== null) {
+        const items = Array.isArray(insertPayload) ? insertPayload : [insertPayload];
+        const inserted = items.map((item) => {
+          const row = {
+            id: item.id || `${table}-${state.idSeq++}`,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            ...item,
+          };
+          getRows().push(row);
+          return row;
+        });
+        return Array.isArray(insertPayload) ? inserted : inserted[0];
+      }
+      if (updatePayload !== null) {
+        const matched = getRows().filter(matches);
+        for (const r of matched) {
+          Object.assign(r, updatePayload, { updated_at: new Date().toISOString() });
+        }
+        return matched;
+      }
+      if (isDelete) {
+        const kept = getRows().filter((r) => !matches(r));
+        const removed = getRows().filter(matches);
+        setRows(kept);
+        return removed;
+      }
+      let rows = getRows().filter(matches);
+      if (limitN !== null) rows = rows.slice(0, limitN);
+      return rows;
+    };
+
+    const q = {
+      select(cols) { selected = cols; return q; },
+      eq(col, val) { filters.push((r) => r[col] === val); return q; },
+      neq(col, val) { filters.push((r) => r[col] !== val); return q; },
+      in(col, vals) { filters.push((r) => vals.includes(r[col])); return q; },
+      order() { return q; },
+      limit(n) { limitN = n; return q; },
+      insert(payload) { insertPayload = payload; return q; },
+      update(payload) { updatePayload = payload; return q; },
+      delete() { isDelete = true; return q; },
+      async maybeSingle() {
+        const out = execute();
+        const row = Array.isArray(out) ? (out[0] || null) : (out || null);
+        return { data: row, error: null };
+      },
+      async single() {
+        const out = execute();
+        const row = Array.isArray(out) ? out[0] : out;
+        if (!row) return { data: null, error: { message: 'Not found' } };
+        return { data: row, error: null };
+      },
+      then(resolve, reject) {
+        try {
+          const out = execute();
+          return Promise.resolve({ data: out, error: null }).then(resolve, reject);
+        } catch (err) {
+          return Promise.reject(err).then(resolve, reject);
+        }
+      },
+    };
+    return q;
+  }
+
+  return {
+    state,
+    from(table) {
+      const map = {
+        portfolio_projects: 'projects',
+        portfolio_component_variants: 'variants',
+        portfolio_component_files: 'files',
+        portfolio_settings: 'settings',
+        portfolio_testimonials: 'testimonials',
+        youtube_videos: 'videos',
+      };
+      return makeQuery(map[table] || table);
+    },
+    async rpc(fn, params) {
+      if (fn === 'mcp_verify_admin_token') {
+        if (validTokenHash && params.p_token_hash === validTokenHash) {
+          return { data: [{ token_id: 'tok-1', label: 'Test Token', created_by: 'admin@example.com' }], error: null };
+        }
+        return { data: [], error: null };
+      }
+      if (fn === 'mcp_audit_log') {
+        state.audits.push(params);
+        return { data: null, error: null };
+      }
+      if (fn === 'consume_mcp_public_quota') {
+        return { data: [{ allowed: true, ip_usage: 1 }], error: null };
+      }
+      return { data: null, error: { message: `Unknown rpc ${fn}` } };
+    },
+  };
+}
+
+test('negotiateProtocolVersion picks supported version or falls back', () => {
+  assert.equal(negotiateProtocolVersion('2025-11-25'), '2025-11-25');
+  assert.equal(negotiateProtocolVersion('2099-01-01'), '2025-06-18');
+});
+
+test('public MCP exposes tools, resources, prompts and hides drafts and private settings', async () => {
+  const db = createFakeSupabase({
+    projects: [
+      { id: 'p1', slug: 'glow-button', title: 'Glow Button', summary: 'Nice button', category: 'Buttons', status: 'featured', is_published: true, work_type: 'ui_component', updated_at: '2026-01-01T00:00:00Z' },
+      { id: 'p2', slug: 'secret-draft', title: 'Secret Draft', summary: 'Hidden', category: 'Buttons', status: 'active', is_published: false, work_type: 'ui_component', updated_at: '2026-01-01T00:00:00Z' },
+    ],
+    variants: [
+      { id: 'v1', portfolio_project_id: 'p1', format: 'react_ts_tailwind', entry_file: 'src/Glow.tsx', dependencies: { react: '18.3.1' }, build_state: 'built', sort_order: 0 },
+    ],
+    files: [
+      { id: 'f1', variant_id: 'v1', path: 'src/Glow.tsx', source: 'export function Glow() { return null; }', is_entry: true, sort_order: 0, updated_at: '2026-01-01T00:00:00Z' },
+      { id: 'f2', variant_id: 'v1', path: '.preview/index.html', source: '<div>preview</div>', is_entry: false, sort_order: -1, updated_at: '2026-01-01T00:00:00Z' },
+    ],
+    settings: [
+      { key: 'site_title', value: 'Belal Amr', is_public: true },
+      { key: 'about_bio', value: 'Full-stack developer.', is_public: true },
+      { key: 'ai_extra_instructions', value: 'TOP_SECRET_PRIVATE_PROMPT', is_public: false },
+    ],
+  });
+
+  const handler = createPublicHandler({
+    env: { NEXT_PUBLIC_SITE_URL: 'https://belal-amr.vercel.app' },
+    getClient: () => db,
+    checkQuota: async () => ({ allowed: true, ipUsage: 1, limit: 300 }),
+  });
+
+  const call = async (method, params = {}, id = 1) => {
+    const res = createMockRes();
+    await handler({ method: 'POST', headers: {}, body: { jsonrpc: '2.0', id, method, params } }, res);
+    return res;
+  };
+
+  const initRes = await call('initialize', { protocolVersion: '2025-06-18' });
+  assert.equal(initRes.statusCode, 200);
+  assert.equal(initRes.body.result.serverInfo.name, 'belal-portfolio-public');
+
+  const listRes = await call('tools/call', { name: 'list_ui_components', arguments: {} });
+  const listData = JSON.parse(listRes.body.result.content[0].text);
+  assert.equal(listData.count, 1);
+  assert.equal(listData.components[0].slug, 'glow-button');
+  assert.equal(listData.components[0].license, 'MIT');
+  assert.equal(listData.components[0].variants[0].files[0].source, undefined); // metadata only
+
+  const fileRes = await call('tools/call', {
+    name: 'get_ui_component_file',
+    arguments: { slug: 'glow-button', format: 'react_ts_tailwind', path: 'src/Glow.tsx' },
+  });
+  const fileData = JSON.parse(fileRes.body.result.content[0].text);
+  assert.match(fileData.file.source, /export function Glow/);
+
+  const draftRes = await call('tools/call', { name: 'get_ui_component', arguments: { slug: 'secret-draft' } });
+  assert.equal(draftRes.body.result.isError, true);
+
+  const profileRes = await call('tools/call', { name: 'get_profile', arguments: {} });
+  assert.doesNotMatch(profileRes.body.result.content[0].text, /TOP_SECRET_PRIVATE_PROMPT/);
+  assert.match(profileRes.body.result.content[0].text, /Full-stack developer/);
+
+  const promptsRes = await call('prompts/list');
+  assert.deepEqual(promptsRes.body.result.prompts.map((p) => p.name), ['use_component', 'find_component', 'about_belal']);
+});
+
+test('public MCP enforces rate limit with 429 and supports CORS preflight', async () => {
+  const handler = createPublicHandler({
+    env: {},
+    getClient: () => createFakeSupabase(),
+    checkQuota: async () => ({ allowed: false, ipUsage: 300, limit: 300 }),
+  });
+
+  const optRes = createMockRes();
+  await handler({ method: 'OPTIONS', headers: { origin: 'https://example.com' } }, optRes);
+  assert.equal(optRes.statusCode, 204);
+  assert.equal(optRes.headers['access-control-allow-origin'], '*');
+
+  const rlRes = createMockRes();
+  await handler({ method: 'POST', headers: {}, body: { jsonrpc: '2.0', id: 1, method: 'ping' } }, rlRes);
+  assert.equal(rlRes.statusCode, 429);
+});
+
+test('admin MCP rejects missing token, rejects service role key, and allows DB token', async () => {
+  const rawToken = 'bam_mcp_' + 'a'.repeat(64);
+  const serviceKey = 'sb_secret_never_allow';
+  const db = createFakeSupabase({ validTokenHash: hashToken(rawToken) });
+
+  const handler = createAdminHandler({
+    env: {
+      SUPABASE_SERVICE_ROLE_KEY: serviceKey,
+      VERCEL_DEPLOY_HOOK_URL: '',
+    },
+    getClient: () => db,
+  });
+
+  const noAuth = createMockRes();
+  await handler({ method: 'POST', headers: {}, body: { jsonrpc: '2.0', id: 1, method: 'tools/list' } }, noAuth);
+  assert.equal(noAuth.statusCode, 401);
+
+  const svcAuth = createMockRes();
+  await handler({ method: 'POST', headers: { authorization: `Bearer ${serviceKey}` }, body: { jsonrpc: '2.0', id: 1, method: 'tools/list' } }, svcAuth);
+  assert.equal(svcAuth.statusCode, 403);
+
+  const okRes = createMockRes();
+  await handler({ method: 'POST', headers: { authorization: `Bearer ${rawToken}` }, body: { jsonrpc: '2.0', id: 1, method: 'tools/list' } }, okRes);
+  assert.equal(okRes.statusCode, 200);
+  const names = okRes.body.result.tools.map((t) => t.name);
+  assert.ok(names.includes('admin_create_ui_component'));
+  assert.ok(names.includes('admin_upsert_component_file'));
+  assert.ok(names.includes('admin_patch_component_file'));
+  assert.ok(names.includes('admin_archive_ui_component'));
+});
+
+test('admin MCP supports draft-first multi-file create, patch, preview, publish, and archive with audit log', async () => {
+  const db = createFakeSupabase();
+  const dispatcher = createAdminMcpDispatcher({
+    getClient: () => db,
+    env: { NEXT_PUBLIC_SITE_URL: 'https://belal-amr.vercel.app' },
+  });
+  const call = async (name, args) => {
+    const out = await dispatcher.dispatch({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }, { actor: 'mcp:test' });
+    return out.body.result;
+  };
+
+  // 1. Create draft without files
+  const created = await call('admin_create_ui_component', { title: 'Pulse Card', slug: 'pulse-card', summary: 'A glowing card' });
+  assert.equal(created.isError, undefined);
+  const createdData = JSON.parse(created.content[0].text);
+  assert.equal(createdData.component.is_published, false);
+
+  // 2. Upload two files incrementally
+  const f1 = await call('admin_upsert_component_file', {
+    slug: 'pulse-card',
+    format: 'react_ts_tailwind',
+    path: 'src/PulseCard.tsx',
+    source: 'export function PulseCard() { return <div>old</div>; }',
+    is_entry: true,
+  });
+  assert.equal(f1.isError, undefined);
+  const f2 = await call('admin_upsert_component_file', {
+    slug: 'pulse-card',
+    format: 'react_ts_tailwind',
+    path: 'src/styles.ts',
+    source: 'export const tone = "cyan";',
+  });
+  assert.equal(f2.isError, undefined);
+
+  // 3. Patch one file surgically
+  const patched = await call('admin_patch_component_file', {
+    slug: 'pulse-card',
+    format: 'react_ts_tailwind',
+    path: 'src/PulseCard.tsx',
+    find: '<div>old</div>',
+    replace: '<div>new</div>',
+  });
+  assert.equal(patched.isError, undefined);
+  assert.match(db.state.files[0].source, /<div>new<\/div>/);
+
+  // 4. Invalid path rejected
+  const badPath = await call('admin_upsert_component_file', {
+    slug: 'pulse-card',
+    format: 'react_ts_tailwind',
+    path: '../hack.ts',
+    source: 'x',
+  });
+  assert.equal(badPath.isError, true);
+
+  // 5. Preview HTML
+  const prev = await call('admin_set_component_preview', {
+    slug: 'pulse-card',
+    format: 'react_ts_tailwind',
+    html: '<!doctype html><html><body>Pulse</body></html>',
+  });
+  assert.equal(prev.isError, undefined);
+
+  // 6. Publish passes validation
+  const pub = await call('admin_set_component_published', { slug: 'pulse-card', is_published: true, rebuild: false });
+  assert.equal(pub.isError, undefined);
+  assert.equal(JSON.parse(pub.content[0].text).component.is_published, true);
+
+  // 7. Archive soft-deletes & unpublishes
+  const arch = await call('admin_archive_ui_component', { slug: 'pulse-card', rebuild: false });
+  assert.equal(arch.isError, undefined);
+  const archData = JSON.parse(arch.content[0].text);
+  assert.equal(archData.component.status, 'archived');
+  assert.equal(archData.component.is_published, false);
+
+  assert.ok(db.state.audits.length >= 6);
+});
+
+test('dispatcher handles notifications with 202 and unknown methods with -32601', async () => {
+  const d = createMcpDispatcher({ name: 't', version: '1.0.0' });
+  const notif = await d.dispatch({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  assert.equal(notif.status, 202);
+  const unk = await d.dispatch({ jsonrpc: '2.0', id: 9, method: 'nope' });
+  assert.equal(unk.body.error.code, -32601);
+});

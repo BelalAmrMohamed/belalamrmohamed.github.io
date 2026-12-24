@@ -1,0 +1,1053 @@
+// Admin MCP server definition (authenticated, audited, file-level multi-file editing).
+// Reuses validation rules from public/js/site/component-model.js and item-path.js.
+
+import {
+  ALLOWED_DEPENDENCIES,
+  FORMATS,
+  MAX_FILES,
+  MAX_SOURCE_CHARS,
+  PREVIEW_CSP,
+  PREVIEW_FILE,
+  formatDependencies,
+  parseDependencies,
+  validateFilePath,
+  validateVariantDraft,
+} from "../../public/js/site/component-model.js";
+import { isValidSlug, itemUrl } from "../../public/js/site/item-path.js";
+import { McpToolError, createMcpDispatcher } from "./mcpProtocol.js";
+import {
+  getComponent,
+  getComponentFile,
+  getSiteUrl,
+  listComponents,
+  loadPublicProfile,
+  triggerDeployRebuild,
+  writeMcpAudit,
+} from "./portfolioData.js";
+
+const VALID_FORMATS = Object.keys(FORMATS);
+const VALID_STATUSES = ["active", "featured", "archived"];
+
+function normalizeDeps(input) {
+  if (input === undefined || input === null) return { ok: true, value: {} };
+  if (typeof input === "string") return parseDependencies(input);
+  if (typeof input === "object" && !Array.isArray(input)) {
+    const entries = Object.entries(input);
+    const asText = entries.map(([k, v]) => `${k}@${v}`).join(", ");
+    return parseDependencies(asText);
+  }
+  return { ok: false, error: "dependencies must be an object ({ react: '18.3.1' }) or string ('react@18.3.1, tailwindcss@3.4.17')." };
+}
+
+function assertValidUrl(value, fieldName) {
+  if (value === undefined || value === null || value === "") return null;
+  const s = String(value).trim();
+  if (s.length > 500 || !/^https?:\/\//i.test(s)) {
+    throw new McpToolError(`${fieldName} must be an http(s) URL up to 500 characters.`, "invalid_args");
+  }
+  return s;
+}
+
+function assertTimestampMatch(current, expected, label) {
+  if (!expected) return;
+  const a = new Date(current).getTime();
+  const b = new Date(expected).getTime();
+  if (!Number.isFinite(b) || Math.abs(a - b) > 1000) {
+    throw new McpToolError(
+      `Conflict: ${label} was modified since ${expected} (current updated_at: ${current}). Re-read before editing.`,
+      "conflict",
+    );
+  }
+}
+
+async function resolveProject(client, { id, slug }) {
+  if (!id && !slug) throw new McpToolError("Provide either id or slug.", "invalid_args");
+  let req = client
+    .from("portfolio_projects")
+    .select("id, title, slug, summary, category, status, is_published, work_type, project_url, github_url, updated_at")
+    .eq("work_type", "ui_component");
+  if (id) req = req.eq("id", id);
+  else req = req.eq("slug", String(slug).trim().toLowerCase());
+  const { data, error } = await req.maybeSingle();
+  if (error) throw error;
+  if (!data) throw new McpToolError(`UI component not found (${id || slug}).`, "not_found");
+  return data;
+}
+
+async function resolveVariant(client, projectId, format) {
+  if (!VALID_FORMATS.includes(format)) {
+    throw new McpToolError(`Invalid format "${format}". Use one of: ${VALID_FORMATS.join(", ")}`, "invalid_args");
+  }
+  const { data, error } = await client
+    .from("portfolio_component_variants")
+    .select("id, portfolio_project_id, format, entry_file, dependencies, build_state, updated_at")
+    .eq("portfolio_project_id", projectId)
+    .eq("format", format)
+    .maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+async function loadVariantFiles(client, variantId) {
+  const { data, error } = await client
+    .from("portfolio_component_files")
+    .select("id, path, source, is_entry, sort_order, updated_at")
+    .eq("variant_id", variantId);
+  if (error) throw error;
+  return data || [];
+}
+
+async function syncVariantMeta(client, variant) {
+  const files = await loadVariantFiles(client, variant.id);
+  const srcFiles = files.filter((f) => f.path !== PREVIEW_FILE);
+  const preview = files.find((f) => f.path === PREVIEW_FILE && String(f.source || "").trim());
+  const entry = srcFiles.find((f) => f.is_entry) || null;
+  const buildState = (preview || variant.format === "html_css_js") ? "built" : "none";
+
+  const { error } = await client
+    .from("portfolio_component_variants")
+    .update({
+      entry_file: entry ? entry.path : null,
+      build_state: buildState,
+    })
+    .eq("id", variant.id);
+  if (error) throw error;
+  return { entry_file: entry ? entry.path : null, build_state: buildState, file_count: srcFiles.length };
+}
+
+export function createAdminMcpDispatcher({ getClient, env = process.env, fetchImpl = fetch }) {
+  const instructions = [
+    "This is the authenticated ADMIN MCP server for Belal Amr Mohamed's portfolio UI Components.",
+    "Prefer file-level tools (`admin_upsert_component_file`, `admin_patch_component_file`, `admin_set_component_preview`) when adding or editing multi-file components instead of rewriting everything at once.",
+    "New components default to draft (`is_published: false`). Validate preview HTML against the sandboxed CSP before calling `admin_set_component_published`.",
+    `Allowed dependency allowlist (exact x.y.z versions): ${ALLOWED_DEPENDENCIES.join(", ")}.`,
+    "All admin writes are logged to the portfolio audit log. Hard-delete is intentionally disabled; use `admin_archive_ui_component` to retire a component.",
+  ].join(" ");
+
+  const tools = [
+    {
+      definition: {
+        name: "admin_list_ui_components",
+        description: "List all UI components including drafts and archived items (metadata only: no source code).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            query: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS },
+            limit: { type: "integer", minimum: 1, maximum: 100 },
+          },
+          additionalProperties: false,
+        },
+      },
+      handler: async (args) => {
+        const items = await listComponents(getClient(), {
+          includeDrafts: true,
+          query: args.query || "",
+          format: args.format || "",
+          limit: args.limit || 50,
+          env,
+        });
+        return { count: items.length, components: items };
+      },
+    },
+    {
+      definition: {
+        name: "admin_get_ui_component",
+        description: "Get any UI component (including drafts/archived) by id or slug. Defaults to metadata + file manifest.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS },
+            include_source: { type: "boolean" },
+            include_preview: { type: "boolean" },
+          },
+          additionalProperties: false,
+        },
+      },
+      handler: async (args) => {
+        const component = await getComponent(getClient(), {
+          id: args.id || null,
+          slug: args.slug || null,
+          includeDrafts: true,
+          includeSource: Boolean(args.include_source),
+          includePreview: Boolean(args.include_preview),
+          format: args.format || null,
+          env,
+        });
+        if (!component) throw new McpToolError("UI component not found.", "not_found");
+        return component;
+      },
+    },
+    {
+      definition: {
+        name: "admin_get_ui_component_file",
+        description: "Read one source file (or `.preview/index.html`) from any UI component, including drafts.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS },
+            path: { type: "string" },
+          },
+          required: ["format", "path"],
+          additionalProperties: false,
+        },
+      },
+      handler: async (args) => {
+        if (!args.id && !args.slug) throw new McpToolError("Provide either id or slug.", "invalid_args");
+        const result = await getComponentFile(getClient(), {
+          id: args.id || null,
+          slug: args.slug || null,
+          format: args.format,
+          path: String(args.path || "").trim(),
+          includeDrafts: true,
+          env,
+        });
+        if (!result) throw new McpToolError(`File "${args.path}" not found.`, "not_found");
+        return result;
+      },
+    },
+    {
+      definition: {
+        name: "admin_create_ui_component",
+        description: "Create a new UI component as a DRAFT (`is_published: false`). Optionally include an initial variant with files and preview HTML. For very large multi-file components, create the draft first and add files one by one with `admin_upsert_component_file`.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            title: { type: "string", description: "Display title." },
+            slug: { type: "string", description: "Lowercase hyphenated slug (e.g. magnetic-button)." },
+            summary: { type: "string", description: "Short description of the component." },
+            category: { type: "string", description: "Optional category label (default 'UI Component')." },
+            project_url: { type: "string" },
+            github_url: { type: "string" },
+            variant: {
+              type: "object",
+              properties: {
+                format: { type: "string", enum: VALID_FORMATS },
+                dependencies: {
+                  description: `Object or comma-separated name@x.y.z string. Allowed: ${ALLOWED_DEPENDENCIES.join(", ")}.`,
+                },
+                files: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      path: { type: "string" },
+                      source: { type: "string" },
+                      is_entry: { type: "boolean" },
+                      sort_order: { type: "integer" },
+                    },
+                    required: ["path", "source"],
+                    additionalProperties: false,
+                  },
+                },
+                preview_html: { type: "string", description: "Optional standalone HTML stored at .preview/index.html." },
+              },
+              required: ["format", "files"],
+              additionalProperties: false,
+            },
+          },
+          required: ["title", "slug"],
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const title = String(args.title || "").trim();
+        const slug = String(args.slug || "").trim().toLowerCase();
+        const summary = String(args.summary || "").trim();
+        const category = String(args.category || "UI Component").trim() || "UI Component";
+        if (!title || title.length > 200) throw new McpToolError("title is required (1..200 chars).", "invalid_args");
+        if (!isValidSlug(slug)) throw new McpToolError("slug must match ^[a-z0-9]+(-[a-z0-9]+)*$ (max 80 chars).", "invalid_args");
+
+        const projectUrl = assertValidUrl(args.project_url, "project_url");
+        const githubUrl = assertValidUrl(args.github_url, "github_url");
+
+        let validatedVariant = null;
+        if (args.variant) {
+          const v = args.variant;
+          if (!VALID_FORMATS.includes(v.format)) {
+            throw new McpToolError(`Invalid format. Use one of: ${VALID_FORMATS.join(", ")}`, "invalid_args");
+          }
+          const deps = normalizeDeps(v.dependencies);
+          if (!deps.ok) throw new McpToolError(deps.error, "invalid_args");
+          const files = Array.isArray(v.files) ? v.files.map((f, idx) => ({
+            path: String(f.path || "").trim(),
+            source: String(f.source ?? ""),
+            is_entry: Boolean(f.is_entry),
+            sort_order: Number.isFinite(f.sort_order) ? f.sort_order : idx,
+          })) : [];
+          const errs = validateVariantDraft({ preview: "", depsText: formatDependencies(deps.value), files });
+          if (errs.length) throw new McpToolError(`Validation failed: ${errs.join(" ")}`, "validation_error");
+          const previewHtml = v.preview_html !== undefined ? String(v.preview_html) : null;
+          if (previewHtml !== null && previewHtml.length > MAX_SOURCE_CHARS) {
+            throw new McpToolError(`preview_html exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+          }
+          validatedVariant = { format: v.format, dependencies: deps.value, files, previewHtml };
+        }
+
+        const { data: existingSlug } = await client
+          .from("portfolio_projects")
+          .select("id")
+          .eq("slug", slug)
+          .maybeSingle();
+        if (existingSlug) throw new McpToolError(`Slug "${slug}" is already in use.`, "conflict");
+
+        const { data: project, error: projErr } = await client
+          .from("portfolio_projects")
+          .insert({
+            title,
+            slug,
+            summary,
+            category,
+            work_type: "ui_component",
+            status: "active",
+            is_published: false,
+            project_url: projectUrl,
+            github_url: githubUrl,
+          })
+          .select("id, title, slug, status, is_published, updated_at")
+          .single();
+        if (projErr) throw projErr;
+
+        let createdVariant = null;
+        if (validatedVariant) {
+          const entry = validatedVariant.files.find((f) => f.is_entry);
+          const buildState = (validatedVariant.previewHtml?.trim() || validatedVariant.format === "html_css_js") ? "built" : "none";
+          const { data: varRow, error: varErr } = await client
+            .from("portfolio_component_variants")
+            .insert({
+              portfolio_project_id: project.id,
+              format: validatedVariant.format,
+              entry_file: entry.path,
+              dependencies: validatedVariant.dependencies,
+              build_state: buildState,
+              sort_order: validatedVariant.format === "react_ts_tailwind" ? 0 : 1,
+            })
+            .select("id, format, entry_file, build_state")
+            .single();
+          if (varErr) throw varErr;
+
+          const fileRows = validatedVariant.files.map((f) => ({
+            variant_id: varRow.id,
+            path: f.path,
+            source: f.source,
+            is_entry: f.is_entry,
+            sort_order: f.sort_order,
+          }));
+          if (validatedVariant.previewHtml !== null) {
+            fileRows.push({
+              variant_id: varRow.id,
+              path: PREVIEW_FILE,
+              source: validatedVariant.previewHtml,
+              is_entry: false,
+              sort_order: -1,
+            });
+          }
+          const { error: fileErr } = await client.from("portfolio_component_files").insert(fileRows);
+          if (fileErr) throw fileErr;
+          createdVariant = { ...varRow, file_count: validatedVariant.files.length, has_preview: Boolean(validatedVariant.previewHtml?.trim()) };
+        }
+
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: "insert",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: project.title,
+          changes: { slug, status: "active", is_published: false, variant: createdVariant },
+        });
+
+        return {
+          created: true,
+          component: project,
+          url: itemUrl({ work_type: "ui_component", slug: project.slug })
+            ? `${getSiteUrl(env)}${itemUrl({ work_type: "ui_component", slug: project.slug })}`
+            : null,
+          variant: createdVariant,
+        };
+      },
+    },
+    {
+      definition: {
+        name: "admin_update_ui_component",
+        description: "Update metadata of an existing UI component. Use `admin_set_component_published` to publish/unpublish and `admin_archive_ui_component` to archive.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            expected_updated_at: { type: "string", description: "Optional ISO timestamp for optimistic concurrency check." },
+            title: { type: "string" },
+            new_slug: { type: "string" },
+            summary: { type: "string" },
+            category: { type: "string" },
+            project_url: { type: ["string", "null"] },
+            github_url: { type: ["string", "null"] },
+            status: { type: "string", enum: VALID_STATUSES },
+          },
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        assertTimestampMatch(project.updated_at, args.expected_updated_at, project.slug || project.id);
+
+        const patch = {};
+        if (args.title !== undefined) {
+          const t = String(args.title).trim();
+          if (!t || t.length > 200) throw new McpToolError("title must be 1..200 chars.", "invalid_args");
+          patch.title = t;
+        }
+        if (args.new_slug !== undefined) {
+          const s = String(args.new_slug).trim().toLowerCase();
+          if (!isValidSlug(s)) throw new McpToolError("new_slug format is invalid.", "invalid_args");
+          patch.slug = s;
+        }
+        if (args.summary !== undefined) patch.summary = String(args.summary).trim();
+        if (args.category !== undefined) patch.category = String(args.category).trim() || "UI Component";
+        if (args.project_url !== undefined) patch.project_url = assertValidUrl(args.project_url, "project_url");
+        if (args.github_url !== undefined) patch.github_url = assertValidUrl(args.github_url, "github_url");
+        if (args.status !== undefined) {
+          if (!VALID_STATUSES.includes(args.status)) throw new McpToolError("Invalid status.", "invalid_args");
+          patch.status = args.status;
+          if (args.status === "archived") patch.is_published = false;
+        }
+
+        if (!Object.keys(patch).length) {
+          throw new McpToolError("No fields provided to update.", "invalid_args");
+        }
+
+        const { data: updated, error } = await client
+          .from("portfolio_projects")
+          .update(patch)
+          .eq("id", project.id)
+          .select("id, title, slug, summary, category, status, is_published, updated_at")
+          .single();
+        if (error) throw error;
+
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: "update",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: updated.title,
+          changes: Object.fromEntries(Object.keys(patch).map((k) => [k, { from: project[k], to: updated[k] }])),
+        });
+
+        return { updated: true, component: updated };
+      },
+    },
+    {
+      definition: {
+        name: "admin_upsert_component_variant",
+        description: "Create or update a UI component variant (`react_ts_tailwind` or `html_css_js`) and its validated dependencies.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS },
+            dependencies: {
+              description: `Object or comma-separated name@x.y.z string. Allowed: ${ALLOWED_DEPENDENCIES.join(", ")}.`,
+            },
+          },
+          required: ["format"],
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        if (!VALID_FORMATS.includes(args.format)) throw new McpToolError("Invalid format.", "invalid_args");
+        const deps = normalizeDeps(args.dependencies);
+        if (!deps.ok) throw new McpToolError(deps.error, "invalid_args");
+
+        const existing = await resolveVariant(client, project.id, args.format);
+        let variant;
+        if (existing) {
+          const { data, error } = await client
+            .from("portfolio_component_variants")
+            .update({ dependencies: deps.value })
+            .eq("id", existing.id)
+            .select("id, format, entry_file, dependencies, build_state, updated_at")
+            .single();
+          if (error) throw error;
+          variant = data;
+        } else {
+          const { data, error } = await client
+            .from("portfolio_component_variants")
+            .insert({
+              portfolio_project_id: project.id,
+              format: args.format,
+              dependencies: deps.value,
+              build_state: args.format === "html_css_js" ? "built" : "none",
+              sort_order: args.format === "react_ts_tailwind" ? 0 : 1,
+            })
+            .select("id, format, entry_file, dependencies, build_state, updated_at")
+            .single();
+          if (error) throw error;
+          variant = data;
+        }
+
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: existing ? "update" : "insert",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: `${project.title} (${args.format})`,
+          changes: { format: args.format, dependencies: deps.value },
+        });
+        return { variant };
+      },
+    },
+    {
+      definition: {
+        name: "admin_upsert_component_file",
+        description: "Add or replace ONE source file in a component variant (creates the variant automatically if missing). Keeps entry_file synced.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS },
+            path: { type: "string", description: "Relative file path, e.g. src/Button.tsx." },
+            source: { type: "string", description: `Full source text (max ${MAX_SOURCE_CHARS} chars).` },
+            is_entry: { type: "boolean", description: "Set true to mark this file as the single entry file." },
+            sort_order: { type: "integer" },
+            expected_updated_at: { type: "string", description: "Optional ISO timestamp for optimistic concurrency on existing file." },
+          },
+          required: ["format", "path", "source"],
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        if (!VALID_FORMATS.includes(args.format)) throw new McpToolError("Invalid format.", "invalid_args");
+
+        const pathCheck = validateFilePath(args.path);
+        if (!pathCheck.ok) throw new McpToolError(pathCheck.error, "validation_error");
+        if (pathCheck.value === PREVIEW_FILE) {
+          throw new McpToolError(`Use admin_set_component_preview to edit ${PREVIEW_FILE}.`, "invalid_args");
+        }
+        const source = String(args.source ?? "");
+        if (source.length > MAX_SOURCE_CHARS) {
+          throw new McpToolError(`${pathCheck.value} exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+        }
+
+        let variant = await resolveVariant(client, project.id, args.format);
+        if (!variant) {
+          const { data: created, error } = await client
+            .from("portfolio_component_variants")
+            .insert({
+              portfolio_project_id: project.id,
+              format: args.format,
+              dependencies: {},
+              build_state: args.format === "html_css_js" ? "built" : "none",
+              sort_order: args.format === "react_ts_tailwind" ? 0 : 1,
+            })
+            .select("id, portfolio_project_id, format, entry_file, dependencies, build_state, updated_at")
+            .single();
+          if (error) throw error;
+          variant = created;
+        }
+
+        const existingFiles = await loadVariantFiles(client, variant.id);
+        const srcFiles = existingFiles.filter((f) => f.path !== PREVIEW_FILE);
+        const existing = srcFiles.find((f) => f.path === pathCheck.value);
+        if (existing) {
+          assertTimestampMatch(existing.updated_at, args.expected_updated_at, pathCheck.value);
+        } else if (srcFiles.length >= MAX_FILES) {
+          throw new McpToolError(`Variant already has the maximum of ${MAX_FILES} source files.`, "validation_error");
+        }
+
+        const shouldBeEntry = args.is_entry === true || (!existing && srcFiles.length === 0);
+        if (shouldBeEntry) {
+          // Clear previous entry flag so there is always at most one.
+          const prevEntries = srcFiles.filter((f) => f.is_entry && f.path !== pathCheck.value).map((f) => f.id);
+          if (prevEntries.length) {
+            const { error: clrErr } = await client
+              .from("portfolio_component_files")
+              .update({ is_entry: false })
+              .in("id", prevEntries);
+            if (clrErr) throw clrErr;
+          }
+        }
+
+        const values = {
+          variant_id: variant.id,
+          path: pathCheck.value,
+          source,
+          is_entry: existing ? (args.is_entry !== undefined ? Boolean(args.is_entry) : existing.is_entry) : shouldBeEntry,
+          sort_order: args.sort_order !== undefined ? Number(args.sort_order) : (existing ? existing.sort_order : srcFiles.length),
+        };
+
+        let saved;
+        if (existing) {
+          const { data, error } = await client
+            .from("portfolio_component_files")
+            .update(values)
+            .eq("id", existing.id)
+            .select("id, path, is_entry, sort_order, updated_at")
+            .single();
+          if (error) throw error;
+          saved = data;
+        } else {
+          const { data, error } = await client
+            .from("portfolio_component_files")
+            .insert(values)
+            .select("id, path, is_entry, sort_order, updated_at")
+            .single();
+          if (error) throw error;
+          saved = data;
+        }
+
+        const meta = await syncVariantMeta(client, variant);
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: existing ? "update" : "insert",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: `${project.title} — ${pathCheck.value}`,
+          changes: { format: args.format, path: pathCheck.value, chars: source.length, is_entry: saved.is_entry },
+        });
+
+        return {
+          action: existing ? "updated" : "created",
+          file: { ...saved, chars: source.length },
+          variant: meta,
+        };
+      },
+    },
+    {
+      definition: {
+        name: "admin_patch_component_file",
+        description: "Apply a targeted search-and-replace edit inside ONE existing file (great for large files without re-sending everything).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS },
+            path: { type: "string" },
+            find: { type: "string", description: "Exact substring to replace." },
+            replace: { type: "string", description: "Replacement text." },
+            replace_all: { type: "boolean", description: "Replace all occurrences (default false; requires a unique match when false)." },
+            expected_updated_at: { type: "string" },
+          },
+          required: ["format", "path", "find", "replace"],
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        const variant = await resolveVariant(client, project.id, args.format);
+        if (!variant) throw new McpToolError(`Variant ${args.format} not found.`, "not_found");
+        const path = String(args.path || "").trim();
+        const find = String(args.find ?? "");
+        const replace = String(args.replace ?? "");
+        if (!find) throw new McpToolError("find must be non-empty.", "invalid_args");
+
+        const { data: file, error } = await client
+          .from("portfolio_component_files")
+          .select("id, path, source, updated_at")
+          .eq("variant_id", variant.id)
+          .eq("path", path)
+          .maybeSingle();
+        if (error) throw error;
+        if (!file) throw new McpToolError(`File "${path}" not found.`, "not_found");
+        assertTimestampMatch(file.updated_at, args.expected_updated_at, path);
+
+        const source = String(file.source || "");
+        const occurrences = source.split(find).length - 1;
+        if (occurrences === 0) throw new McpToolError(`Target text not found in "${path}".`, "not_found");
+        if (occurrences > 1 && !args.replace_all) {
+          throw new McpToolError(`Target text matched ${occurrences} times in "${path}". Provide more context or set replace_all=true.`, "conflict");
+        }
+
+        const nextSource = args.replace_all ? source.split(find).join(replace) : source.replace(find, replace);
+        if (nextSource.length > MAX_SOURCE_CHARS) {
+          throw new McpToolError(`Patched file exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+        }
+
+        const { data: saved, error: updErr } = await client
+          .from("portfolio_component_files")
+          .update({ source: nextSource })
+          .eq("id", file.id)
+          .select("id, path, updated_at")
+          .single();
+        if (updErr) throw updErr;
+
+        if (path === PREVIEW_FILE) await syncVariantMeta(client, variant);
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: "update",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: `${project.title} — ${path}`,
+          changes: { format: args.format, path, replacements: args.replace_all ? occurrences : 1, from_chars: source.length, to_chars: nextSource.length },
+        });
+
+        return {
+          patched: true,
+          replacements: args.replace_all ? occurrences : 1,
+          file: { ...saved, chars: nextSource.length },
+        };
+      },
+    },
+    {
+      definition: {
+        name: "admin_delete_component_file",
+        description: "Delete one file from a component variant. Refuses to delete the entry file or the last remaining source file.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS },
+            path: { type: "string" },
+          },
+          required: ["format", "path"],
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        const variant = await resolveVariant(client, project.id, args.format);
+        if (!variant) throw new McpToolError(`Variant ${args.format} not found.`, "not_found");
+
+        const path = String(args.path || "").trim();
+        const files = await loadVariantFiles(client, variant.id);
+        const target = files.find((f) => f.path === path);
+        if (!target) throw new McpToolError(`File "${path}" not found.`, "not_found");
+
+        const srcFiles = files.filter((f) => f.path !== PREVIEW_FILE);
+        if (path !== PREVIEW_FILE) {
+          if (srcFiles.length <= 1) {
+            throw new McpToolError("Cannot delete the last remaining source file.", "validation_error");
+          }
+          if (target.is_entry) {
+            throw new McpToolError("Cannot delete the entry file. Mark another file as is_entry=true first.", "validation_error");
+          }
+        }
+
+        const { error } = await client.from("portfolio_component_files").delete().eq("id", target.id);
+        if (error) throw error;
+
+        const meta = await syncVariantMeta(client, variant);
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: "delete",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: `${project.title} — ${path}`,
+          changes: { format: args.format, path },
+        });
+        return { deleted: true, path, variant: meta };
+      },
+    },
+    {
+      definition: {
+        name: "admin_set_component_preview",
+        description: `Set or update the standalone sandboxed preview page stored at ${PREVIEW_FILE}. Remember it runs with CSP: ${PREVIEW_CSP}`,
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS },
+            html: { type: "string", description: "Standalone HTML document for the sandboxed srcdoc iframe." },
+          },
+          required: ["format", "html"],
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        const variant = await resolveVariant(client, project.id, args.format);
+        if (!variant) throw new McpToolError(`Variant ${args.format} not found.`, "not_found");
+
+        const html = String(args.html ?? "");
+        if (html.length > MAX_SOURCE_CHARS) {
+          throw new McpToolError(`Preview HTML exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+        }
+
+        const { data: existing } = await client
+          .from("portfolio_component_files")
+          .select("id")
+          .eq("variant_id", variant.id)
+          .eq("path", PREVIEW_FILE)
+          .maybeSingle();
+
+        if (existing) {
+          const { error } = await client
+            .from("portfolio_component_files")
+            .update({ source: html, is_entry: false, sort_order: -1 })
+            .eq("id", existing.id);
+          if (error) throw error;
+        } else {
+          const { error } = await client
+            .from("portfolio_component_files")
+            .insert({ variant_id: variant.id, path: PREVIEW_FILE, source: html, is_entry: false, sort_order: -1 });
+          if (error) throw error;
+        }
+
+        const meta = await syncVariantMeta(client, variant);
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: existing ? "update" : "insert",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: `${project.title} — ${PREVIEW_FILE}`,
+          changes: { format: args.format, chars: html.length },
+        });
+        return { saved: true, chars: html.length, variant: meta };
+      },
+    },
+    {
+      definition: {
+        name: "admin_set_component_published",
+        description: "Publish or unpublish a UI component. When publishing, validates that every variant passes `validateVariantDraft` and optionally triggers a static site rebuild.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            is_published: { type: "boolean" },
+            rebuild: { type: "boolean", description: "Trigger Vercel deploy hook after changing publish state (default true)." },
+          },
+          required: ["is_published"],
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        const publish = Boolean(args.is_published);
+
+        if (publish) {
+          if (!project.slug) throw new McpToolError("Assign a valid slug before publishing.", "validation_error");
+          if (project.status === "archived") {
+            throw new McpToolError("Cannot publish an archived component. Set status to 'active' or 'featured' first.", "validation_error");
+          }
+          const full = await getComponent(client, { id: project.id, includeDrafts: true, includeSource: true, env });
+          if (!full || !full.variants.length) {
+            throw new McpToolError("Add at least one variant with source files before publishing.", "validation_error");
+          }
+          for (const v of full.variants) {
+            const errs = validateVariantDraft({
+              preview: "",
+              depsText: formatDependencies(v.dependencies),
+              files: v.files,
+            });
+            if (errs.length) {
+              throw new McpToolError(`Variant ${v.format} failed validation: ${errs.join(" ")}`, "validation_error");
+            }
+          }
+        }
+
+        const { data: updated, error } = await client
+          .from("portfolio_projects")
+          .update({ is_published: publish })
+          .eq("id", project.id)
+          .select("id, title, slug, status, is_published, updated_at")
+          .single();
+        if (error) throw error;
+
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: "update",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: updated.title,
+          changes: { is_published: { from: project.is_published, to: publish } },
+        });
+
+        let rebuild = null;
+        if (args.rebuild !== false) {
+          rebuild = await triggerDeployRebuild(env, fetchImpl).catch((e) => ({ ok: false, error: e.message }));
+        }
+        return { component: updated, rebuild };
+      },
+    },
+    {
+      definition: {
+        name: "admin_archive_ui_component",
+        description: "Soft-delete (archive and unpublish) a UI component. Hard-delete is intentionally disabled.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            rebuild: { type: "boolean", description: "Trigger deploy hook after archiving (default true)." },
+          },
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        const { data: updated, error } = await client
+          .from("portfolio_projects")
+          .update({ status: "archived", is_published: false })
+          .eq("id", project.id)
+          .select("id, title, slug, status, is_published, updated_at")
+          .single();
+        if (error) throw error;
+
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: "update",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: updated.title,
+          changes: { status: { from: project.status, to: "archived" }, is_published: { from: project.is_published, to: false } },
+        });
+
+        let rebuild = null;
+        if (args.rebuild !== false) {
+          rebuild = await triggerDeployRebuild(env, fetchImpl).catch((e) => ({ ok: false, error: e.message }));
+        }
+        return { archived: true, component: updated, rebuild };
+      },
+    },
+    {
+      definition: {
+        name: "admin_trigger_rebuild",
+        description: "Trigger the Vercel deploy hook so static work detail pages rebuild with latest Supabase data.",
+        inputSchema: {
+          type: "object",
+          properties: {},
+          additionalProperties: false,
+        },
+      },
+      handler: async (_args, ctx) => {
+        const result = await triggerDeployRebuild(env, fetchImpl);
+        await writeMcpAudit(getClient(), {
+          actor: ctx.actor,
+          action: "update",
+          entity: "component",
+          entityId: "deploy",
+          entityLabel: "Vercel rebuild",
+          changes: result,
+        });
+        return result;
+      },
+    },
+  ];
+
+  const resources = [
+    {
+      uri: "belal://admin/profile",
+      name: "Belal Amr Mohamed — Profile Context",
+      description: "Public profile snapshot for admin context.",
+      mimeType: "application/json",
+    },
+    {
+      uri: "belal://admin/components",
+      name: "All UI Components (Including Drafts)",
+      description: "Metadata catalog of every UI component including drafts and archived.",
+      mimeType: "application/json",
+    },
+  ];
+
+  async function readResource(uri) {
+    const client = getClient();
+    if (uri === "belal://admin/profile") {
+      const data = await loadPublicProfile(client, env);
+      return { uri, mimeType: "application/json", text: JSON.stringify(data, null, 2) };
+    }
+    if (uri === "belal://admin/components") {
+      const data = await listComponents(client, { includeDrafts: true, limit: 100, env });
+      return { uri, mimeType: "application/json", text: JSON.stringify({ components: data }, null, 2) };
+    }
+    return null;
+  }
+
+  const prompts = [
+    {
+      definition: {
+        name: "add_ui_component",
+        description: "Step-by-step workflow to add a new multi-file UI component safely as a draft.",
+        arguments: [
+          { name: "title", description: "Display title of the new component.", required: true },
+          { name: "format", description: `Component format (${VALID_FORMATS.join(" | ")}).`, required: true },
+          { name: "summary", description: "Short summary.", required: false },
+        ],
+      },
+      handler: async (args) => {
+        const title = String(args.title || "").trim();
+        const format = String(args.format || "").trim();
+        const summary = String(args.summary || "").trim();
+        return {
+          description: `Add "${title}" (${format}) as a draft UI component.`,
+          messages: [
+            {
+              role: "user",
+              content: {
+                type: "text",
+                text: [
+                  `Add a new UI component titled "${title}" in format \`${format}\`.${summary ? ` Summary: ${summary}` : ""}`,
+                  "Follow this safe multi-file workflow:",
+                  "1. Call `admin_create_ui_component` to create the draft record (use a clean lowercase hyphenated slug; do NOT publish yet).",
+                  `2. Call \`admin_upsert_component_variant\` with allowed exact-version dependencies (${ALLOWED_DEPENDENCIES.join(", ")}).`,
+                  "3. Upload each file one by one with `admin_upsert_component_file`, marking exactly one file with `is_entry: true`.",
+                  `4. Build a self-contained preview page compatible with the sandboxed CSP (${PREVIEW_CSP}) and save it with \`admin_set_component_preview\`.`,
+                  "5. Call `admin_get_ui_component` to verify the manifest, entry file, and preview, then report back before publishing.",
+                ].join("\n"),
+              },
+            },
+          ],
+        };
+      },
+    },
+    {
+      definition: {
+        name: "audit_ui_component",
+        description: "Review an existing UI component for validation, preview CSP compatibility, accessibility, and code quality.",
+        arguments: [
+          { name: "slug", description: "Slug of the component to audit.", required: true },
+        ],
+      },
+      handler: async (args) => {
+        const slug = String(args.slug || "").trim();
+        return {
+          description: `Audit the "${slug}" UI component.`,
+          messages: [
+            {
+              role: "user",
+              content: {
+                type: "text",
+                text: [
+                  `Audit the UI component with slug "${slug}":`,
+                  "1. Call `admin_get_ui_component` (with `include_preview: true`).",
+                  "2. Fetch its source files via `admin_get_ui_component_file`.",
+                  `3. Check: (a) single entry file per variant, (b) dependencies match allowlist (${ALLOWED_DEPENDENCIES.join(", ")}), (c) .preview/index.html works under CSP without same-origin assumptions, (d) keyboard/ARIA accessibility, responsive layout, and reduced-motion handling.`,
+                  "4. List concrete fixes and offer to apply surgical patches using `admin_patch_component_file`.",
+                ].join("\n"),
+              },
+            },
+          ],
+        };
+      },
+    },
+  ];
+
+  return createMcpDispatcher({
+    name: "belal-portfolio-admin",
+    version: "1.0.0",
+    instructions,
+    tools,
+    resources,
+    prompts,
+    readResource,
+  });
+}

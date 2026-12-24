@@ -407,6 +407,41 @@ function showVariant(slots, variants, index) {
 
 search.addEventListener('input', renderGrid);
 
+// Public MCP snippet copy controls.
+(function initMcpSnippet() {
+  const urlEl = document.getElementById('mcpPublicUrl');
+  const preEl = document.getElementById('mcpPublicConfig');
+  const copyUrlBtn = document.getElementById('mcpCopyUrlBtn');
+  const copyConfigBtn = document.getElementById('mcpCopyConfigBtn');
+  const statusEl = document.getElementById('mcpCopyStatus');
+  if (!urlEl || !preEl) return;
+
+  const endpoint = `${window.location.origin}/api/mcp`;
+  const configJson = JSON.stringify({
+    mcpServers: {
+      'belal-portfolio': {
+        type: 'http',
+        url: endpoint,
+      },
+    },
+  }, null, 2);
+
+  urlEl.textContent = endpoint;
+  preEl.textContent = configJson;
+
+  async function copy(text, msg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (statusEl) statusEl.textContent = msg;
+      setTimeout(() => { if (statusEl && statusEl.textContent === msg) statusEl.textContent = ''; }, 2000);
+    } catch {
+      if (statusEl) statusEl.textContent = 'Select and copy manually.';
+    }
+  }
+  copyUrlBtn?.addEventListener('click', () => copy(endpoint, 'URL copied.'));
+  copyConfigBtn?.addEventListener('click', () => copy(configJson, 'JSON config copied.'));
+})();
+
 (async function init() {
   try {
     const works = await fetchWorks({ workType: 'ui_component', limit: 100 });

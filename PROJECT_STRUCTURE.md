@@ -21,8 +21,14 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [52.99 KB, 1198 LOC]
-│   ├── ai-agent/ [35.96 KB, 854 LOC]
+├── api/ [142.21 KB, 3608 LOC]
+│   ├── _lib/ [86.55 KB, 2297 LOC]
+│   │   ├── mcpAdmin.js
+│   │   ├── mcpProtocol.js
+│   │   ├── mcpPublic.js
+│   │   └── portfolioData.js
+│   │
+│   ├── ai-agent/ [31.96 KB, 770 LOC]
 │   │   ├── _keyPool.js
 │   │   ├── _providerClients.js
 │   │   └── chat.js
@@ -30,11 +36,14 @@ Belal Amr Mohamed/
 │   ├── deploy/ [2.28 KB, 62 LOC]
 │   │   └── rebuild.js
 │   │
-│   └── youtube/ [14.75 KB, 282 LOC]
-│       ├── _youtube.js
-│       └── sync.js
+│   ├── youtube/ [14.75 KB, 282 LOC]
+│   │   ├── _youtube.js
+│   │   └── sync.js
+│   │
+│   ├── mcp-admin.js
+│   └── mcp.js
 │
-├── docs/ [47.58 KB, 1453 LOC]
+├── docs/ [49.1 KB, 1460 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -42,7 +51,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.34 MB, 37860 LOC]
+├── public/ [3.36 MB, 38172 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -54,7 +63,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [213.47 KB, 7531 LOC]
+│   ├── css/ [215.97 KB, 7553 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -101,8 +110,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [704.1 KB, 8802 LOC]
-│   │   ├── admin/ [184.73 KB, 4099 LOC]
+│   ├── js/ [713.2 KB, 9032 LOC]
+│   │   ├── admin/ [191.33 KB, 4286 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -112,6 +121,7 @@ Belal Amr Mohamed/
 │   │   │   ├── cropper.js
 │   │   │   ├── dom.js
 │   │   │   ├── images.js
+│   │   │   ├── mcp-tokens.js
 │   │   │   ├── model.js
 │   │   │   ├── project-editor.js
 │   │   │   ├── projects.js
@@ -124,7 +134,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [115.07 KB, 2817 LOC]
+│   │   ├── site/ [117.58 KB, 2860 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -263,8 +273,8 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [122.54 KB, 2886 LOC]
-│   ├── migrations/ [71.67 KB, 1617 LOC]
+├── supabase/ [135.08 KB, 3255 LOC]
+│   ├── migrations/ [82.79 KB, 1956 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -282,9 +292,11 @@ Belal Amr Mohamed/
 │   │   ├── 20261223000300_portfolio_drop_image_url.sql
 │   │   ├── 20261223000400_portfolio_android_links.sql
 │   │   ├── 20261224000100_portfolio_testimonials.sql
-│   │   └── 20261224000200_portfolio_youtube_vertical.sql
+│   │   ├── 20261224000200_portfolio_youtube_vertical.sql
+│   │   ├── 20261224161932_mcp_admin_tokens_and_quota.sql
+│   │   └── 20261224162522_grant_service_role_mcp_access.sql
 │   │
-│   ├── rollbacks/ [8.06 KB, 149 LOC]
+│   ├── rollbacks/ [9.47 KB, 179 LOC]
 │   │   ├── 20261018000100_rollback.sql
 │   │   ├── 20261018000200_rollback.sql
 │   │   ├── 20261018000300_rollback.sql
@@ -300,6 +312,8 @@ Belal Amr Mohamed/
 │   │   ├── 20261223000400_rollback.sql
 │   │   ├── 20261224000100_rollback.sql
 │   │   ├── 20261224000200_rollback.sql
+│   │   ├── 20261224161932_rollback.sql
+│   │   ├── 20261224162522_rollback.sql
 │   │   └── README.md
 │   │
 │   ├── config.toml
@@ -307,13 +321,14 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [22.83 KB, 428 LOC]
+└── tests/ [36.61 KB, 772 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
     ├── component-model.test.mjs
     ├── i18n.test.mjs
     ├── item-path.test.mjs
+    ├── mcp.test.mjs
     └── youtube-sync.test.mjs
 ```
 
@@ -323,14 +338,14 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 37860 |
-| `supabase` | 2886 |
-| `docs` | 1453 |
+| `public` | 38172 |
+| `api` | 3608 |
+| `supabase` | 3255 |
+| `docs` | 1460 |
 | `scripts` | 1222 |
-| `api` | 1198 |
+| `tests` | 772 |
 | `Animated UI Components` | 609 |
 | `(root)` | 550 |
-| `tests` | 428 |
 
 ### Top 10 Largest Code Files
 
@@ -341,29 +356,29 @@ Belal Amr Mohamed/
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/css/admin-dashboard.css` | 1163 |
-| `public/admin.html` | 1027 |
+| `public/css/admin-dashboard.css` | 1174 |
+| `public/admin.html` | 1069 |
+| `api/_lib/mcpAdmin.js` | 1054 |
 | `public/css/vendor.css` | 872 |
 | `public/src/components/telegram-bot-card/telegram-bot-card.css` | 731 |
-| `public/src/components/ai-agent/ai-agent.js` | 722 |
 
 ### Code Files
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 88 | 24511 | 1.36 MB |
-| .sql | 36 | 2453 | 106.18 KB |
-| .html | 21 | 3109 | 159.97 KB |
-| .css | 9 | 11510 | 316.72 KB |
-| .mjs | 9 | 907 | 41.04 KB |
-| .md | 8 | 2498 | 88.08 KB |
+| .js | 95 | 27151 | 1.45 MB |
+| .sql | 40 | 2822 | 118.72 KB |
+| .html | 21 | 3169 | 164.25 KB |
+| .mjs | 10 | 1251 | 54.82 KB |
+| .css | 9 | 11532 | 319.21 KB |
+| .md | 8 | 2505 | 89.97 KB |
 | .json | 4 | 103 | 17.57 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **182** | **46206** | **2.21 MB** |
+| **Total** | **194** | **49648** | **2.34 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -375,5 +390,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 6.98 KB |
 | **Total** | **36** | **1.47 MB** |
 
-**Grand Total Files:** 218  
-**Total Repository Size:** 3.68 MB
+**Grand Total Files:** 230  
+**Total Repository Size:** 3.81 MB

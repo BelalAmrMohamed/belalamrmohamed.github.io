@@ -145,6 +145,10 @@ export const TRANSLATIONS = {
     'page.components.search': 'Search components',
     'page.components.no_match': 'No components match your search.',
     'page.components.empty': 'No components published yet.',
+    'page.components.mcp_title': 'Connect with Claude (MCP)',
+    'page.components.mcp_desc': 'Add this public MCP server to Claude Code or any MCP client to browse, search, and integrate published UI components — plus get context about Belal Amr.',
+    'page.components.mcp_copy_url': 'Copy URL',
+    'page.components.mcp_copy_config': 'Copy JSON config',
 
     'page.videos.title': 'Videos | Belal Amr',
     'page.videos.description': "Videos from Belal Amr Mohamed's YouTube channels and videos he has edited.",
@@ -294,6 +298,10 @@ export const TRANSLATIONS = {
     'page.components.search': 'ابحث في المكوّنات',
     'page.components.no_match': 'لا توجد مكوّنات مطابقة لبحثك.',
     'page.components.empty': 'لم تُنشر مكوّنات بعد.',
+    'page.components.mcp_title': 'الربط مع Claude (MCP)',
+    'page.components.mcp_desc': 'أضف خادم MCP العام هذا إلى Claude Code أو أي عميل MCP لتصفح المكوّنات المنشورة والبحث فيها ودمجها في مشروعك مع سياق عن بلال عمرو.',
+    'page.components.mcp_copy_url': 'نسخ الرابط',
+    'page.components.mcp_copy_config': 'نسخ إعدادات JSON',
 
     'page.videos.title': 'الفيديوهات | بلال عمرو',
     'page.videos.description': 'فيديوهات من قنوات بلال عمرو محمد على يوتيوب وفيديوهات قام بمونتاجها.',

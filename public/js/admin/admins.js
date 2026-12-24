@@ -6,8 +6,10 @@ import { $, h, formatDateTime } from './dom.js';
 import { client, run } from './api.js';
 import { toast, confirmDialog, stateBlock, setBusy } from './ui.js';
 import { isEmail } from './validators.js';
+import { initMcpTokens } from './mcp-tokens.js';
 
 export function initAdmins() {
+  const mcpTokens = initMcpTokens();
   const list = $('#adminsList');
   const stateBox = $('#adminsState');
   const form = $('#adminAddForm');
@@ -59,6 +61,7 @@ export function initAdmins() {
         action: { label: 'Try again', onClick: load },
       }));
     }
+    await mcpTokens.load();
   }
 
   async function remove(admin) {

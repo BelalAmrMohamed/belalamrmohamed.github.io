@@ -874,6 +874,46 @@
               <p id="adminAddNote" class="hint" role="status">Only add addresses you control or trust. Keep “Confirm email” turned on in Supabase Auth, so nobody can sign up with an address they do not own.</p>
             </form>
           </div>
+
+          <div class="mcp-admin-section">
+            <h3 class="editor-section-legend">MCP Server Access Tokens</h3>
+            <p class="hint panel-intro">Create revocable bearer tokens to connect Claude directly to <code>/api/mcp-admin</code> for adding and editing multi-file UI components. Tokens are stored hashed (SHA-256) and never shown again after creation.</p>
+            <div class="admins-layout">
+              <div class="admins-list-col">
+                <div id="mcpTokensState"></div>
+                <ul id="mcpTokensList" class="admins-list" aria-label="MCP admin tokens"></ul>
+                <details class="mcp-config-details dashboard-card">
+                  <summary>Claude MCP configuration snippet (Admin)</summary>
+                  <pre id="mcpAdminConfig" class="mcp-config-pre"></pre>
+                  <button id="mcpAdminConfigCopyBtn" class="btn btn-outline btn-sm" type="button">Copy JSON config</button>
+                </details>
+              </div>
+              <form id="mcpTokenForm" class="dashboard-card admin-add" novalidate>
+                <h4 class="editor-section-legend">Create an MCP token</h4>
+                <p class="editor-section-desc">Each token grants admin UI component read/write access via MCP.</p>
+                <div class="field">
+                  <label class="label" for="mcpTokenLabel">Token label</label>
+                  <input class="input" id="mcpTokenLabel" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Claude Code — Laptop" aria-describedby="mcpTokenError">
+                  <p class="field-error" id="mcpTokenError" hidden></p>
+                </div>
+                <div class="field">
+                  <label class="label" for="mcpTokenExpiry">Expiration</label>
+                  <select class="input" id="mcpTokenExpiry">
+                    <option value="30">30 days</option>
+                    <option value="90" selected>90 days</option>
+                    <option value="365">1 year</option>
+                    <option value="">No expiry</option>
+                  </select>
+                </div>
+                <button id="mcpTokenCreateBtn" class="btn btn-default btn-full" type="submit">Create token</button>
+                <div id="mcpTokenReveal" class="mcp-token-reveal" hidden>
+                  <p class="hint"><strong>Copy this token now</strong> — it will not be shown again.</p>
+                  <code id="mcpTokenValue" class="mcp-token-code"></code>
+                  <button id="mcpTokenCopyBtn" class="btn btn-outline btn-sm" type="button">Copy token</button>
+                </div>
+              </form>
+            </div>
+          </div>
         </section>
 
         <!-- ================= Activity ================= -->
@@ -889,6 +929,8 @@
                 <select class="input" id="activityFilter">
                   <option value="">Everything</option>
                   <option value="project">Projects</option>
+                  <option value="component">UI Components (MCP)</option>
+                  <option value="mcp_token">MCP Tokens</option>
                   <option value="setting">Settings</option>
                   <option value="admin">Admins</option>
                 </select>

@@ -34,6 +34,17 @@
 /* ---- UI components catalog ---- */
 .visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .cmp-filters { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; margin-bottom: 2.4rem; }
+.cmp-mcp-card { margin: 0 0 2.4rem; border: 1px solid var(--color-border, rgba(127,127,127,.28)); border-radius: 10px; background: rgba(127,127,127,.07); overflow: hidden; }
+.cmp-mcp-card__summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; padding: 1.2rem 1.6rem; cursor: pointer; font-weight: 600; font-size: 1.5rem; list-style: none; }
+.cmp-mcp-card__summary::-webkit-details-marker { display: none; }
+.cmp-mcp-card__badge { font-size: 1.15rem; font-weight: 500; padding: .2rem .8rem; border-radius: 999px; border: 1px solid var(--color-border, rgba(127,127,127,.35)); opacity: .85; }
+.cmp-mcp-card__body { padding: 0 1.6rem 1.6rem; display: grid; gap: 1rem; border-top: 1px solid var(--color-border, rgba(127,127,127,.2)); }
+.cmp-mcp-card__body p { margin: 1.2rem 0 0; font-size: 1.4rem; opacity: .85; max-width: 68ch; }
+.cmp-mcp-card__row { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.cmp-mcp-card__row code { padding: .45rem .9rem; border-radius: 6px; background: rgba(0,0,0,.28); font-size: 1.3rem; word-break: break-all; }
+.cmp-mcp-card__pre { margin: 0; padding: 1rem 1.2rem; border-radius: 8px; background: rgba(0,0,0,.32); font-size: 1.25rem; line-height: 1.5; overflow-x: auto; }
+.cmp-mcp-card__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.cmp-mcp-card__status { font-size: 1.25rem; opacity: .8; }
 .cmp-search input { min-width: 24rem; max-width: 100%; margin: 0; }
 .cmp-chips { display: flex; flex-wrap: wrap; gap: .8rem; margin: 0 0 1.2rem; }
 .cmp-filters .cmp-chips { margin: 0; }

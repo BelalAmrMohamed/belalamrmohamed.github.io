@@ -37,6 +37,24 @@
                         <h1 data-i18n="page.components.heading">UI Components</h1>
                         <p data-i18n="page.components.subtitle">Reusable interface pieces with a live preview and the source to copy.</p>
                     </div>
+                    <details class="cmp-mcp-card">
+                        <summary class="cmp-mcp-card__summary">
+                            <span data-i18n="page.components.mcp_title">Connect with Claude (MCP)</span>
+                            <span class="cmp-mcp-card__badge">Read-only · Public</span>
+                        </summary>
+                        <div class="cmp-mcp-card__body">
+                            <p data-i18n="page.components.mcp_desc">Add this public MCP server to Claude Code or any MCP client to browse, search, and integrate published UI components — plus get context about Belal Amr.</p>
+                            <div class="cmp-mcp-card__row">
+                                <code id="mcpPublicUrl">https://belal-amr.vercel.app/api/mcp</code>
+                                <button id="mcpCopyUrlBtn" class="cmp-chip" type="button" data-i18n="page.components.mcp_copy_url">Copy URL</button>
+                            </div>
+                            <pre id="mcpPublicConfig" class="cmp-mcp-card__pre"></pre>
+                            <div class="cmp-mcp-card__actions">
+                                <button id="mcpCopyConfigBtn" class="cmp-chip" type="button" data-i18n="page.components.mcp_copy_config">Copy JSON config</button>
+                                <span id="mcpCopyStatus" class="cmp-mcp-card__status" role="status" aria-live="polite"></span>
+                            </div>
+                        </div>
+                    </details>
                     <div class="cmp-filters">
                         <label class="cmp-search"><span class="visually-hidden" data-i18n="page.components.search">Search components</span>
                             <input id="cmpSearch" type="search" placeholder="Search components" data-i18n-placeholder="page.components.search" autocomplete="off"></label>
