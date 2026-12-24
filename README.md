@@ -1,32 +1,37 @@
-Welcome to My Portfolio Website
-About Me
-Name: Belal Amr Mohamed
+# Belal Amr Mohamed — Portfolio Website
 
-Interests: Web Development, Software Development, and Collaborative Projects
+Personal portfolio and CMS for **Belal Amr Mohamed**, full-stack and mobile app developer based in Beni Suef, Egypt.
 
-Current Focus: Enhancing my skills in C++, HTML, JavaScript, Python, and CSS
+Live site: [belal-amr.vercel.app](https://belal-amr.vercel.app/)
 
-Goal: To contribute to innovative development projects and collaborate with like-minded professionals.
+## Architecture
 
-What You'll Find Here
-This website serves as a showcase for my web development projects. Each project demonstrates my growing expertise in front-end and back-end technologies, as well as my ability to create functional and visually appealing websites.
+- **Frontend:** Static HTML, CSS, and vanilla ES modules served from `public/` (deployed on Vercel with `cleanUrls`).
+- **Backend & CMS:** Supabase Postgres, Auth, Storage, and RLS policies under `supabase/migrations/` (with rollbacks in `supabase/rollbacks/`).
+- **Admin Dashboard:** `/admin` manages projects, media assets, YouTube sync, testimonials, site settings, and AI extra instructions.
+- **Serverless API (`api/`):**
+  - `POST /api/ai-agent/chat` — portfolio AI assistant backed by published Supabase data and HMAC-hashed daily quotas.
+  - `GET /api/youtube/sync` — daily Vercel cron syncing connected YouTube videos.
+  - `POST /api/deploy/rebuild` — admin-authenticated Vercel deploy hook trigger.
+- **Static Detail Pages & Sitemap:** `scripts/build-item-pages.mjs` generates `public/<category>/<slug>/index.html` for every published work item (with real Open Graph/canonical tags) and regenerates `public/sitemap.xml`.
 
-Skills and Expertise
-Programming Languages: C++, Python, JavaScript
+## Local Development
 
-Web Development: HTML, CSS, JavaScript
+```bash
+npm install
+npm run vercel       # full local dev with /api routes (recommended)
+npm run dev:static   # static-only preview of public/ on port 8080
+```
 
-Learning: Continuously expanding my knowledge in web development frameworks and tools.
+## Scripts
 
-Collaboration Opportunities
-I am actively seeking opportunities to collaborate on development projects. Whether it's open-source contributions, team projects, or freelance work, I am eager to apply my skills and learn from others.
+- `npm run build` — regenerate static work-detail pages and `public/sitemap.xml`.
+- `npm test` — run unit tests (`node --test tests/*.test.mjs`).
+- `npm run seo:check` — run SEO checks against `BASE_URL` (defaults to production).
+- `npm run map` — refresh `PROJECT_STRUCTURE.md`.
 
-How to Reach Me
-Feel free to contact me for collaboration opportunities, project inquiries, or just to connect!
+## Contact
 
-Email: belalamrofficial@gmail.com
-
-GitHub: @BelalAmrMohamed
-
-Let's Build Something Amazing Together!
-I’m passionate about creating impactful digital experiences and would love to work with you on your next project. Don’t hesitate to reach out!
+- Email: belalamrofficial@gmail.com
+- GitHub: [@BelalAmrMohamed](https://github.com/BelalAmrMohamed)
+- LinkedIn: [linkedin.com/in/belalamrmohamed](https://www.linkedin.com/in/belalamrmohamed/)

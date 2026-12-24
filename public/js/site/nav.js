@@ -12,7 +12,14 @@
     item.classList.toggle('is-open', open);
     if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
+  function clearCloseTimer() {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+  }
   function closeAll(except) {
+    clearCloseTimer();
     items().forEach(function (item) { if (item !== except) setOpen(item, false); });
   }
 
@@ -55,7 +62,7 @@
     if (!canHover.matches) return;
     var item = e.target.closest && e.target.closest('.main-nav .has-menu');
     if (!item) return;
-    clearTimeout(timer);
+    clearCloseTimer();
     closeAll(item);
     setOpen(item, true);
   });
@@ -63,20 +70,29 @@
     if (!canHover.matches) return;
     var item = e.target.closest && e.target.closest('.main-nav .has-menu');
     if (!item || item.contains(e.relatedTarget)) return;
-    timer = setTimeout(function () { setOpen(item, false); }, CLOSE_DELAY);
+    clearCloseTimer();
+    timer = setTimeout(function () { timer = null; setOpen(item, false); }, CLOSE_DELAY);
   });
 
   window.addEventListener('resize', function () {
-    if (window.matchMedia('(min-width: 801px)').matches) document.body.classList.remove('menu-is-open');
+    if (window.matchMedia('(min-width: 801px)').matches) setMobileMenu(false);
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
+    clearCloseTimer();
     var open = document.querySelector('.main-nav .has-menu.is-open');
-    if (!open) return;
-    setOpen(open, false);
-    var trigger = open.querySelector('.nav-trigger');
-    if (trigger) trigger.focus();
+    if (open) {
+      setOpen(open, false);
+      var trigger = open.querySelector('.nav-trigger');
+      if (trigger) trigger.focus();
+      return;
+    }
+    if (document.body.classList.contains('menu-is-open')) {
+      setMobileMenu(false);
+      var toggle = document.querySelector('.mobile-menu-toggle');
+      if (toggle) toggle.focus();
+    }
   });
 
   document.addEventListener('focusin', function (e) {

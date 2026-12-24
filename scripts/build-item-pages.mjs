@@ -178,6 +178,42 @@ async function cleanStalePages(segment, validSlugs) {
   return removed;
 }
 
+async function writeSitemap(itemUrls) {
+  const today = new Date().toISOString().slice(0, 10);
+  const entries = [
+    { loc: `${SITE_ORIGIN}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
+    ...Object.values(TYPE_TO_SEGMENT).map((segment) => ({
+      loc: `${SITE_ORIGIN}/${segment}`,
+      lastmod: today,
+      changefreq: 'weekly',
+      priority: '0.8',
+    })),
+    ...itemUrls.map((item) => ({
+      loc: `${SITE_ORIGIN}/${item.segment}/${item.slug}`,
+      lastmod: item.lastmod || today,
+      changefreq: 'monthly',
+      priority: '0.7',
+    })),
+  ];
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${entries
+    .map(
+      (entry) => `  <url>
+    <loc>${escapeHtml(entry.loc)}</loc>
+    <lastmod>${escapeHtml(entry.lastmod)}</lastmod>
+    <changefreq>${entry.changefreq}</changefreq>
+    <priority>${entry.priority}</priority>
+  </url>`,
+    )
+    .join('\n')}
+</urlset>
+`;
+  await fs.writeFile(path.join(PUBLIC_DIR, 'sitemap.xml'), xml, 'utf8');
+  return entries.length;
+}
+
 async function main() {
   const config = await resolveSupabaseConfig();
   let items;
@@ -192,6 +228,7 @@ async function main() {
 
   const keptBySegment = Object.fromEntries(Object.values(TYPE_TO_SEGMENT).map((s) => [s, new Set()]));
   const covers = await fetchCoverMap(config, items.map((i) => i.id));
+  const sitemapItems = [];
   let written = 0;
 
   for (const item of items) {
@@ -201,6 +238,7 @@ async function main() {
     await fs.mkdir(outDir, { recursive: true });
     await fs.writeFile(path.join(outDir, 'index.html'), renderHtml(item, segment, covers[item.id] || null), 'utf8');
     keptBySegment[segment].add(item.slug);
+    sitemapItems.push({ segment, slug: item.slug });
     written += 1;
   }
 
@@ -209,7 +247,8 @@ async function main() {
     removed += await cleanStalePages(segment, slugs);
   }
 
-  console.log(`build-item-pages: generated ${written} page(s), removed ${removed} stale page(s).`);
+  const sitemapCount = await writeSitemap(sitemapItems);
+  console.log(`build-item-pages: generated ${written} page(s), removed ${removed} stale page(s), wrote sitemap.xml (${sitemapCount} URL(s)).`);
 }
 
 main().catch((error) => {

@@ -95,9 +95,11 @@
         const preloader = document.querySelector('#preloader');
         if (!preloader) return;
         
-        window.addEventListener('load', function() {
-            document.querySelector('html').classList.remove('ss-preload');
-            document.querySelector('html').classList.add('ss-loaded');
+        const reveal = function() {
+            const htmlEl = document.querySelector('html');
+            if (htmlEl.classList.contains('ss-loaded')) return;
+            htmlEl.classList.remove('ss-preload');
+            htmlEl.classList.add('ss-loaded');
 
             document.querySelectorAll('.ss-animated').forEach(function(item){
                 item.classList.remove('ss-animated');
@@ -117,8 +119,15 @@
                     preloader.style.visibility = 'hidden';
                     preloader.style.display = 'none';
                 }
-            }, 2500);
-        });
+            }, 1200);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', reveal, { once: true });
+        } else {
+            reveal();
+        }
+        window.addEventListener('load', reveal, { once: true });
 
         // force page scroll position to top at page refresh
         // window.addEventListener('beforeunload' , function () {

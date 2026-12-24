@@ -7,6 +7,7 @@
     "vercel": "vercel dev",
     "dev:static": "npx http-server public -p 8080 -o -c-1",
     "build": "node scripts/build-item-pages.mjs",
+    "seo:check": "node scripts/seo-check.mjs",
     "test": "node --test tests/*.test.mjs",
     "map": "node scripts/map.js",
     "commit": "node scripts/commit.js",

@@ -642,3 +642,14 @@ html:has(dialog[open]) { overflow: hidden; }
 #ytGridVertical .work-card__pic img { object-fit: cover; }
 #ytGridVertical .work-card__title, #editedGridVertical .work-card__title, #editedGridVertical .work-card__text p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .detail-video.is-vertical { display: block; width: min(100%, 45vh); max-height: 80vh; aspect-ratio: 9 / 16; margin-inline: auto; }
+
+/* ---- Home: featured works loading skeleton ---- */
+.folio-skeleton { pointer-events: none; }
+.folio-skeleton__pic { aspect-ratio: 4 / 3; border-radius: 4px; background: rgba(255, 255, 255, .07); }
+.folio-skeleton__line { height: 1.4rem; border-radius: 4px; background: rgba(255, 255, 255, .07); }
+.folio-skeleton__line--cat { width: 32%; margin-bottom: .8rem; height: 1.1rem; }
+.folio-skeleton__line--title { width: 68%; height: 2rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .folio-skeleton__pic, .folio-skeleton__line { animation: folio-pulse 1.4s ease-in-out infinite; }
+}
+@keyframes folio-pulse { 50% { opacity: .45; } }

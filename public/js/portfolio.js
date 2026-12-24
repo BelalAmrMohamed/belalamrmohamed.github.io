@@ -137,6 +137,7 @@
   function renderProjects(projects) {
     listRoot.replaceChildren();
     modalRoot.replaceChildren();
+    listRoot.removeAttribute('aria-busy');
     projects.forEach((project, index) => {
       const card = createProjectCard(project, index);
       listRoot.appendChild(card.item);
@@ -195,7 +196,6 @@
 
     const settings = Object.fromEntries((data || []).map(({ key, value }) => [key, value]));
     if (settings.site_title) {
-      document.title = `${settings.site_title} | Portfolio`;
       document.querySelectorAll('[data-site-title]').forEach((element) => {
         element.textContent = settings.site_title;
       });
