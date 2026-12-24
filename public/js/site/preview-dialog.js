@@ -47,8 +47,8 @@ export function createPreview(dialog, { render }) {
   }
 
   function step(direction) {
-    if (inner?.step) inner.step(direction);
-    else if (items.length > 1) show(index + direction);
+    if (inner?.step && inner.step(direction) !== false) return;
+    if (items.length > 1) show(index + direction);
   }
 
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });

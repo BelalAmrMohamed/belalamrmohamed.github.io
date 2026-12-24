@@ -21,11 +21,10 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [76 KB, 1592 LOC]
-│   ├── ai-agent/ [58.97 KB, 1248 LOC]
+├── api/ [52.99 KB, 1198 LOC]
+│   ├── ai-agent/ [35.96 KB, 854 LOC]
 │   │   ├── _keyPool.js
 │   │   ├── _providerClients.js
-│   │   ├── _tools.js
 │   │   └── chat.js
 │   │
 │   ├── deploy/ [2.28 KB, 62 LOC]
@@ -43,7 +42,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.58 MB, 36039 LOC]
+├── public/ [3.33 MB, 37680 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -55,7 +54,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [203.97 KB, 7095 LOC]
+│   ├── css/ [212.64 KB, 7501 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -66,7 +65,7 @@ Belal Amr Mohamed/
 │   │   └── basmagi-quiz/ [3.36 KB, 61 LOC]
 │   │       └── index.html
 │   │
-│   ├── images/ [1.61 MB, 0 LOC]
+│   ├── images/ [1.31 MB, 483 LOC]
 │   │   ├── icons/ [113.97 KB, 0 LOC]
 │   │   │   ├── icon-128x128.png
 │   │   │   ├── icon-192x192.png
@@ -98,11 +97,11 @@ Belal Amr Mohamed/
 │   │   │   ├── quiz.jpg
 │   │   │   └── quiz@2x.jpg
 │   │   │
-│   │   ├── about-photo.png
-│   │   ├── about-photo@2x.png
+│   │   ├── about-photo.webp
+│   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [668.18 KB, 7987 LOC]
+│   ├── js/ [696.35 KB, 8657 LOC]
 │   │   ├── admin/ [184.73 KB, 4099 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -125,7 +124,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [88.1 KB, 2254 LOC]
+│   │   ├── site/ [107.44 KB, 2674 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -133,6 +132,7 @@ Belal Amr Mohamed/
 │   │   │   ├── components-page.js
 │   │   │   ├── detail-page.js
 │   │   │   ├── graphics-page.js
+│   │   │   ├── i18n.js
 │   │   │   ├── icons.js
 │   │   │   ├── item-path.js
 │   │   │   ├── nav.js
@@ -307,10 +307,12 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [19.22 KB, 327 LOC]
+└── tests/ [22.6 KB, 418 LOC]
     ├── admin-export.test.mjs
+    ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
     ├── component-model.test.mjs
+    ├── i18n.test.mjs
     ├── item-path.test.mjs
     └── youtube-sync.test.mjs
 ```
@@ -321,20 +323,20 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 36039 |
+| `public` | 37680 |
 | `supabase` | 2886 |
-| `api` | 1592 |
 | `docs` | 1448 |
 | `scripts` | 1222 |
+| `api` | 1198 |
 | `Animated UI Components` | 609 |
-| `(root)` | 520 |
-| `tests` | 327 |
+| `(root)` | 547 |
+| `tests` | 418 |
 
 ### Top 10 Largest Code Files
 
 | File | Lines of Code |
 |------|---------------|
-| `public/css/styles.css` | 3998 |
+| `public/css/styles.css` | 4305 |
 | `public/src/components/ai-agent/ai-agent-chat.js` | 3004 |
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
@@ -349,28 +351,29 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 88 | 24060 | 1.34 MB |
+| .js | 88 | 24366 | 1.35 MB |
 | .sql | 36 | 2453 | 106.18 KB |
-| .html | 21 | 3052 | 152.28 KB |
-| .css | 9 | 11074 | 307.22 KB |
-| .md | 8 | 2490 | 87.71 KB |
-| .mjs | 7 | 806 | 37.43 KB |
-| .json | 4 | 76 | 16.25 KB |
+| .html | 21 | 3104 | 158.48 KB |
+| .css | 9 | 11480 | 315.89 KB |
+| .mjs | 9 | 897 | 40.81 KB |
+| .md | 8 | 2490 | 88.08 KB |
+| .json | 4 | 103 | 17.57 KB |
 | .txt | 2 | 34 | 1.81 KB |
+| .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **178** | **44643** | **2.06 MB** |
+| **Total** | **182** | **46008** | **2.2 MB** |
 
 ### Binary / Media Files (Physical Size)
 
 | Extension | Files | Size |
 |-----------|-------|------------|
-| .png | 17 | 814.12 KB |
 | .jpg | 17 | 1.08 MB |
+| .png | 15 | 387.78 KB |
 | .svg | 3 | 3.27 KB |
 | .pdf | 1 | 6.98 KB |
-| **Total** | **38** | **1.89 MB** |
+| **Total** | **36** | **1.47 MB** |
 
-**Grand Total Files:** 216  
-**Total Repository Size:** 3.94 MB
+**Grand Total Files:** 218  
+**Total Repository Size:** 3.67 MB

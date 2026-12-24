@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v33";
+const CACHE_VERSION = "v37";
 const CACHE_NAME = `belal-portfolio-cache-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 
@@ -54,12 +54,13 @@ const filesToCache = [
   "js/site/component-model.js",
   "js/site/component-view.js",
   "js/site/item-path.js",
+  "js/site/i18n.js",
   "js/site/detail-page.js",
   "js/ai-agent-bootstrap.js",
 
   // images & icons
-  "images/about-photo.png",
-  "images/about-photo@2x.png",
+  "images/about-photo.webp",
+  "images/about-photo@2x.webp",
   "images/icons/icon-72x72.png",
   "images/icons/icon-96x96.png",
   "images/icons/icon-128x128.png",
@@ -101,12 +102,41 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+function isStaticAssetPath(pathname) {
+  return (
+    pathname.startsWith("/js/vendor/") ||
+    pathname.startsWith("/images/icons/") ||
+    /\.(?:woff2?|webp|png|jpe?g|svg|ico)$/i.test(pathname)
+  );
+}
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/")) return;
 
+  // Stale-while-revalidate for versioned vendor libraries, icons, and images
+  if (isStaticAssetPath(url.pathname)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cachedResponse) => {
+          const networkFetch = fetch(event.request)
+            .then((networkResponse) => {
+              if (shouldCacheResponse(event.request, networkResponse)) {
+                cache.put(event.request, networkResponse.clone()).catch(() => {});
+              }
+              return networkResponse;
+            })
+            .catch(() => cachedResponse);
+          return cachedResponse || networkFetch;
+        }),
+      ),
+    );
+    return;
+  }
+
+  // Network-first for HTML pages, CSS, and app JS
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {

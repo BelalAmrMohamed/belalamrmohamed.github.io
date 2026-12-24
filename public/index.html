@@ -14,6 +14,7 @@
     <!-- mobile specific metas
     ================================================== -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>try{if(localStorage.getItem('belal_lang')==='ar'){document.documentElement.lang='ar';document.documentElement.dir='rtl';}}catch(e){}</script>
 
     <!-- CSS
     ================================================== -->
@@ -132,27 +133,30 @@
         <header class="s-header">
 
             <div class="header-mobile">
-                <span class="mobile-home-link"><a href="/">Belal.</a></span>
-                <a class="mobile-menu-toggle" href="#0"><span>Menu</span></a>
+                <span class="mobile-home-link"><a href="/" data-i18n="nav.brand">Belal.</a></span>
+                <button type="button" class="lang-toggle lang-toggle--mobile" data-lang-toggle lang="ar" aria-label="التبديل إلى العربية" aria-pressed="false">العربية</button>
+                <a class="mobile-menu-toggle" href="#0"><span data-i18n="nav.menu">Menu</span></a>
             </div>
 
             <div class="row wide main-nav-wrap">
                 <nav class="column lg-12 main-nav" aria-label="Primary">
                     <ul>
-                        <li><a href="/" class="home-link">Belal.</a></li>
+                        <li><a href="/" class="home-link" data-i18n="nav.brand">Belal.</a></li>
                         <li class="has-menu">
-                            <a href="#works" class="nav-trigger smoothscroll" aria-expanded="false" aria-controls="nav-work">Work</a>
+                            <a href="#works" class="nav-trigger smoothscroll" aria-expanded="false" aria-controls="nav-work" data-i18n="nav.work">Work</a>
                             <div class="nav-panel" id="nav-work">
-                                <a href="/websites"><strong>Websites</strong><small>Sites and web builds</small></a>
-                                <a href="/apps-tools"><strong>Apps &amp; Tools</strong><small>Web apps and utilities</small></a>
-                                <a href="/graphic-designs"><strong>Graphic Designs</strong><small>Branding and visual cases</small></a>
-                                <a href="/ui-components"><strong>UI Components</strong><small>Previews with source</small></a>
-                                <a href="/videos"><strong>Videos</strong><small>YouTube and edited videos</small></a>
+                                <a href="/websites"><strong data-i18n="nav.work.websites.title">Websites</strong><small data-i18n="nav.work.websites.desc">Sites and web builds</small></a>
+                                <a href="/apps-tools"><strong data-i18n="nav.work.apps.title">Apps &amp; Tools</strong><small data-i18n="nav.work.apps.desc">Web apps and utilities</small></a>
+                                <a href="/graphic-designs"><strong data-i18n="nav.work.graphics.title">Graphic Designs</strong><small data-i18n="nav.work.graphics.desc">Branding and visual cases</small></a>
+                                <a href="/ui-components"><strong data-i18n="nav.work.components.title">UI Components</strong><small data-i18n="nav.work.components.desc">Previews with source</small></a>
+                                <a href="/videos"><strong data-i18n="nav.work.videos.title">Videos</strong><small data-i18n="nav.work.videos.desc">YouTube and edited videos</small></a>
                             </div>
                         </li>
-                        <li><a href="#about" class="smoothscroll">About</a></li>
-                        <li><a href="#contact" class="smoothscroll">Say Hello</a></li>
-                        <li class="nav-admin"><a href="/admin">Admin</a></li>
+                        <li><a href="#about" class="smoothscroll" data-i18n="nav.about">About</a></li>
+                        <li><a href="#contact" class="smoothscroll" data-i18n="nav.contact">Say Hello</a></li>
+                        <li class="nav-lang">
+                            <button type="button" class="lang-toggle" data-lang-toggle lang="ar" aria-label="التبديل إلى العربية" aria-pressed="false">العربية</button>
+                        </li>
                     </ul>
                 </nav>
             </div>
@@ -172,17 +176,22 @@
                 <div class="row intro-content wide">
 
                     <div class="column">
-                        <div class="text-pretitle with-line">
+                        <div class="text-pretitle with-line" data-i18n="hero.pretitle">
                             Hello World
                         </div>
 
-                        <h1 class="text-huge-title">
+                        <h1 class="text-huge-title" data-i18n-html="hero.title_html">
                             I am <span data-site-title>Belal</span>, <br>
                             a Full-Stack <br>
                             &amp; mobile app <br>
                             developer based <br>
                             in Egypt.
                         </h1>
+
+                        <div class="intro-actions">
+                            <a href="#works" class="btn btn--primary smoothscroll" data-i18n="hero.cta.work">View My Work</a>
+                            <a href="#contact" class="btn btn--stroke smoothscroll" data-i18n="hero.cta.contact">Get in Touch</a>
+                        </div>
                     </div>
 
                     <ul class="intro-social">
@@ -195,7 +204,7 @@
                         <li><a href="https://wa.me/201118482193" target="_blank" rel="noopener noreferrer">WhatsApp</a>
                         </li>
                         <li><a href="https://github.com/BelalAmrMohamed" data-setting-href="contact_github" target="_blank"
-                                rel="noopener noreferrer">Github</a></li>
+                                rel="noopener noreferrer">GitHub</a></li>
                         <li><a href="https://www.linkedin.com/in/belalamrmohamed/" data-setting-href="contact_linkedin" target="_blank"
                                 rel="noopener noreferrer">LinkedIn</a></li>
                     </ul>
@@ -221,8 +230,10 @@
                 <div class="row about-info wide">
 
                     <div class="column lg-6 md-12 about-info__pic-block">
-                        <img src="images/about-photo.png"
-                            srcset="images/about-photo.png 1x, images/about-photo@2x.png 2x"
+                        <img src="images/about-photo.webp"
+                            srcset="images/about-photo.webp 1x, images/about-photo@2x.webp 2x"
+                            width="600" height="900"
+                            decoding="async"
                             alt="Portrait of Belal Amr Mohamed"
                             class="about-info__pic">
                     </div>
@@ -230,10 +241,10 @@
                     <div class="column lg-6 md-12">
                         <div class="about-info__text">
 
-                            <h2 class="text-pretitle with-line">
+                            <h2 class="text-pretitle with-line" data-i18n="about.pretitle">
                                 About
                             </h2>
-                            <p class="attention-getter" data-setting="about_bio">
+                            <p class="attention-getter" data-setting="about_bio" data-i18n="about.bio">
                                 Hi, I'm Belal Amr Mohamed, a full-stack and mobile app developer from Beni Suef,
                                 Egypt, and an Artificial Intelligence student at Minya National University. I build
                                 websites and apps end to end: interface, database, sign-in and deployment. My
@@ -241,7 +252,7 @@
                                 Islamic-focused projects. I work with clients in the Arab world and internationally.
                             </p>
                             <a href="Belal_Amr_Mohamed_CV.pdf" data-setting-href="cv_url" class="btn btn--medium u-fullwidth" target="_blank"
-                                rel="noopener noreferrer">Download CV</a>
+                                rel="noopener noreferrer" data-i18n="about.cv">Download CV</a>
 
                         </div>
                     </div>
@@ -251,14 +262,14 @@
                 <div class="row about-expertise">
                     <div class="column lg-12">
 
-                        <h2 class="text-pretitle">Expertise</h2>
+                        <h2 class="text-pretitle" data-i18n="about.expertise">Expertise</h2>
 
                         <ul class="skills-list h1">
-                            <li>Full-stack web development</li>
-                            <li>AI chat assistants</li>
-                            <li>Supabase &amp; Vercel</li>
-                            <li>Mobile apps</li>
-                            <li>C++ &amp; C#</li>
+                            <li data-i18n="skill.1">Full-stack web development</li>
+                            <li data-i18n="skill.2">AI chat assistants</li>
+                            <li data-i18n="skill.3">Supabase &amp; Vercel</li>
+                            <li data-i18n="skill.4">Mobile apps</li>
+                            <li data-i18n="skill.5">C++ &amp; C#</li>
                         </ul>
                     </div>
                 </div> <!-- end about-expertise -->
@@ -266,34 +277,34 @@
 
                 <div class="row about-timelines">
                 <div class="column lg-12">
-                    <h2 class="text-pretitle">Experience &amp; Projects</h2>
+                    <h2 class="text-pretitle" data-i18n="xp.heading">Experience &amp; Projects</h2>
                     <ul class="xp-grid">
                         <li class="xp-card">
-                            <h3>Freelance Web Developer</h3>
-                            <p class="xp-meta">College team projects</p>
-                            <p class="xp-when">2026 · about 3 months</p>
-                            <p>Built websites for real customers, and worked on video editing and graphic design such as banners and logos.</p>
+                            <h3 data-i18n="xp.freelance.title">Freelance Web Developer</h3>
+                            <p class="xp-meta" data-i18n="xp.freelance.meta">College team projects</p>
+                            <p class="xp-when" data-i18n="xp.freelance.when">2026 · about 3 months</p>
+                            <p data-i18n="xp.freelance.desc">Built websites for real customers, and worked on video editing and graphic design such as banners and logos.</p>
                         </li>
                         <li class="xp-card">
                             <h3><a href="https://basmagi-quiz.vercel.app/" target="_blank" rel="noopener noreferrer">Basmagi Quiz</a></h3>
-                            <p class="xp-meta">Solo project · Educational platform</p>
-                            <p class="xp-when">Active</p>
-                            <p>Interactive quizzes and lessons with sign-in, admin dashboards, Gemini AI, and an MCP server that lets AI assistants browse the platform and draft quizzes for human review.</p>
+                            <p class="xp-meta" data-i18n="xp.basmagi.meta">Solo project · Educational platform</p>
+                            <p class="xp-when" data-i18n="xp.basmagi.when">Active</p>
+                            <p data-i18n="xp.basmagi.desc">Interactive quizzes and lessons with sign-in, admin dashboards, Gemini AI, and an MCP server that lets AI assistants browse the platform and draft quizzes for human review.</p>
                         </li>
                         <li class="xp-card">
-                            <h3>More solo projects</h3>
-                            <p class="xp-meta">Web and Android</p>
-                            <p class="xp-when">Active</p>
-                            <p><a href="https://al-seerah.vercel.app/" target="_blank" rel="noopener noreferrer">Al-Seerah</a>: 30 stations of the Prophet's life, on the web and Android. <a href="https://rofoof-almasajid.vercel.app/" target="_blank" rel="noopener noreferrer">Rofoof Al-Masajid</a>: a community catalog of mosque-library books in Egypt. <a href="https://mr-amr-mohamed.vercel.app/" target="_blank" rel="noopener noreferrer">Mr. Amr Mohamed</a>: a portfolio with AI chat and an admin dashboard.</p>
+                            <h3 data-i18n="xp.more.title">More solo projects</h3>
+                            <p class="xp-meta" data-i18n="xp.more.meta">Web and Android</p>
+                            <p class="xp-when" data-i18n="xp.more.when">Active</p>
+                            <p data-i18n-html="xp.more.desc_html"><a href="https://al-seerah.vercel.app/" target="_blank" rel="noopener noreferrer">Al-Seerah</a>: 30 stations of the Prophet's life, on the web and Android. <a href="https://rofoof-almasajid.vercel.app/" target="_blank" rel="noopener noreferrer">Rofoof Al-Masajid</a>: a community catalog of mosque-library books in Egypt. <a href="https://mr-amr-mohamed.vercel.app/" target="_blank" rel="noopener noreferrer">Mr. Amr Mohamed</a>: a portfolio with AI chat and an admin dashboard.</p>
                         </li>
                     </ul>
-                    <h2 class="text-pretitle">Education</h2>
+                    <h2 class="text-pretitle" data-i18n="edu.heading">Education</h2>
                     <ul class="xp-grid xp-grid--one">
                         <li class="xp-card">
-                            <h3>Minya National University</h3>
-                            <p class="xp-meta">Faculty of Computers &amp; AI · Artificial Intelligence</p>
-                            <p class="xp-when">Expected graduation 2028</p>
-                            <p>Third year of four.</p>
+                            <h3 data-i18n="edu.school">Minya National University</h3>
+                            <p class="xp-meta" data-i18n="edu.meta">Faculty of Computers &amp; AI · Artificial Intelligence</p>
+                            <p class="xp-when" data-i18n="edu.when">Expected graduation 2028</p>
+                            <p data-i18n="edu.desc">Third year of four.</p>
                         </li>
                     </ul>
                 </div>
@@ -311,22 +322,22 @@
 
                     <div class="column lg-12">
 
-                        <h2 class="text-pretitle">
+                        <h2 class="text-pretitle" data-i18n="works.pretitle">
                             Featured Works
                         </h2>
-                        <p class="h1">
+                        <p class="h1" data-i18n="works.subtitle">
                             A selection of my favorite websites, apps, designs, components and videos. Feel free to check them out.
                         </p>
 
                         <!-- Keep in sync with WORK_LINKS in js/site/shell.js -->
                         <nav class="work-browse" aria-labelledby="workBrowseTitle">
-                            <h3 id="workBrowseTitle" class="work-browse__title">Browse all work by category</h3>
+                            <h3 id="workBrowseTitle" class="work-browse__title" data-i18n="works.browse">Browse all work by category</h3>
                             <ul class="work-browse__list">
-                                <li><a href="/websites"><strong>Websites</strong><small>Sites and web builds</small></a></li>
-                                <li><a href="/apps-tools"><strong>Apps &amp; Tools</strong><small>Web apps and utilities</small></a></li>
-                                <li><a href="/graphic-designs"><strong>Graphic Designs</strong><small>Branding and visual cases</small></a></li>
-                                <li><a href="/ui-components"><strong>UI Components</strong><small>Previews with source</small></a></li>
-                                <li><a href="/videos"><strong>Videos</strong><small>YouTube and edited videos</small></a></li>
+                                <li><a href="/websites"><strong data-i18n="nav.work.websites.title">Websites</strong><small data-i18n="nav.work.websites.desc">Sites and web builds</small></a></li>
+                                <li><a href="/apps-tools"><strong data-i18n="nav.work.apps.title">Apps &amp; Tools</strong><small data-i18n="nav.work.apps.desc">Web apps and utilities</small></a></li>
+                                <li><a href="/graphic-designs"><strong data-i18n="nav.work.graphics.title">Graphic Designs</strong><small data-i18n="nav.work.graphics.desc">Branding and visual cases</small></a></li>
+                                <li><a href="/ui-components"><strong data-i18n="nav.work.components.title">UI Components</strong><small data-i18n="nav.work.components.desc">Previews with source</small></a></li>
+                                <li><a href="/videos"><strong data-i18n="nav.work.videos.title">Videos</strong><small data-i18n="nav.work.videos.desc">YouTube and edited videos</small></a></li>
                             </ul>
                         </nav>
 
@@ -353,7 +364,7 @@
 
                     </div> <!-- end column -->
 
-                    <div id="portfolioModals"></div>
+                    <dialog id="workDialog" class="pv" data-lenis-prevent aria-labelledby="workDialogTitle"></dialog>
 
                 </div> <!-- end works-portfolio -->
 
@@ -367,31 +378,31 @@
             <div class="row">
                 <div class="column lg-12">
                     <div class="tm-head">
-                        <h2 class="text-pretitle">Testimonials</h2>
-                        <button type="button" class="btn btn--primary tm-open" data-testimonial-open hidden>Write a testimonial</button>
+                        <h2 class="text-pretitle" data-i18n="tm.heading">Testimonials</h2>
+                        <button type="button" class="btn btn--primary tm-open" data-testimonial-open hidden data-i18n="tm.open">Write a testimonial</button>
                     </div>
                     <ul class="tm-list" data-testimonial-list hidden></ul>
                     <div class="tm-invite" data-testimonial-invite>
-                        <p>Worked or studied with me? I'd love to hear what it was like, in Arabic or English.</p>
-                        <button type="button" class="btn btn--primary tm-open" data-testimonial-open>Write a testimonial</button>
+                        <p data-i18n="tm.invite">Worked or studied with me? I'd love to hear what it was like, in Arabic or English.</p>
+                        <button type="button" class="btn btn--primary tm-open" data-testimonial-open data-i18n="tm.open">Write a testimonial</button>
                     </div>
                 </div>
             </div>
             <dialog class="tm-dialog" data-lenis-prevent aria-labelledby="tmTitle">
                 <div class="tm-dialog__head">
-                    <h2 id="tmTitle">Write a testimonial</h2>
+                    <h2 id="tmTitle" data-i18n="tm.dialog.title">Write a testimonial</h2>
                     <button type="button" class="tm-close" aria-label="Close" data-testimonial-close>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
                     </button>
                 </div>
                 <form class="tm-form" novalidate>
-                    <label>Your name
+                    <label><span data-i18n="tm.form.name">Your name</span>
                         <input name="writer_name" type="text" maxlength="80" autocomplete="name" dir="auto" required>
                     </label>
-                    <label>Your relationship to me <span>(optional)</span>
-                        <input name="relationship" type="text" maxlength="80" placeholder="Friend in college, relative…" dir="auto">
+                    <label><span data-i18n-html="tm.form.relationship_html">Your relationship to me <span>(optional)</span></span>
+                        <input name="relationship" type="text" maxlength="80" placeholder="Friend in college, relative…" data-i18n-placeholder="tm.form.relationship_placeholder" dir="auto">
                     </label>
-                    <label>Your testimony
+                    <label><span data-i18n="tm.form.testimony">Your testimony</span>
                         <textarea name="testimony" rows="5" minlength="10" maxlength="600" dir="auto" required></textarea>
                     </label>
                     <p class="tm-counter" data-testimonial-counter>0 / 600</p>
@@ -399,13 +410,13 @@
                         <input name="website" type="text" tabindex="-1" autocomplete="off">
                     </label>
                     <p class="tm-status" data-testimonial-status role="status" aria-live="polite"></p>
-                    <button type="submit" class="tm-send">Send testimonial</button>
-                    <p class="tm-note">Your name, relationship and words may be shown publicly after I review them.</p>
+                    <button type="submit" class="tm-send" data-i18n="tm.form.send">Send testimonial</button>
+                    <p class="tm-note" data-i18n="tm.form.note">Your name, relationship and words may be shown publicly after I review them.</p>
                 </form>
                 <div class="tm-success" data-testimonial-success hidden>
-                    <h3 tabindex="-1">Thank you!</h3>
-                    <p>Your testimonial was sent. It will appear here after I review it.</p>
-                    <button type="button" class="tm-send" data-testimonial-close>Done</button>
+                    <h3 tabindex="-1" data-i18n="tm.success.title">Thank you!</h3>
+                    <p data-i18n="tm.success.body">Your testimonial was sent. It will appear here after I review it.</p>
+                    <button type="button" class="tm-send" data-testimonial-close data-i18n="tm.success.done">Done</button>
                 </div>
             </dialog>
         </section> <!-- end s-testimonial -->
@@ -417,11 +428,11 @@
 
                 <div class="row contact-top">
                     <div class="column lg-12">
-                        <h2 class="text-pretitle">
+                        <h2 class="text-pretitle" data-i18n="contact.pretitle">
                             Get In Touch
                         </h2>
 
-                        <p class="h1">
+                        <p class="h1" data-i18n="contact.subtitle">
                             I love to hear from you.
                             Whether you have a question or just
                             want to chat about Programming, tech & development — shoot me a message.
@@ -431,7 +442,18 @@
 
                 <div class="row contact-bottom">
                     <div class="column lg-3 md-5 tab-6 stack-on-550 contact-block">
-                        <h3 class="text-pretitle">Reach me at</h3>
+                        <div class="contact-reach-row">
+                            <h3 class="text-pretitle" data-i18n="contact.reach">Reach me at</h3>
+                            <button type="button" class="copy-email-btn" data-copy-email data-i18n-aria-label="contact.copy_aria" data-i18n-title="contact.copy_aria" aria-label="Copy email address" title="Copy email address">
+                                <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="20 6 9 17 4 12"></polyline>
+                                </svg>
+                            </button>
+                        </div>
                         <p class="contact-links">
                             <a href="mailto:belalamrofficial@gmail.com" class="mailtoui" data-setting-href="contact_email" data-setting="contact_email">belalamrofficial@gmail.com</a>
                             <br>
@@ -439,7 +461,7 @@
                         </p>
                     </div>
                     <div class="column lg-4 md-5 tab-6 stack-on-550 contact-block">
-                        <h3 class="text-pretitle">Social</h3>
+                        <h3 class="text-pretitle" data-i18n="contact.social">Social</h3>
                         <ul class="contact-social">
                             <li><a href="https://t.me/BelalAmrMohamed" data-setting-href="contact_telegram" target="_blank" rel="noopener noreferrer">Telegram</a></li>
                             <li><a href="https://www.upwork.com/freelancers/~0169eeff3e0d6045d8?mp_source=share"
@@ -450,14 +472,14 @@
                             <li><a href="https://wa.me/201118482193" target="_blank"
                                     rel="noopener noreferrer">WhatsApp</a></li>
                             <li><a href="https://github.com/BelalAmrMohamed" data-setting-href="contact_github" target="_blank"
-                                    rel="noopener noreferrer">Github</a></li>
+                                    rel="noopener noreferrer">GitHub</a></li>
                             <li><a href="https://www.linkedin.com/in/belalamrmohamed/" data-setting-href="contact_linkedin" target="_blank"
                                     rel="noopener noreferrer">LinkedIn</a></li>
                         </ul>
                     </div>
                     <div class="column lg-4 md-12 contact-block">
                         <a href="mailto:belalamrofficial@gmail.com" data-setting-href="contact_email"
-                            class="mailtoui btn btn--medium u-fullwidth contact-btn">Say Hello.</a>
+                            class="mailtoui btn btn--medium u-fullwidth contact-btn" data-i18n="contact.cta">Say Hello.</a>
                     </div>
                 </div> <!-- end contact-bottom -->
 
@@ -472,11 +494,12 @@
 
             <div class="row">
                 <div class="column ss-copyright">
-                    <span>© Belal Amr Mohamed <span data-year>2026</span></span>
+                    <span>© <span data-i18n="footer.name">Belal Amr Mohamed</span> <span data-year>2026</span></span>
+                    <a href="/admin" class="footer-admin-link" data-i18n="footer.admin">Admin</a>
                 </div>
 
                 <div class="ss-go-top">
-                    <a class="smoothscroll" title="Back to Top" href="#top">
+                    <a class="smoothscroll" title="Back to Top" data-i18n-title="footer.top" href="#top">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill-rule="evenodd"
                             clip-rule="evenodd">
                             <path
@@ -496,10 +519,10 @@
     <script>document.querySelector('[data-year]').textContent = new Date().getFullYear();</script>
     <script src="js/plugins.js"></script>
     <script src="js/main.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-    <script src="js/site-config.js"></script>
-    <script src="js/portfolio.js"></script>
-    <script src="js/testimonials.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" defer></script>
+    <script src="js/site-config.js" defer></script>
+    <script type="module" src="js/portfolio.js"></script>
+    <script src="js/testimonials.js" defer></script>
     <script src="js/vendor/gsap-3.15.1.min.js"></script>
     <script src="js/vendor/ScrollTrigger-3.15.1.min.js"></script>
     <script src="js/vendor/lenis-1.3.32.min.js"></script>
@@ -522,8 +545,37 @@
                     window.location.href = `mailto:${email}`;
                 });
             });
+
+            const copyBtn = document.querySelector('[data-copy-email]');
+            if (copyBtn && navigator.clipboard) {
+                let resetTimer;
+                copyBtn.addEventListener('click', async function () {
+                    const emailLink = document.querySelector('.contact-links .mailtoui');
+                    const email = (emailLink ? emailLink.textContent : 'belalamrofficial@gmail.com').trim();
+                    const i18n = window.BELAL_I18N;
+                    clearTimeout(resetTimer);
+                    copyBtn.classList.remove('is-copied', 'is-failed');
+                    try {
+                        await navigator.clipboard.writeText(email);
+                        copyBtn.classList.add('is-copied');
+                        copyBtn.setAttribute('aria-label', i18n ? i18n.t('contact.copied') : 'Copied!');
+                        resetTimer = setTimeout(() => {
+                            copyBtn.classList.remove('is-copied');
+                            copyBtn.setAttribute('aria-label', i18n ? i18n.t('contact.copy_aria') : 'Copy email address');
+                        }, 1800);
+                    } catch {
+                        copyBtn.classList.add('is-failed');
+                        copyBtn.setAttribute('aria-label', i18n ? i18n.t('contact.copy_failed') : 'Failed');
+                        resetTimer = setTimeout(() => {
+                            copyBtn.classList.remove('is-failed');
+                            copyBtn.setAttribute('aria-label', i18n ? i18n.t('contact.copy_aria') : 'Copy email address');
+                        }, 1800);
+                    }
+                });
+            }
         });
     </script>
+    <script type="module" src="/js/site/i18n.js"></script>
     <script src="/js/site/nav.js" defer></script>
 </body>
 

@@ -127,7 +127,7 @@ function createPortfolioActions() {
       description: "Show Belal's published profile and picture.",
       icon: PROFILE_ICON,
       execute: () =>
-        `![Belal Amr Mohamed](/images/about-photo.png)\n\n**Belal Amr Mohamed**\n\n${markdownText(getProfileSummary())}`,
+        `![Belal Amr Mohamed](/images/about-photo.webp)\n\n**Belal Amr Mohamed**\n\n${markdownText(getProfileSummary())}`,
     },
   ];
 
