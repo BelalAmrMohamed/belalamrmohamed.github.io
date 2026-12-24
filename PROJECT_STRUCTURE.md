@@ -77,7 +77,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.62 MB, 35810 LOC]
+├── public/ [3.62 MB, 35812 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -89,7 +89,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [199.32 KB, 7017 LOC]
+│   ├── css/ [199.49 KB, 7019 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -362,7 +362,7 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 35810 |
+| `public` | 35812 |
 | `Animated UI Components` | 20031 |
 | `supabase` | 2886 |
 | `api` | 1592 |
@@ -384,7 +384,7 @@ Belal Amr Mohamed/
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown.js` | 2389 |
 | `Animated UI Components/Professional-AI-Agent-Template.md/public/src/shared/markdown-css.js` | 1280 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/css/admin-dashboard.css` | 1161 |
+| `public/css/admin-dashboard.css` | 1163 |
 
 ### Code Files
 
@@ -393,15 +393,15 @@ Belal Amr Mohamed/
 | .js | 125 | 38954 | 2 MB |
 | .sql | 37 | 2512 | 108.91 KB |
 | .html | 21 | 3031 | 150.75 KB |
-| .css | 13 | 15346 | 418.01 KB |
-| .md | 9 | 2579 | 92.59 KB |
+| .css | 13 | 15348 | 418.19 KB |
+| .md | 9 | 2579 | 93 KB |
 | .mjs | 7 | 908 | 42.93 KB |
 | .json | 4 | 75 | 16.2 KB |
 | .txt | 2 | 33 | 1.8 KB |
 | .webmanifest | 1 | 84 | 1.93 KB |
 | .xml | 1 | 36 | 1.04 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **221** | **63973** | **2.83 MB** |
+| **Total** | **221** | **63975** | **2.83 MB** |
 
 ### Binary / Media Files (Physical Size)
 

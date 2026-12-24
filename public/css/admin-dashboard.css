@@ -1066,14 +1066,15 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
   flex: 1; min-height: 0; overflow: hidden auto; padding: 0.75rem 0.5rem;
   scrollbar-width: thin; scrollbar-color: #2e3036 transparent;
 }
-.dashboard-nav ul { gap: 2px; }
+.dashboard-nav ul { grid-template-columns: minmax(0, 1fr); gap: 2px; }
 /* Same box in every sidebar state, so items never move. */
 .dashboard-nav .nav-group { display: block; height: 1rem; line-height: 1rem; margin: 1rem 0 0.25rem; padding: 0 0.75rem; white-space: nowrap; overflow: hidden; }
 .dashboard-nav .nav-group:first-child { margin-top: 0; }
 .dashboard-nav .nav-btn {
-  height: 2.25rem; padding: 0 0.75rem; border: 0; border-radius: 6px; box-shadow: none;
-  font-size: 0.875rem; white-space: nowrap; transition-property: color, background-color;
+  position: relative; height: 2.25rem; padding: 0 0.75rem 0 0.9375rem; border: 0; border-radius: 6px; box-shadow: none;
+  font-size: 0.875rem; white-space: nowrap; overflow: hidden; transition-property: color, background-color;
 }
+.dashboard-nav .nav-label { min-width: 0; overflow: hidden; transition: opacity 120ms ease; }
 .dashboard-nav .nav-btn:hover { background: var(--accent); }
 .dashboard-nav .nav-btn[aria-current="page"] { background: var(--muted); color: var(--foreground); }
 .dashboard-nav .nav-btn:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); }
@@ -1114,12 +1115,13 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
   .is-narrow .dashboard-side { width: 64px; transition: width 150ms ease; }
   .is-peek .dashboard-side { width: var(--side-w, 224px); box-shadow: 12px 0 32px rgba(0, 0, 0, 0.45); }
   .is-rail .dashboard-nav { scrollbar-width: none; }
-  .is-rail .nav-btn { position: relative; justify-content: center; padding: 0; }
-  .is-rail .nav-label {
-    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
-  }
+  .is-rail .nav-btn { gap: 0; padding-inline-end: 0; }
+  .is-rail .nav-label { opacity: 0; pointer-events: none; }
   .is-rail .dashboard-nav .nav-group { position: relative; padding: 0; color: transparent; }
-  .is-rail .dashboard-nav .nav-group::after { content: ""; position: absolute; inset: 50% 0.5rem auto; height: 1px; background: var(--border); }
+  .is-rail .dashboard-nav .nav-group::after {
+    content: ""; position: absolute; left: 0.5rem; right: 0.5rem;
+    top: calc(50% - 0.375rem); height: 1px; background: var(--border); transform: translateY(-50%);
+  }
   .is-rail .dashboard-nav .nav-group:first-child::after { display: none; }
   .is-rail #testimonialBadge { position: absolute; top: 0; right: 0; }
 }
@@ -1143,7 +1145,7 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
   .nav-account .dashboard-account { justify-content: flex-start; }
   .nav-account .account-email { overflow-wrap: anywhere; }
 }
-@media (prefers-reduced-motion: reduce) { .dashboard-side, .dashboard-side.is-open, .is-narrow .dashboard-side { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .dashboard-side, .dashboard-side.is-open, .is-narrow .dashboard-side, .dashboard-nav .nav-label { transition: none; } }
 
 /* ---------- Project row actions ---------- */
 .btn-feature[aria-pressed="true"] { color: var(--accent-yellow); border-color: rgba(234, 190, 124, 0.35); background: var(--accent-yellow-dim); }
