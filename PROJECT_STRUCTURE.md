@@ -21,8 +21,8 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [142.21 KB, 3608 LOC]
-│   ├── _lib/ [86.55 KB, 2297 LOC]
+├── api/ [144.64 KB, 3608 LOC]
+│   ├── _lib/ [88.79 KB, 2297 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -110,8 +110,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [713.2 KB, 9032 LOC]
-│   │   ├── admin/ [191.33 KB, 4286 LOC]
+│   ├── js/ [713.38 KB, 9032 LOC]
+│   │   ├── admin/ [191.51 KB, 4286 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -273,8 +273,8 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [135.08 KB, 3255 LOC]
-│   ├── migrations/ [82.79 KB, 1956 LOC]
+├── supabase/ [135.43 KB, 3255 LOC]
+│   ├── migrations/ [83.12 KB, 1956 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -296,7 +296,7 @@ Belal Amr Mohamed/
 │   │   ├── 20261224161932_mcp_admin_tokens_and_quota.sql
 │   │   └── 20261224162522_grant_service_role_mcp_access.sql
 │   │
-│   ├── rollbacks/ [9.47 KB, 179 LOC]
+│   ├── rollbacks/ [9.5 KB, 179 LOC]
 │   │   ├── 20261018000100_rollback.sql
 │   │   ├── 20261018000200_rollback.sql
 │   │   ├── 20261018000300_rollback.sql
@@ -321,7 +321,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [36.61 KB, 772 LOC]
+└── tests/ [36.95 KB, 772 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
@@ -366,19 +366,19 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 95 | 27151 | 1.45 MB |
-| .sql | 40 | 2822 | 118.72 KB |
+| .js | 95 | 27151 | 1.46 MB |
+| .sql | 40 | 2822 | 119.08 KB |
 | .html | 21 | 3169 | 164.25 KB |
-| .mjs | 10 | 1251 | 54.82 KB |
+| .mjs | 10 | 1251 | 55.16 KB |
 | .css | 9 | 11532 | 319.21 KB |
-| .md | 8 | 2520 | 90.14 KB |
+| .md | 8 | 2520 | 90.52 KB |
 | .json | 4 | 103 | 17.57 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **194** | **49663** | **2.34 MB** |
+| **Total** | **194** | **49663** | **2.35 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -391,4 +391,4 @@ Belal Amr Mohamed/
 | **Total** | **36** | **1.47 MB** |
 
 **Grand Total Files:** 230  
-**Total Repository Size:** 3.81 MB
+**Total Repository Size:** 3.82 MB
