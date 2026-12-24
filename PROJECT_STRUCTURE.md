@@ -11,9 +11,7 @@ Run `npm run map` to regenerate this file.
 
 ```text
 Belal Amr Mohamed/
-├── desktop.ini
 ├── LICENSE.txt
-├── mcp-preview-fixes.patch
 ├── package-lock.json
 ├── package.json
 ├── PROJECT_STRUCTURE.md
@@ -345,11 +343,11 @@ Belal Amr Mohamed/
 | `public` | 38181 |
 | `api` | 3824 |
 | `supabase` | 3255 |
-| `(root)` | 1591 |
 | `docs` | 1460 |
 | `scripts` | 1222 |
 | `tests` | 821 |
 | `Animated UI Components` | 609 |
+| `(root)` | 573 |
 
 ### Top 10 Largest Code Files
 
@@ -363,8 +361,8 @@ Belal Amr Mohamed/
 | `public/css/admin-dashboard.css` | 1174 |
 | `api/_lib/mcpAdmin.js` | 1143 |
 | `public/admin.html` | 1069 |
-| `mcp-preview-fixes.patch` | 1015 |
 | `public/css/vendor.css` | 872 |
+| `public/src/components/telegram-bot-card/telegram-bot-card.css` | 731 |
 
 ### Code Files
 
@@ -375,16 +373,14 @@ Belal Amr Mohamed/
 | .html | 21 | 3169 | 164.25 KB |
 | .mjs | 10 | 1300 | 58.75 KB |
 | .css | 9 | 11532 | 319.21 KB |
-| .md | 8 | 2527 | 90.32 KB |
+| .md | 8 | 2527 | 90.71 KB |
 | .json | 4 | 104 | 31.54 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
-| .ini | 1 | 3 | 228 B |
-| .patch | 1 | 1015 | 43.5 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **197** | **50963** | **2.42 MB** |
+| **Total** | **195** | **49945** | **2.37 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -397,5 +393,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 6.98 KB |
 | **Total** | **37** | **1.5 MB** |
 
-**Grand Total Files:** 234  
-**Total Repository Size:** 3.92 MB
+**Grand Total Files:** 232  
+**Total Repository Size:** 3.87 MB
