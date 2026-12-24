@@ -89,7 +89,16 @@ export function validateVariantDraft({ preview, depsText, files }) {
 // A variant's preview page lives in a reserved file row. It is only ever rendered inside a sandboxed iframe
 // (sandbox="allow-scripts", no allow-same-origin) via srcdoc, so it runs in an opaque origin with no access to this site.
 export const PREVIEW_FILE = '.preview/index.html';
-export const PREVIEW_CSP = "default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src data: blob: https:; font-src data: https://fonts.gstatic.com; media-src data: blob: https:; connect-src 'none'";
+export const PREVIEW_CSP = "default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src data: blob: https:; font-src data: https://fonts.gstatic.com; media-src data: blob: https:; connect-src 'none'";
+
+// Previews run under this CSP and also inherit the site's own (vercel.json), so a script from any other host is blocked.
+export function blockedScriptSources(html) {
+  const allowed = new Set(/script-src ([^;]*)/.exec(PREVIEW_CSP)[1].split(' ').filter((s) => s.startsWith('https://')).map((s) => new URL(s).host));
+  const sources = [...String(html).matchAll(/<script\b[^>]*?\ssrc\s*=\s*["']?([^"'\s>]+)/gi)].map((m) => m[1]);
+  return sources.filter((src) => {
+    try { return !allowed.has(new URL(src, 'https://invalid.invalid/').host); } catch { return true; }
+  });
+}
 
 export const sourceFiles = (files) => (files || []).filter((f) => f.path !== PREVIEW_FILE);
 

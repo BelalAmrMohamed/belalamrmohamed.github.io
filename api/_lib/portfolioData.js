@@ -47,7 +47,11 @@ export function getServiceSupabaseClient(env = process.env) {
 }
 
 export function getSiteUrl(env = process.env) {
-  return (env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).trim().replace(/\/+$/, "");
+  const url = (env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
+  // A localhost value copied into a deployed environment would put dead links in every tool result.
+  const deployed = env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview";
+  if (!url || (deployed && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(url))) return DEFAULT_SITE_URL;
+  return url;
 }
 
 export function getRequestIp(req) {

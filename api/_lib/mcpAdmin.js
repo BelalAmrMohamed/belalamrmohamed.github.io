@@ -8,6 +8,7 @@ import {
   MAX_SOURCE_CHARS,
   PREVIEW_CSP,
   PREVIEW_FILE,
+  blockedScriptSources,
   formatDependencies,
   parseDependencies,
   validateFilePath,
@@ -15,6 +16,7 @@ import {
 } from "../../public/js/site/component-model.js";
 import { isValidSlug, itemUrl } from "../../public/js/site/item-path.js";
 import { McpToolError, createMcpDispatcher } from "./mcpProtocol.js";
+import { buildPreviewHtml, generatedPreviewOptions, isGeneratedPreview } from "./previewBuild.js";
 import {
   getComponent,
   getComponentFile,
@@ -97,12 +99,57 @@ async function loadVariantFiles(client, variantId) {
   return data || [];
 }
 
-async function syncVariantMeta(client, variant) {
+// A project's updated_at should move when its variants or files change, not only its own columns.
+async function touchProject(client, projectId) {
+  const { error } = await client
+    .from("portfolio_projects")
+    .update({ updated_at: new Date().toISOString() })
+    .eq("id", projectId);
+  if (error) throw error;
+}
+
+function assertPreviewScripts(html) {
+  const blocked = blockedScriptSources(html);
+  if (blocked.length) {
+    throw new McpToolError(`Preview loads scripts the site's CSP blocks: ${blocked.join(", ")}. Use https://cdn.jsdelivr.net/npm/... instead.`, "validation_error");
+  }
+}
+
+async function savePreview(client, variantId, html) {
+  const { data: existing } = await client
+    .from("portfolio_component_files")
+    .select("id")
+    .eq("variant_id", variantId)
+    .eq("path", PREVIEW_FILE)
+    .maybeSingle();
+  const row = { source: html, is_entry: false, sort_order: -1 };
+  const { error } = existing
+    ? await client.from("portfolio_component_files").update(row).eq("id", existing.id)
+    : await client.from("portfolio_component_files").insert({ variant_id: variantId, path: PREVIEW_FILE, ...row });
+  if (error) throw error;
+  return Boolean(existing);
+}
+
+// Rebuilds a generated preview after its sources change. Hand-written previews are left alone.
+async function syncVariantMeta(client, variant, { rebuildPreview = true } = {}) {
   const files = await loadVariantFiles(client, variant.id);
   const srcFiles = files.filter((f) => f.path !== PREVIEW_FILE);
   const preview = files.find((f) => f.path === PREVIEW_FILE && String(f.source || "").trim());
   const entry = srcFiles.find((f) => f.is_entry) || null;
-  const buildState = (preview || variant.format === "html_css_js") ? "built" : "none";
+  // "built" means there is nothing left to compile (HTML) or the preview was generated from these sources (React).
+  let buildState = variant.format === "html_css_js" ? "built" : "none";
+  let buildError = null;
+  if (preview && isGeneratedPreview(preview.source)) {
+    buildState = "built";
+    if (rebuildPreview) {
+      try {
+        await savePreview(client, variant.id, await buildPreviewHtml(srcFiles, generatedPreviewOptions(preview.source) || {}));
+      } catch (err) {
+        buildState = "failed";
+        buildError = err.message;
+      }
+    }
+  }
 
   const { error } = await client
     .from("portfolio_component_variants")
@@ -112,7 +159,13 @@ async function syncVariantMeta(client, variant) {
     })
     .eq("id", variant.id);
   if (error) throw error;
-  return { entry_file: entry ? entry.path : null, build_state: buildState, file_count: srcFiles.length };
+  await touchProject(client, variant.portfolio_project_id);
+  return {
+    entry_file: entry ? entry.path : null,
+    build_state: buildState,
+    file_count: srcFiles.length,
+    ...(buildError ? { build_error: buildError } : {}),
+  };
 }
 
 export function createAdminMcpDispatcher({ getClient, env = process.env, fetchImpl = fetch }) {
@@ -286,6 +339,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           if (previewHtml !== null && previewHtml.length > MAX_SOURCE_CHARS) {
             throw new McpToolError(`preview_html exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
           }
+          if (previewHtml !== null) assertPreviewScripts(previewHtml);
           validatedVariant = { format: v.format, dependencies: deps.value, files, previewHtml };
         }
 
@@ -316,7 +370,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         let createdVariant = null;
         if (validatedVariant) {
           const entry = validatedVariant.files.find((f) => f.is_entry);
-          const buildState = (validatedVariant.previewHtml?.trim() || validatedVariant.format === "html_css_js") ? "built" : "none";
+          const buildState = validatedVariant.format === "html_css_js" ? "built" : "none";
           const { data: varRow, error: varErr } = await client
             .from("portfolio_component_variants")
             .insert({
@@ -493,6 +547,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           if (error) throw error;
           variant = data;
         }
+        await touchProject(client, project.id);
 
         await writeMcpAudit(client, {
           actor: ctx.actor,
@@ -508,7 +563,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
     {
       definition: {
         name: "admin_upsert_component_file",
-        description: "Add or replace ONE source file in a component variant (creates the variant automatically if missing). Keeps entry_file synced.",
+        description: "Add or replace ONE source file in a component variant (creates the variant automatically if missing). The first file becomes the entry file automatically. A generated preview is rebuilt after the change.",
         inputSchema: {
           type: "object",
           properties: {
@@ -517,7 +572,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
             format: { type: "string", enum: VALID_FORMATS },
             path: { type: "string", description: "Relative file path, e.g. src/Button.tsx." },
             source: { type: "string", description: `Full source text (max ${MAX_SOURCE_CHARS} chars).` },
-            is_entry: { type: "boolean", description: "Set true to mark this file as the single entry file." },
+            is_entry: { type: "boolean", description: "Set true to mark this file as the single entry file. The first file uploaded to a variant becomes the entry automatically." },
             sort_order: { type: "integer" },
             expected_updated_at: { type: "string", description: "Optional ISO timestamp for optimistic concurrency on existing file." },
           },
@@ -672,6 +727,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         }
 
         const nextSource = args.replace_all ? source.split(find).join(replace) : source.replace(find, replace);
+        if (path === PREVIEW_FILE) assertPreviewScripts(nextSource);
         if (nextSource.length > MAX_SOURCE_CHARS) {
           throw new McpToolError(`Patched file exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
         }
@@ -684,7 +740,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           .single();
         if (updErr) throw updErr;
 
-        if (path === PREVIEW_FILE) await syncVariantMeta(client, variant);
+        // Patching the preview itself must not overwrite the patch with a rebuild.
+        const meta = await syncVariantMeta(client, variant, { rebuildPreview: path !== PREVIEW_FILE });
         await writeMcpAudit(client, {
           actor: ctx.actor,
           action: "update",
@@ -698,6 +755,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           patched: true,
           replacements: args.replace_all ? occurrences : 1,
           file: { ...saved, chars: nextSource.length },
+          variant: meta,
         };
       },
     },
@@ -780,27 +838,10 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           throw new McpToolError(`Preview HTML exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
         }
 
-        const { data: existing } = await client
-          .from("portfolio_component_files")
-          .select("id")
-          .eq("variant_id", variant.id)
-          .eq("path", PREVIEW_FILE)
-          .maybeSingle();
+        assertPreviewScripts(html);
+        const existing = await savePreview(client, variant.id, html);
 
-        if (existing) {
-          const { error } = await client
-            .from("portfolio_component_files")
-            .update({ source: html, is_entry: false, sort_order: -1 })
-            .eq("id", existing.id);
-          if (error) throw error;
-        } else {
-          const { error } = await client
-            .from("portfolio_component_files")
-            .insert({ variant_id: variant.id, path: PREVIEW_FILE, source: html, is_entry: false, sort_order: -1 });
-          if (error) throw error;
-        }
-
-        const meta = await syncVariantMeta(client, variant);
+        const meta = await syncVariantMeta(client, variant, { rebuildPreview: false });
         await writeMcpAudit(client, {
           actor: ctx.actor,
           action: existing ? "update" : "insert",
@@ -808,6 +849,48 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           entityId: project.id,
           entityLabel: `${project.title} — ${PREVIEW_FILE}`,
           changes: { format: args.format, chars: html.length },
+        });
+        return { saved: true, chars: html.length, variant: meta };
+      },
+    },
+    {
+      definition: {
+        name: "admin_generate_component_preview",
+        description: "Preferred way to make a React preview: builds it from the variant's TSX files and stores it. It is rebuilt automatically when those files change, and syntax or import errors are returned (types are not checked). Only react and react-dom can be imported.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            id: { type: "string" },
+            slug: { type: "string" },
+            demo: { type: "string", description: "Optional TSX module whose default export renders the component with sample props. Import component files as \"./src/Name\". Without it, the entry file's export is rendered with no props." },
+            body_class: { type: "string", description: "Optional Tailwind classes for the preview page body." },
+          },
+          additionalProperties: false,
+        },
+      },
+      handler: async (args, ctx) => {
+        const client = getClient();
+        const project = await resolveProject(client, args);
+        const variant = await resolveVariant(client, project.id, "react_ts_tailwind");
+        if (!variant) throw new McpToolError("This component has no react_ts_tailwind variant.", "not_found");
+
+        const sources = (await loadVariantFiles(client, variant.id)).filter((f) => f.path !== PREVIEW_FILE);
+        let html;
+        try {
+          html = await buildPreviewHtml(sources, { demo: args.demo, body_class: args.body_class });
+        } catch (err) {
+          throw new McpToolError(`Preview build failed: ${err.message}`, "build_error");
+        }
+        const existed = await savePreview(client, variant.id, html);
+        const meta = await syncVariantMeta(client, variant, { rebuildPreview: false });
+
+        await writeMcpAudit(client, {
+          actor: ctx.actor,
+          action: existed ? "update" : "insert",
+          entity: "component",
+          entityId: project.id,
+          entityLabel: `${project.title} — ${PREVIEW_FILE}`,
+          changes: { format: variant.format, chars: html.length, generated: true },
         });
         return { saved: true, chars: html.length, variant: meta };
       },
@@ -979,7 +1062,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         description: "Step-by-step workflow to add a new multi-file UI component safely as a draft.",
         arguments: [
           { name: "title", description: "Display title of the new component.", required: true },
-          { name: "format", description: `Component format (${VALID_FORMATS.join(" | ")}).`, required: true },
+          { name: "format", description: `Component format (${VALID_FORMATS.join(" | ")}). Leave empty to let the assistant decide.`, required: false },
           { name: "summary", description: "Short summary.", required: false },
         ],
       },
@@ -987,20 +1070,26 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         const title = String(args.title || "").trim();
         const format = String(args.format || "").trim();
         const summary = String(args.summary || "").trim();
+        if (format && !VALID_FORMATS.includes(format)) {
+          throw new Error(`format must be one of: ${VALID_FORMATS.join(", ")} (or empty).`);
+        }
+        const formatText = format
+          ? `in format \`${format}\``
+          : `in whichever format (${VALID_FORMATS.map((f) => `\`${f}\``).join(" or ")}) suits it best; decide yourself and say which you chose`;
         return {
-          description: `Add "${title}" (${format}) as a draft UI component.`,
+          description: `Add "${title}"${format ? ` (${format})` : ""} as a draft UI component.`,
           messages: [
             {
               role: "user",
               content: {
                 type: "text",
                 text: [
-                  `Add a new UI component titled "${title}" in format \`${format}\`.${summary ? ` Summary: ${summary}` : ""}`,
+                  `Add a new UI component titled "${title}" ${formatText}.${summary ? ` Summary: ${summary}` : ""}`,
                   "Follow this safe multi-file workflow:",
                   "1. Call `admin_create_ui_component` to create the draft record (use a clean lowercase hyphenated slug; do NOT publish yet).",
                   `2. Call \`admin_upsert_component_variant\` with allowed exact-version dependencies (${ALLOWED_DEPENDENCIES.join(", ")}).`,
                   "3. Upload each file one by one with `admin_upsert_component_file`, marking exactly one file with `is_entry: true`.",
-                  `4. Build a self-contained preview page compatible with the sandboxed CSP (${PREVIEW_CSP}) and save it with \`admin_set_component_preview\`.`,
+                  `4. Add a preview. For React use \`admin_generate_component_preview\`; otherwise save a self-contained page compatible with the sandboxed CSP (${PREVIEW_CSP}) with \`admin_set_component_preview\`.`,
                   "5. Call `admin_get_ui_component` to verify the manifest, entry file, and preview, then report back before publishing.",
                 ].join("\n"),
               },

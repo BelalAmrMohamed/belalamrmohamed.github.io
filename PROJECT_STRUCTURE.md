@@ -11,7 +11,9 @@ Run `npm run map` to regenerate this file.
 
 ```text
 Belal Amr Mohamed/
+├── desktop.ini
 ├── LICENSE.txt
+├── mcp-preview-fixes.patch
 ├── package-lock.json
 ├── package.json
 ├── PROJECT_STRUCTURE.md
@@ -21,12 +23,13 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [144.64 KB, 3608 LOC]
-│   ├── _lib/ [88.79 KB, 2297 LOC]
+├── api/ [155.03 KB, 3824 LOC]
+│   ├── _lib/ [99.19 KB, 2513 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
-│   │   └── portfolioData.js
+│   │   ├── portfolioData.js
+│   │   └── previewBuild.js
 │   │
 │   ├── ai-agent/ [31.96 KB, 770 LOC]
 │   │   ├── _keyPool.js
@@ -51,7 +54,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.36 MB, 38172 LOC]
+├── public/ [3.39 MB, 38181 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -110,8 +113,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [713.38 KB, 9032 LOC]
-│   │   ├── admin/ [191.51 KB, 4286 LOC]
+│   ├── js/ [713.96 KB, 9041 LOC]
+│   │   ├── admin/ [191.54 KB, 4286 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -134,7 +137,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [117.58 KB, 2860 LOC]
+│   │   ├── site/ [118.13 KB, 2869 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-model.js
@@ -243,6 +246,7 @@ Belal Amr Mohamed/
 │   │       └── index.html
 │   │
 │   ├── admin.html
+│   ├── android-chrome-192x192.ico
 │   ├── android-chrome-192x192.png
 │   ├── android-chrome-512x512.png
 │   ├── apple-touch-icon.png
@@ -321,7 +325,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [36.95 KB, 772 LOC]
+└── tests/ [40.55 KB, 821 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
@@ -338,14 +342,14 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 38172 |
-| `api` | 3608 |
+| `public` | 38181 |
+| `api` | 3824 |
 | `supabase` | 3255 |
+| `(root)` | 1584 |
 | `docs` | 1460 |
 | `scripts` | 1222 |
-| `tests` | 772 |
+| `tests` | 821 |
 | `Animated UI Components` | 609 |
-| `(root)` | 565 |
 
 ### Top 10 Largest Code Files
 
@@ -357,28 +361,30 @@ Belal Amr Mohamed/
 | `public/src/shared/markdown.js` | 2391 |
 | `public/src/shared/markdown-css.js` | 1280 |
 | `public/css/admin-dashboard.css` | 1174 |
+| `api/_lib/mcpAdmin.js` | 1143 |
 | `public/admin.html` | 1069 |
-| `api/_lib/mcpAdmin.js` | 1054 |
+| `mcp-preview-fixes.patch` | 1015 |
 | `public/css/vendor.css` | 872 |
-| `public/src/components/telegram-bot-card/telegram-bot-card.css` | 731 |
 
 ### Code Files
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 95 | 27151 | 1.46 MB |
+| .js | 96 | 27376 | 1.47 MB |
 | .sql | 40 | 2822 | 119.08 KB |
 | .html | 21 | 3169 | 164.25 KB |
-| .mjs | 10 | 1251 | 55.16 KB |
+| .mjs | 10 | 1300 | 58.75 KB |
 | .css | 9 | 11532 | 319.21 KB |
-| .md | 8 | 2520 | 90.52 KB |
-| .json | 4 | 103 | 17.57 KB |
+| .md | 8 | 2520 | 90.14 KB |
+| .json | 4 | 104 | 31.54 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
+| .ini | 1 | 3 | 228 B |
+| .patch | 1 | 1015 | 43.5 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **194** | **49663** | **2.35 MB** |
+| **Total** | **197** | **50956** | **2.42 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -387,8 +393,9 @@ Belal Amr Mohamed/
 | .jpg | 17 | 1.08 MB |
 | .png | 15 | 387.78 KB |
 | .svg | 3 | 3.27 KB |
+| .ico | 1 | 30.04 KB |
 | .pdf | 1 | 6.98 KB |
-| **Total** | **36** | **1.47 MB** |
+| **Total** | **37** | **1.5 MB** |
 
-**Grand Total Files:** 230  
-**Total Repository Size:** 3.82 MB
+**Grand Total Files:** 234  
+**Total Repository Size:** 3.92 MB

@@ -92,7 +92,7 @@ export function initComponentPanel({ getProject }) {
           portfolio_project_id: projectId, format,
           dependencies: parseDependencies(deps.value).value,
           entry_file: draftFiles.find((f) => f.is_entry).path,
-          build_state: (previewText.value.trim() || format === 'html_css_js') ? 'built' : 'none',
+          build_state: (format === 'html_css_js' || previewText.value.includes('<!-- generated-preview:v1 ')) ? 'built' : 'none',
           updated_at: new Date().toISOString(),
         }, { onConflict: 'portfolio_project_id,format' }).select('id').single());
         const keep = draftFiles.filter((f) => f.id).map((f) => f.id);

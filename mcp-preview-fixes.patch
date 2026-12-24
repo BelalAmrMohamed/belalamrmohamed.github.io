@@ -1,0 +1,1014 @@
+diff --git a/api/_lib/mcpAdmin.js b/api/_lib/mcpAdmin.js
+index 33fb944..4fdb69d 100644
+--- a/api/_lib/mcpAdmin.js
++++ b/api/_lib/mcpAdmin.js
+@@ -8,6 +8,7 @@ import {
+   MAX_SOURCE_CHARS,
+   PREVIEW_CSP,
+   PREVIEW_FILE,
++  blockedScriptSources,
+   formatDependencies,
+   parseDependencies,
+   validateFilePath,
+@@ -15,6 +16,7 @@ import {
+ } from "../../public/js/site/component-model.js";
+ import { isValidSlug, itemUrl } from "../../public/js/site/item-path.js";
+ import { McpToolError, createMcpDispatcher } from "./mcpProtocol.js";
++import { buildPreviewHtml, generatedPreviewOptions, isGeneratedPreview } from "./previewBuild.js";
+ import {
+   getComponent,
+   getComponentFile,
+@@ -97,12 +99,57 @@ async function loadVariantFiles(client, variantId) {
+   return data || [];
+ }
+ 
+-async function syncVariantMeta(client, variant) {
++// A project's updated_at should move when its variants or files change, not only its own columns.
++async function touchProject(client, projectId) {
++  const { error } = await client
++    .from("portfolio_projects")
++    .update({ updated_at: new Date().toISOString() })
++    .eq("id", projectId);
++  if (error) throw error;
++}
++
++function assertPreviewScripts(html) {
++  const blocked = blockedScriptSources(html);
++  if (blocked.length) {
++    throw new McpToolError(`Preview loads scripts the site's CSP blocks: ${blocked.join(", ")}. Use https://cdn.jsdelivr.net/npm/... instead.`, "validation_error");
++  }
++}
++
++async function savePreview(client, variantId, html) {
++  const { data: existing } = await client
++    .from("portfolio_component_files")
++    .select("id")
++    .eq("variant_id", variantId)
++    .eq("path", PREVIEW_FILE)
++    .maybeSingle();
++  const row = { source: html, is_entry: false, sort_order: -1 };
++  const { error } = existing
++    ? await client.from("portfolio_component_files").update(row).eq("id", existing.id)
++    : await client.from("portfolio_component_files").insert({ variant_id: variantId, path: PREVIEW_FILE, ...row });
++  if (error) throw error;
++  return Boolean(existing);
++}
++
++// Rebuilds a generated preview after its sources change. Hand-written previews are left alone.
++async function syncVariantMeta(client, variant, { rebuildPreview = true } = {}) {
+   const files = await loadVariantFiles(client, variant.id);
+   const srcFiles = files.filter((f) => f.path !== PREVIEW_FILE);
+   const preview = files.find((f) => f.path === PREVIEW_FILE && String(f.source || "").trim());
+   const entry = srcFiles.find((f) => f.is_entry) || null;
+-  const buildState = (preview || variant.format === "html_css_js") ? "built" : "none";
++  // "built" means there is nothing left to compile (HTML) or the preview was generated from these sources (React).
++  let buildState = variant.format === "html_css_js" ? "built" : "none";
++  let buildError = null;
++  if (preview && isGeneratedPreview(preview.source)) {
++    buildState = "built";
++    if (rebuildPreview) {
++      try {
++        await savePreview(client, variant.id, await buildPreviewHtml(srcFiles, generatedPreviewOptions(preview.source) || {}));
++      } catch (err) {
++        buildState = "failed";
++        buildError = err.message;
++      }
++    }
++  }
+ 
+   const { error } = await client
+     .from("portfolio_component_variants")
+@@ -112,7 +159,13 @@ async function syncVariantMeta(client, variant) {
+     })
+     .eq("id", variant.id);
+   if (error) throw error;
+-  return { entry_file: entry ? entry.path : null, build_state: buildState, file_count: srcFiles.length };
++  await touchProject(client, variant.portfolio_project_id);
++  return {
++    entry_file: entry ? entry.path : null,
++    build_state: buildState,
++    file_count: srcFiles.length,
++    ...(buildError ? { build_error: buildError } : {}),
++  };
+ }
+ 
+ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchImpl = fetch }) {
+@@ -286,6 +339,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+           if (previewHtml !== null && previewHtml.length > MAX_SOURCE_CHARS) {
+             throw new McpToolError(`preview_html exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+           }
++          if (previewHtml !== null) assertPreviewScripts(previewHtml);
+           validatedVariant = { format: v.format, dependencies: deps.value, files, previewHtml };
+         }
+ 
+@@ -316,7 +370,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+         let createdVariant = null;
+         if (validatedVariant) {
+           const entry = validatedVariant.files.find((f) => f.is_entry);
+-          const buildState = (validatedVariant.previewHtml?.trim() || validatedVariant.format === "html_css_js") ? "built" : "none";
++          const buildState = validatedVariant.format === "html_css_js" ? "built" : "none";
+           const { data: varRow, error: varErr } = await client
+             .from("portfolio_component_variants")
+             .insert({
+@@ -493,6 +547,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+           if (error) throw error;
+           variant = data;
+         }
++        await touchProject(client, project.id);
+ 
+         await writeMcpAudit(client, {
+           actor: ctx.actor,
+@@ -508,7 +563,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+     {
+       definition: {
+         name: "admin_upsert_component_file",
+-        description: "Add or replace ONE source file in a component variant (creates the variant automatically if missing). Keeps entry_file synced.",
++        description: "Add or replace ONE source file in a component variant (creates the variant automatically if missing). The first file becomes the entry file automatically. A generated preview is rebuilt after the change.",
+         inputSchema: {
+           type: "object",
+           properties: {
+@@ -517,7 +572,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+             format: { type: "string", enum: VALID_FORMATS },
+             path: { type: "string", description: "Relative file path, e.g. src/Button.tsx." },
+             source: { type: "string", description: `Full source text (max ${MAX_SOURCE_CHARS} chars).` },
+-            is_entry: { type: "boolean", description: "Set true to mark this file as the single entry file." },
++            is_entry: { type: "boolean", description: "Set true to mark this file as the single entry file. The first file uploaded to a variant becomes the entry automatically." },
+             sort_order: { type: "integer" },
+             expected_updated_at: { type: "string", description: "Optional ISO timestamp for optimistic concurrency on existing file." },
+           },
+@@ -672,6 +727,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+         }
+ 
+         const nextSource = args.replace_all ? source.split(find).join(replace) : source.replace(find, replace);
++        if (path === PREVIEW_FILE) assertPreviewScripts(nextSource);
+         if (nextSource.length > MAX_SOURCE_CHARS) {
+           throw new McpToolError(`Patched file exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+         }
+@@ -684,7 +740,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+           .single();
+         if (updErr) throw updErr;
+ 
+-        if (path === PREVIEW_FILE) await syncVariantMeta(client, variant);
++        // Patching the preview itself must not overwrite the patch with a rebuild.
++        const meta = await syncVariantMeta(client, variant, { rebuildPreview: path !== PREVIEW_FILE });
+         await writeMcpAudit(client, {
+           actor: ctx.actor,
+           action: "update",
+@@ -698,6 +755,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+           patched: true,
+           replacements: args.replace_all ? occurrences : 1,
+           file: { ...saved, chars: nextSource.length },
++          variant: meta,
+         };
+       },
+     },
+@@ -780,27 +838,10 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+           throw new McpToolError(`Preview HTML exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+         }
+ 
+-        const { data: existing } = await client
+-          .from("portfolio_component_files")
+-          .select("id")
+-          .eq("variant_id", variant.id)
+-          .eq("path", PREVIEW_FILE)
+-          .maybeSingle();
+-
+-        if (existing) {
+-          const { error } = await client
+-            .from("portfolio_component_files")
+-            .update({ source: html, is_entry: false, sort_order: -1 })
+-            .eq("id", existing.id);
+-          if (error) throw error;
+-        } else {
+-          const { error } = await client
+-            .from("portfolio_component_files")
+-            .insert({ variant_id: variant.id, path: PREVIEW_FILE, source: html, is_entry: false, sort_order: -1 });
+-          if (error) throw error;
+-        }
++        assertPreviewScripts(html);
++        const existing = await savePreview(client, variant.id, html);
+ 
+-        const meta = await syncVariantMeta(client, variant);
++        const meta = await syncVariantMeta(client, variant, { rebuildPreview: false });
+         await writeMcpAudit(client, {
+           actor: ctx.actor,
+           action: existing ? "update" : "insert",
+@@ -812,6 +853,48 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+         return { saved: true, chars: html.length, variant: meta };
+       },
+     },
++    {
++      definition: {
++        name: "admin_generate_component_preview",
++        description: "Preferred way to make a React preview: builds it from the variant's TSX files and stores it. It is rebuilt automatically when those files change, and syntax or import errors are returned (types are not checked). Only react and react-dom can be imported.",
++        inputSchema: {
++          type: "object",
++          properties: {
++            id: { type: "string" },
++            slug: { type: "string" },
++            demo: { type: "string", description: "Optional TSX module whose default export renders the component with sample props. Import component files as \"./src/Name\". Without it, the entry file's export is rendered with no props." },
++            body_class: { type: "string", description: "Optional Tailwind classes for the preview page body." },
++          },
++          additionalProperties: false,
++        },
++      },
++      handler: async (args, ctx) => {
++        const client = getClient();
++        const project = await resolveProject(client, args);
++        const variant = await resolveVariant(client, project.id, "react_ts_tailwind");
++        if (!variant) throw new McpToolError("This component has no react_ts_tailwind variant.", "not_found");
++
++        const sources = (await loadVariantFiles(client, variant.id)).filter((f) => f.path !== PREVIEW_FILE);
++        let html;
++        try {
++          html = await buildPreviewHtml(sources, { demo: args.demo, body_class: args.body_class });
++        } catch (err) {
++          throw new McpToolError(`Preview build failed: ${err.message}`, "build_error");
++        }
++        const existed = await savePreview(client, variant.id, html);
++        const meta = await syncVariantMeta(client, variant, { rebuildPreview: false });
++
++        await writeMcpAudit(client, {
++          actor: ctx.actor,
++          action: existed ? "update" : "insert",
++          entity: "component",
++          entityId: project.id,
++          entityLabel: `${project.title} — ${PREVIEW_FILE}`,
++          changes: { format: variant.format, chars: html.length, generated: true },
++        });
++        return { saved: true, chars: html.length, variant: meta };
++      },
++    },
+     {
+       definition: {
+         name: "admin_set_component_published",
+@@ -979,7 +1062,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+         description: "Step-by-step workflow to add a new multi-file UI component safely as a draft.",
+         arguments: [
+           { name: "title", description: "Display title of the new component.", required: true },
+-          { name: "format", description: `Component format (${VALID_FORMATS.join(" | ")}).`, required: true },
++          { name: "format", description: `Component format (${VALID_FORMATS.join(" | ")}). Leave empty to let the assistant decide.`, required: false },
+           { name: "summary", description: "Short summary.", required: false },
+         ],
+       },
+@@ -987,20 +1070,26 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+         const title = String(args.title || "").trim();
+         const format = String(args.format || "").trim();
+         const summary = String(args.summary || "").trim();
++        if (format && !VALID_FORMATS.includes(format)) {
++          throw new Error(`format must be one of: ${VALID_FORMATS.join(", ")} (or empty).`);
++        }
++        const formatText = format
++          ? `in format \`${format}\``
++          : `in whichever format (${VALID_FORMATS.map((f) => `\`${f}\``).join(" or ")}) suits it best; decide yourself and say which you chose`;
+         return {
+-          description: `Add "${title}" (${format}) as a draft UI component.`,
++          description: `Add "${title}"${format ? ` (${format})` : ""} as a draft UI component.`,
+           messages: [
+             {
+               role: "user",
+               content: {
+                 type: "text",
+                 text: [
+-                  `Add a new UI component titled "${title}" in format \`${format}\`.${summary ? ` Summary: ${summary}` : ""}`,
++                  `Add a new UI component titled "${title}" ${formatText}.${summary ? ` Summary: ${summary}` : ""}`,
+                   "Follow this safe multi-file workflow:",
+                   "1. Call `admin_create_ui_component` to create the draft record (use a clean lowercase hyphenated slug; do NOT publish yet).",
+                   `2. Call \`admin_upsert_component_variant\` with allowed exact-version dependencies (${ALLOWED_DEPENDENCIES.join(", ")}).`,
+                   "3. Upload each file one by one with `admin_upsert_component_file`, marking exactly one file with `is_entry: true`.",
+-                  `4. Build a self-contained preview page compatible with the sandboxed CSP (${PREVIEW_CSP}) and save it with \`admin_set_component_preview\`.`,
++                  `4. Add a preview. For React use \`admin_generate_component_preview\`; otherwise save a self-contained page compatible with the sandboxed CSP (${PREVIEW_CSP}) with \`admin_set_component_preview\`.`,
+                   "5. Call `admin_get_ui_component` to verify the manifest, entry file, and preview, then report back before publishing.",
+                 ].join("\n"),
+               },
+diff --git a/api/_lib/portfolioData.js b/api/_lib/portfolioData.js
+index 102c4b5..e291c8f 100644
+--- a/api/_lib/portfolioData.js
++++ b/api/_lib/portfolioData.js
+@@ -47,7 +47,11 @@ export function getServiceSupabaseClient(env = process.env) {
+ }
+ 
+ export function getSiteUrl(env = process.env) {
+-  return (env.NEXT_PUBLIC_SITE_URL || DEFAULT_SITE_URL).trim().replace(/\/+$/, "");
++  const url = (env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
++  // A localhost value copied into a deployed environment would put dead links in every tool result.
++  const deployed = env.VERCEL_ENV === "production" || env.VERCEL_ENV === "preview";
++  if (!url || (deployed && /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(url))) return DEFAULT_SITE_URL;
++  return url;
+ }
+ 
+ export function getRequestIp(req) {
+diff --git a/api/_lib/previewBuild.js b/api/_lib/previewBuild.js
+new file mode 100644
+index 0000000..2920b5b
+--- /dev/null
++++ b/api/_lib/previewBuild.js
+@@ -0,0 +1,122 @@
++// Builds a variant's preview page from its TSX sources, so the preview cannot drift from the code.
++// esbuild only bundles here (syntax and import errors are reported; types are not checked) and runs no component code.
++import * as esbuild from "esbuild";
++import { MAX_SOURCE_CHARS } from "../../public/js/site/component-model.js";
++
++const MARKER = /<!-- generated-preview:v1 ([A-Za-z0-9+/=]*) -->/;
++const CDN = "https://cdn.jsdelivr.net/npm";
++const EXTENSIONS = ["", ".tsx", ".ts", ".jsx", ".js", "/index.tsx", "/index.ts"];
++const LOADERS = { tsx: "tsx", ts: "ts", jsx: "jsx", js: "js", json: "json", css: "css" };
++
++// React comes from the page as a global, so these imports resolve to small shims.
++const SHIMS = {
++  react: "module.exports = window.React;",
++  "react-dom": "module.exports = window.ReactDOM;",
++  "react-dom/client": "module.exports = window.ReactDOM;",
++  "react/jsx-runtime": `const R = window.React;
++export const Fragment = R.Fragment;
++export function jsx(type, props, key) { return R.createElement(type, key === undefined ? props : { ...props, key }); }
++export const jsxs = jsx;`,
++};
++
++export const isGeneratedPreview = (html) => MARKER.test(String(html || ""));
++
++export function generatedPreviewOptions(html) {
++  const match = MARKER.exec(String(html || ""));
++  if (!match) return null;
++  try {
++    return JSON.parse(Buffer.from(match[1], "base64").toString("utf8"));
++  } catch {
++    return null;
++  }
++}
++
++function join(fromFile, relative) {
++  const parts = fromFile.split("/").slice(0, -1);
++  for (const part of relative.split("/")) {
++    if (part === "..") parts.pop();
++    else if (part !== "." && part !== "") parts.push(part);
++  }
++  return parts.join("/");
++}
++
++function virtualFiles(files) {
++  return {
++    name: "component-files",
++    setup(build) {
++      build.onResolve({ filter: /.*/ }, (args) => {
++        if (args.kind === "entry-point") return { path: args.path, namespace: "file-row" };
++        if (Object.hasOwn(SHIMS, args.path)) return { path: args.path, namespace: "shim" };
++        if (!args.path.startsWith(".")) {
++          return { errors: [{ text: `"${args.path}" cannot be imported: previews only provide react and react-dom.` }] };
++        }
++        const base = join(args.importer, args.path);
++        const found = EXTENSIONS.map((ext) => base + ext).find((p) => files.has(p));
++        return found
++          ? { path: found, namespace: "file-row" }
++          : { errors: [{ text: `"${args.path}" (imported by ${args.importer}) is not a file of this component.` }] };
++      });
++      build.onLoad({ filter: /.*/, namespace: "shim" }, (args) => ({ contents: SHIMS[args.path], loader: "js" }));
++      build.onLoad({ filter: /.*/, namespace: "file-row" }, (args) => {
++        const source = files.get(args.path);
++        const ext = args.path.split(".").pop();
++        // CSS imports are inlined into the page separately.
++        if (ext === "css") return { contents: "", loader: "js" };
++        return { contents: source, loader: LOADERS[ext] || "text" };
++      });
++    },
++  };
++}
++
++const escapeScript = (s) => s.replace(/<\/(script)/gi, "<\\/$1");
++
++/**
++ * @param {Array<{path: string, source: string, is_entry?: boolean}>} sources component files (no preview row)
++ * @param {{demo?: string, body_class?: string}} options
++ *   demo: optional TSX module whose default export renders the component; import component files as "./src/...".
++ */
++export async function buildPreviewHtml(sources, options = {}) {
++  const demo = String(options.demo || "");
++  const bodyClass = String(options.body_class || "m-0 min-h-screen bg-[#0f0f0f] text-zinc-300");
++  const entry = sources.find((f) => f.is_entry);
++  if (!entry) throw new Error("Mark one file as the entry file first.");
++
++  const files = new Map(sources.map((f) => [f.path, String(f.source)]));
++  if (demo) files.set("__demo.tsx", demo);
++  files.set("__main.tsx", `import * as React from "react";
++import { createRoot } from "react-dom/client";
++import * as Module from "./${demo ? "__demo.tsx" : entry.path}";
++const Component = Module.default || Object.values(Module).find((v) => typeof v === "function");
++document.addEventListener("click", (e) => (e.target as Element).closest("a") && e.preventDefault());
++createRoot(document.getElementById("root")!).render(<Component />);
++`);
++
++  const result = await esbuild.build({
++    entryPoints: ["__main.tsx"],
++    bundle: true,
++    write: false,
++    format: "iife",
++    jsx: "automatic",
++    target: "es2020",
++    charset: "utf8",
++    logLevel: "silent",
++    plugins: [virtualFiles(files)],
++  });
++
++  const css = sources.filter((f) => f.path.endsWith(".css")).map((f) => f.source).join("\n");
++  const marker = Buffer.from(JSON.stringify({ demo, body_class: bodyClass }), "utf8").toString("base64");
++  const html = [
++    "<!doctype html>",
++    `<!-- generated-preview:v1 ${marker} -->`,
++    '<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
++    '<script src="https://cdn.tailwindcss.com/3.4.17"></script>',
++    `<script src="${CDN}/react@18.3.1/umd/react.production.min.js"></script>`,
++    `<script src="${CDN}/react-dom@18.3.1/umd/react-dom.production.min.js"></script>`,
++    css ? `<style type="text/tailwindcss">${css.replace(/<\/(style)/gi, "<\\/$1")}</style>` : "",
++    `</head><body class="${bodyClass.replace(/["<>&]/g, "")}"><div id="root"></div>`,
++    `<script>${escapeScript(result.outputFiles[0].text)}</script></body></html>`,
++  ].join("\n");
++
++  if (html.length > MAX_SOURCE_CHARS) throw new Error(`Generated preview exceeds ${MAX_SOURCE_CHARS} characters.`);
++  return html;
++}
+diff --git a/package-lock.json b/package-lock.json
+index 742fe6b..12be28d 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -11,12 +11,429 @@
+       "dependencies": {
+         "@supabase/ssr": "^0.12.7",
+         "@supabase/supabase-js": "^2.117.2",
++        "esbuild": "^0.25.12",
+         "mammoth": "1.13.0"
+       },
+       "devDependencies": {
+         "ignore": "^7.0.12"
+       }
+     },
++    "node_modules/@esbuild/aix-ppc64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.25.12.tgz",
++      "integrity": "sha512-Hhmwd6CInZ3dwpuGTF8fJG6yoWmsToE+vYgD4nytZVxcu1ulHpUQRAB1UJ8+N1Am3Mz4+xOByoQoSZf4D+CpkA==",
++      "cpu": [
++        "ppc64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "aix"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/android-arm": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.25.12.tgz",
++      "integrity": "sha512-VJ+sKvNA/GE7Ccacc9Cha7bpS8nyzVv0jdVgwNDaR4gDMC/2TTRc33Ip8qrNYUcpkOHUT5OZ0bUcNNVZQ9RLlg==",
++      "cpu": [
++        "arm"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/android-arm64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.25.12.tgz",
++      "integrity": "sha512-6AAmLG7zwD1Z159jCKPvAxZd4y/VTO0VkprYy+3N2FtJ8+BQWFXU+OxARIwA46c5tdD9SsKGZ/1ocqBS/gAKHg==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/android-x64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.25.12.tgz",
++      "integrity": "sha512-5jbb+2hhDHx5phYR2By8GTWEzn6I9UqR11Kwf22iKbNpYrsmRB18aX/9ivc5cabcUiAT/wM+YIZ6SG9QO6a8kg==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/darwin-arm64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.25.12.tgz",
++      "integrity": "sha512-N3zl+lxHCifgIlcMUP5016ESkeQjLj/959RxxNYIthIg+CQHInujFuXeWbWMgnTo4cp5XVHqFPmpyu9J65C1Yg==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/darwin-x64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.25.12.tgz",
++      "integrity": "sha512-HQ9ka4Kx21qHXwtlTUVbKJOAnmG1ipXhdWTmNXiPzPfWKpXqASVcWdnf2bnL73wgjNrFXAa3yYvBSd9pzfEIpA==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/freebsd-arm64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.25.12.tgz",
++      "integrity": "sha512-gA0Bx759+7Jve03K1S0vkOu5Lg/85dou3EseOGUes8flVOGxbhDDh/iZaoek11Y8mtyKPGF3vP8XhnkDEAmzeg==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "freebsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/freebsd-x64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.25.12.tgz",
++      "integrity": "sha512-TGbO26Yw2xsHzxtbVFGEXBFH0FRAP7gtcPE7P5yP7wGy7cXK2oO7RyOhL5NLiqTlBh47XhmIUXuGciXEqYFfBQ==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "freebsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-arm": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.25.12.tgz",
++      "integrity": "sha512-lPDGyC1JPDou8kGcywY0YILzWlhhnRjdof3UlcoqYmS9El818LLfJJc3PXXgZHrHCAKs/Z2SeZtDJr5MrkxtOw==",
++      "cpu": [
++        "arm"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-arm64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.25.12.tgz",
++      "integrity": "sha512-8bwX7a8FghIgrupcxb4aUmYDLp8pX06rGh5HqDT7bB+8Rdells6mHvrFHHW2JAOPZUbnjUpKTLg6ECyzvas2AQ==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-ia32": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.25.12.tgz",
++      "integrity": "sha512-0y9KrdVnbMM2/vG8KfU0byhUN+EFCny9+8g202gYqSSVMonbsCfLjUO+rCci7pM0WBEtz+oK/PIwHkzxkyharA==",
++      "cpu": [
++        "ia32"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-loong64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.25.12.tgz",
++      "integrity": "sha512-h///Lr5a9rib/v1GGqXVGzjL4TMvVTv+s1DPoxQdz7l/AYv6LDSxdIwzxkrPW438oUXiDtwM10o9PmwS/6Z0Ng==",
++      "cpu": [
++        "loong64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-mips64el": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.25.12.tgz",
++      "integrity": "sha512-iyRrM1Pzy9GFMDLsXn1iHUm18nhKnNMWscjmp4+hpafcZjrr2WbT//d20xaGljXDBYHqRcl8HnxbX6uaA/eGVw==",
++      "cpu": [
++        "mips64el"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-ppc64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.25.12.tgz",
++      "integrity": "sha512-9meM/lRXxMi5PSUqEXRCtVjEZBGwB7P/D4yT8UG/mwIdze2aV4Vo6U5gD3+RsoHXKkHCfSxZKzmDssVlRj1QQA==",
++      "cpu": [
++        "ppc64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-riscv64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.25.12.tgz",
++      "integrity": "sha512-Zr7KR4hgKUpWAwb1f3o5ygT04MzqVrGEGXGLnj15YQDJErYu/BGg+wmFlIDOdJp0PmB0lLvxFIOXZgFRrdjR0w==",
++      "cpu": [
++        "riscv64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-s390x": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.25.12.tgz",
++      "integrity": "sha512-MsKncOcgTNvdtiISc/jZs/Zf8d0cl/t3gYWX8J9ubBnVOwlk65UIEEvgBORTiljloIWnBzLs4qhzPkJcitIzIg==",
++      "cpu": [
++        "s390x"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/linux-x64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.25.12.tgz",
++      "integrity": "sha512-uqZMTLr/zR/ed4jIGnwSLkaHmPjOjJvnm6TVVitAa08SLS9Z0VM8wIRx7gWbJB5/J54YuIMInDquWyYvQLZkgw==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/netbsd-arm64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/netbsd-arm64/-/netbsd-arm64-0.25.12.tgz",
++      "integrity": "sha512-xXwcTq4GhRM7J9A8Gv5boanHhRa/Q9KLVmcyXHCTaM4wKfIpWkdXiMog/KsnxzJ0A1+nD+zoecuzqPmCRyBGjg==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "netbsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/netbsd-x64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.25.12.tgz",
++      "integrity": "sha512-Ld5pTlzPy3YwGec4OuHh1aCVCRvOXdH8DgRjfDy/oumVovmuSzWfnSJg+VtakB9Cm0gxNO9BzWkj6mtO1FMXkQ==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "netbsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/openbsd-arm64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/openbsd-arm64/-/openbsd-arm64-0.25.12.tgz",
++      "integrity": "sha512-fF96T6KsBo/pkQI950FARU9apGNTSlZGsv1jZBAlcLL1MLjLNIWPBkj5NlSz8aAzYKg+eNqknrUJ24QBybeR5A==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "openbsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/openbsd-x64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.25.12.tgz",
++      "integrity": "sha512-MZyXUkZHjQxUvzK7rN8DJ3SRmrVrke8ZyRusHlP+kuwqTcfWLyqMOE3sScPPyeIXN/mDJIfGXvcMqCgYKekoQw==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "openbsd"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/openharmony-arm64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/openharmony-arm64/-/openharmony-arm64-0.25.12.tgz",
++      "integrity": "sha512-rm0YWsqUSRrjncSXGA7Zv78Nbnw4XL6/dzr20cyrQf7ZmRcsovpcRBdhD43Nuk3y7XIoW2OxMVvwuRvk9XdASg==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "openharmony"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/sunos-x64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.25.12.tgz",
++      "integrity": "sha512-3wGSCDyuTHQUzt0nV7bocDy72r2lI33QL3gkDNGkod22EsYl04sMf0qLb8luNKTOmgF/eDEDP5BFNwoBKH441w==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "sunos"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/win32-arm64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.25.12.tgz",
++      "integrity": "sha512-rMmLrur64A7+DKlnSuwqUdRKyd3UE7oPJZmnljqEptesKM8wx9J8gx5u0+9Pq0fQQW8vqeKebwNXdfOyP+8Bsg==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/win32-ia32": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.25.12.tgz",
++      "integrity": "sha512-HkqnmmBoCbCwxUKKNPBixiWDGCpQGVsrQfJoVGYLPT41XWF8lHuE5N6WhVia2n4o5QK5M4tYr21827fNhi4byQ==",
++      "cpu": [
++        "ia32"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
++    "node_modules/@esbuild/win32-x64": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.25.12.tgz",
++      "integrity": "sha512-alJC0uCZpTFrSL0CCDjcgleBXPnCrEAhTBILpeAp7M/OFgoqtAetfBzX0xM00MUsVVPpVjlPuMbREqnZCXaTnA==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">=18"
++      }
++    },
+     "node_modules/@supabase/auth-js": {
+       "version": "2.117.2",
+       "resolved": "https://registry.npmjs.org/@supabase/auth-js/-/auth-js-2.117.2.tgz",
+@@ -190,6 +607,47 @@
+         "underscore": "^1.13.1"
+       }
+     },
++    "node_modules/esbuild": {
++      "version": "0.25.12",
++      "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.25.12.tgz",
++      "integrity": "sha512-bbPBYYrtZbkt6Os6FiTLCTFxvq4tt3JKall1vRwshA3fdVztsLAatFaZobhkBC8/BrPetoa0oksYoKXoG4ryJg==",
++      "hasInstallScript": true,
++      "license": "MIT",
++      "bin": {
++        "esbuild": "bin/esbuild"
++      },
++      "engines": {
++        "node": ">=18"
++      },
++      "optionalDependencies": {
++        "@esbuild/aix-ppc64": "0.25.12",
++        "@esbuild/android-arm": "0.25.12",
++        "@esbuild/android-arm64": "0.25.12",
++        "@esbuild/android-x64": "0.25.12",
++        "@esbuild/darwin-arm64": "0.25.12",
++        "@esbuild/darwin-x64": "0.25.12",
++        "@esbuild/freebsd-arm64": "0.25.12",
++        "@esbuild/freebsd-x64": "0.25.12",
++        "@esbuild/linux-arm": "0.25.12",
++        "@esbuild/linux-arm64": "0.25.12",
++        "@esbuild/linux-ia32": "0.25.12",
++        "@esbuild/linux-loong64": "0.25.12",
++        "@esbuild/linux-mips64el": "0.25.12",
++        "@esbuild/linux-ppc64": "0.25.12",
++        "@esbuild/linux-riscv64": "0.25.12",
++        "@esbuild/linux-s390x": "0.25.12",
++        "@esbuild/linux-x64": "0.25.12",
++        "@esbuild/netbsd-arm64": "0.25.12",
++        "@esbuild/netbsd-x64": "0.25.12",
++        "@esbuild/openbsd-arm64": "0.25.12",
++        "@esbuild/openbsd-x64": "0.25.12",
++        "@esbuild/openharmony-arm64": "0.25.12",
++        "@esbuild/sunos-x64": "0.25.12",
++        "@esbuild/win32-arm64": "0.25.12",
++        "@esbuild/win32-ia32": "0.25.12",
++        "@esbuild/win32-x64": "0.25.12"
++      }
++    },
+     "node_modules/iceberg-js": {
+       "version": "0.8.1",
+       "resolved": "https://registry.npmjs.org/iceberg-js/-/iceberg-js-0.8.1.tgz",
+diff --git a/package.json b/package.json
+index 94fe097..9085bac 100644
+--- a/package.json
++++ b/package.json
+@@ -25,6 +25,7 @@
+   "dependencies": {
+     "@supabase/ssr": "^0.12.7",
+     "@supabase/supabase-js": "^2.117.2",
++    "esbuild": "^0.25.12",
+     "mammoth": "1.13.0"
+   },
+   "devDependencies": {
+diff --git a/public/js/admin/component-panel.js b/public/js/admin/component-panel.js
+index 62477d3..7e5aaaa 100644
+--- a/public/js/admin/component-panel.js
++++ b/public/js/admin/component-panel.js
+@@ -92,7 +92,7 @@ export function initComponentPanel({ getProject }) {
+           portfolio_project_id: projectId, format,
+           dependencies: parseDependencies(deps.value).value,
+           entry_file: draftFiles.find((f) => f.is_entry).path,
+-          build_state: (previewText.value.trim() || format === 'html_css_js') ? 'built' : 'none',
++          build_state: (format === 'html_css_js' || previewText.value.includes('<!-- generated-preview:v1 ')) ? 'built' : 'none',
+           updated_at: new Date().toISOString(),
+         }, { onConflict: 'portfolio_project_id,format' }).select('id').single());
+         const keep = draftFiles.filter((f) => f.id).map((f) => f.id);
+diff --git a/public/js/site/component-model.js b/public/js/site/component-model.js
+index 8fef3bc..e32836f 100644
+--- a/public/js/site/component-model.js
++++ b/public/js/site/component-model.js
+@@ -89,7 +89,16 @@ export function validateVariantDraft({ preview, depsText, files }) {
+ // A variant's preview page lives in a reserved file row. It is only ever rendered inside a sandboxed iframe
+ // (sandbox="allow-scripts", no allow-same-origin) via srcdoc, so it runs in an opaque origin with no access to this site.
+ export const PREVIEW_FILE = '.preview/index.html';
+-export const PREVIEW_CSP = "default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src data: blob: https:; font-src data: https://fonts.gstatic.com; media-src data: blob: https:; connect-src 'none'";
++export const PREVIEW_CSP = "default-src 'none'; script-src 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; img-src data: blob: https:; font-src data: https://fonts.gstatic.com; media-src data: blob: https:; connect-src 'none'";
++
++// Previews run under this CSP and also inherit the site's own (vercel.json), so a script from any other host is blocked.
++export function blockedScriptSources(html) {
++  const allowed = new Set(/script-src ([^;]*)/.exec(PREVIEW_CSP)[1].split(' ').filter((s) => s.startsWith('https://')).map((s) => new URL(s).host));
++  const sources = [...String(html).matchAll(/<script\b[^>]*?\ssrc\s*=\s*["']?([^"'\s>]+)/gi)].map((m) => m[1]);
++  return sources.filter((src) => {
++    try { return !allowed.has(new URL(src, 'https://invalid.invalid/').host); } catch { return true; }
++  });
++}
+ 
+ export const sourceFiles = (files) => (files || []).filter((f) => f.path !== PREVIEW_FILE);
+ 
+diff --git a/tests/mcp.test.mjs b/tests/mcp.test.mjs
+index 45cdb88..3e62eb4 100644
+--- a/tests/mcp.test.mjs
++++ b/tests/mcp.test.mjs
+@@ -341,3 +341,52 @@ test('dispatcher handles notifications with 202 and unknown methods with -32601'
+   const unk = await d.dispatch({ jsonrpc: '2.0', id: 9, method: 'nope' });
+   assert.equal(unk.body.error.code, -32601);
+ });
++
++test('every script host previews may use is also allowed by the site CSP they inherit', async () => {
++  const { readFile } = await import('node:fs/promises');
++  const { PREVIEW_CSP, blockedScriptSources } = await import('../public/js/site/component-model.js');
++  const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
++  const siteCsp = vercel.headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy').value;
++  const hosts = (csp) => /script-src ([^;]*)/.exec(csp)[1].split(' ').filter((s) => s.startsWith('https://'));
++  for (const host of hosts(PREVIEW_CSP)) assert.ok(hosts(siteCsp).includes(host), host);
++  assert.deepEqual(blockedScriptSources('<script src="https://cdn.jsdelivr.net/npm/x"></script>'), []);
++  assert.equal(blockedScriptSources('<script src="https://unpkg.com/x"></script>').length, 1);
++});
++
++test('generated previews bundle component files and report bad imports', async () => {
++  const { buildPreviewHtml, generatedPreviewOptions } = await import('../api/_lib/previewBuild.js');
++  const files = [
++    { path: 'src/A.tsx', source: "import { label } from './data';\nexport default function A() { return <nav>{label}</nav>; }", is_entry: true },
++    { path: 'src/data.ts', source: "export const label: string = 'hello';", is_entry: false },
++  ];
++  const html = await buildPreviewHtml(files, { body_class: 'p-4' });
++  assert.match(html, /hello/);
++  assert.equal(generatedPreviewOptions(html).body_class, 'p-4');
++  await assert.rejects(buildPreviewHtml([{ path: 'src/A.tsx', source: "import x from 'lodash'; export default () => x;", is_entry: true }]), /lodash/);
++});
++
++test('add_ui_component prompt works without a format', async () => {
++  const admin = createAdminMcpDispatcher({ getClient: () => createFakeSupabase(), env: {} });
++  const { body } = await admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'add_ui_component', arguments: { title: 'X' } } });
++  assert.match(body.result.messages[0].content.text, /decide yourself/);
++});
++
++test('generated preview is rebuilt when a source file changes, and the component timestamp moves', async () => {
++  const db = createFakeSupabase({
++    projects: [{ id: 'p1', slug: 'a', title: 'A', status: 'active', is_published: false, work_type: 'ui_component', updated_at: '2026-01-01T00:00:00Z' }],
++    variants: [{ id: 'v1', portfolio_project_id: 'p1', format: 'react_ts_tailwind', entry_file: 'src/A.tsx', dependencies: {}, build_state: 'none' }],
++    files: [{ id: 'f1', variant_id: 'v1', path: 'src/A.tsx', source: "export default function A() { return <nav>before</nav>; }", is_entry: true, sort_order: 0 }],
++  });
++  const admin = createAdminMcpDispatcher({ getClient: () => db, env: {} });
++  const call = async (name, args) => (await admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { slug: 'a', ...args } } }, { actor: 't' })).body.result;
++  const preview = () => db.state.files.find((f) => f.path === '.preview/index.html').source;
++
++  assert.ok(!(await call('admin_generate_component_preview', {})).isError);
++  assert.match(preview(), /before/);
++  await call('admin_patch_component_file', { format: 'react_ts_tailwind', path: 'src/A.tsx', find: 'before', replace: 'after' });
++  assert.match(preview(), /after/);
++  assert.equal(db.state.variants[0].build_state, 'built');
++  assert.notEqual(db.state.projects[0].updated_at, '2026-01-01T00:00:00Z');
++  await call('admin_patch_component_file', { format: 'react_ts_tailwind', path: 'src/A.tsx', find: '</nav>', replace: '' });
++  assert.equal(db.state.variants[0].build_state, 'failed');
++});

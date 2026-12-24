@@ -341,3 +341,52 @@ test('dispatcher handles notifications with 202 and unknown methods with -32601'
   const unk = await d.dispatch({ jsonrpc: '2.0', id: 9, method: 'nope' });
   assert.equal(unk.body.error.code, -32601);
 });
+
+test('every script host previews may use is also allowed by the site CSP they inherit', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { PREVIEW_CSP, blockedScriptSources } = await import('../public/js/site/component-model.js');
+  const vercel = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'));
+  const siteCsp = vercel.headers.flatMap((h) => h.headers).find((h) => h.key === 'Content-Security-Policy').value;
+  const hosts = (csp) => /script-src ([^;]*)/.exec(csp)[1].split(' ').filter((s) => s.startsWith('https://'));
+  for (const host of hosts(PREVIEW_CSP)) assert.ok(hosts(siteCsp).includes(host), host);
+  assert.deepEqual(blockedScriptSources('<script src="https://cdn.jsdelivr.net/npm/x"></script>'), []);
+  assert.equal(blockedScriptSources('<script src="https://unpkg.com/x"></script>').length, 1);
+});
+
+test('generated previews bundle component files and report bad imports', async () => {
+  const { buildPreviewHtml, generatedPreviewOptions } = await import('../api/_lib/previewBuild.js');
+  const files = [
+    { path: 'src/A.tsx', source: "import { label } from './data';\nexport default function A() { return <nav>{label}</nav>; }", is_entry: true },
+    { path: 'src/data.ts', source: "export const label: string = 'hello';", is_entry: false },
+  ];
+  const html = await buildPreviewHtml(files, { body_class: 'p-4' });
+  assert.match(html, /hello/);
+  assert.equal(generatedPreviewOptions(html).body_class, 'p-4');
+  await assert.rejects(buildPreviewHtml([{ path: 'src/A.tsx', source: "import x from 'lodash'; export default () => x;", is_entry: true }]), /lodash/);
+});
+
+test('add_ui_component prompt works without a format', async () => {
+  const admin = createAdminMcpDispatcher({ getClient: () => createFakeSupabase(), env: {} });
+  const { body } = await admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'add_ui_component', arguments: { title: 'X' } } });
+  assert.match(body.result.messages[0].content.text, /decide yourself/);
+});
+
+test('generated preview is rebuilt when a source file changes, and the component timestamp moves', async () => {
+  const db = createFakeSupabase({
+    projects: [{ id: 'p1', slug: 'a', title: 'A', status: 'active', is_published: false, work_type: 'ui_component', updated_at: '2026-01-01T00:00:00Z' }],
+    variants: [{ id: 'v1', portfolio_project_id: 'p1', format: 'react_ts_tailwind', entry_file: 'src/A.tsx', dependencies: {}, build_state: 'none' }],
+    files: [{ id: 'f1', variant_id: 'v1', path: 'src/A.tsx', source: "export default function A() { return <nav>before</nav>; }", is_entry: true, sort_order: 0 }],
+  });
+  const admin = createAdminMcpDispatcher({ getClient: () => db, env: {} });
+  const call = async (name, args) => (await admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { slug: 'a', ...args } } }, { actor: 't' })).body.result;
+  const preview = () => db.state.files.find((f) => f.path === '.preview/index.html').source;
+
+  assert.ok(!(await call('admin_generate_component_preview', {})).isError);
+  assert.match(preview(), /before/);
+  await call('admin_patch_component_file', { format: 'react_ts_tailwind', path: 'src/A.tsx', find: 'before', replace: 'after' });
+  assert.match(preview(), /after/);
+  assert.equal(db.state.variants[0].build_state, 'built');
+  assert.notEqual(db.state.projects[0].updated_at, '2026-01-01T00:00:00Z');
+  await call('admin_patch_component_file', { format: 'react_ts_tailwind', path: 'src/A.tsx', find: '</nav>', replace: '' });
+  assert.equal(db.state.variants[0].build_state, 'failed');
+});
