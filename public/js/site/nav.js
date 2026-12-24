@@ -29,20 +29,27 @@
         setMobileMenu(!document.body.classList.contains('menu-is-open'));
         return;
       }
-      if (e.target.closest && e.target.closest('.main-nav a') && window.matchMedia('(max-width: 800px)').matches) setMobileMenu(false);
     }
     var trigger = e.target.closest && e.target.closest('.nav-trigger');
     if (trigger) {
       var item = trigger.closest('.has-menu');
-      // With a mouse, hover has already opened the menu, so a click must not close it.
-      var open = (canHover.matches && e.detail > 0) || !item.classList.contains('is-open');
-      closeAll(item);
-      setOpen(item, open);
+      if (!canHover.matches && !item.classList.contains('is-open')) {
+        // Without hover, the first tap opens the dropdown; tapping again follows the link.
+        e.preventDefault();
+        closeAll(item);
+        setOpen(item, true);
+        return;
+      }
+      closeAll();
+      if (window.matchMedia('(max-width: 800px)').matches) setMobileMenu(false);
       return;
+    }
+    if (document.body.dataset.shellNav && e.target.closest && e.target.closest('.main-nav a') && window.matchMedia('(max-width: 800px)').matches) {
+      setMobileMenu(false);
     }
     if (!(e.target.closest && e.target.closest('.has-menu'))) closeAll();
     else if (e.target.closest('.nav-panel a')) closeAll();
-  });
+  }, true);
 
   document.addEventListener('mouseover', function (e) {
     if (!canHover.matches) return;

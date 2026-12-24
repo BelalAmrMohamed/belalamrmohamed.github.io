@@ -37,7 +37,7 @@ function navLink(link, currentPath) {
 function workMenu(currentPath) {
   const active = WORK_LINKS.some((l) => l.href === currentPath);
   const li = el('li', { class: `has-menu${active ? ' current' : ''}` });
-  const trigger = el('button', { type: 'button', class: 'nav-trigger', 'aria-expanded': 'false', 'aria-controls': 'nav-work' }, 'Work');
+  const trigger = el('a', { href: '/#works', class: 'nav-trigger', 'aria-expanded': 'false', 'aria-controls': 'nav-work' }, 'Work');
   const panel = el('div', { class: 'nav-panel', id: 'nav-work' });
   WORK_LINKS.forEach((l) => {
     const a = el('a', { href: l.href }, el('strong', {}, l.label), el('small', {}, l.desc));

@@ -144,7 +144,7 @@
             siteBody.classList.toggle('menu-is-open');
         });
 
-        mainNavWrap.querySelectorAll('.main-nav a').forEach(function(link) {
+        mainNavWrap.querySelectorAll('.main-nav a:not(.nav-trigger)').forEach(function(link) {
             link.addEventListener("click", function(event) {
 
                 // at 800px and below
