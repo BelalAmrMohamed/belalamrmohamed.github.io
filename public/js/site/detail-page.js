@@ -166,7 +166,7 @@ function renderVideoPlayer(assets, coverUrl) {
 
 function renderComponentSection(work, variants) {
   if (!variants?.length) return null;
-  return el('section', { class: 'detail-section' }, el('h2', { text: t('detail.component') }), inlineShowcase(work, variants));
+  return el('section', { class: 'detail-section detail-section--component', 'aria-label': t('detail.component') }, inlineShowcase(work, variants));
 }
 
 function renderNotFound(workType) {

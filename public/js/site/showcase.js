@@ -67,6 +67,17 @@ function build(work, variants, { onClose } = {}) {
   side.append(footerLinks);
   shell.append(stage, side);
 
+  // In a page the preview gets the full width: buttons sit above it, files and dependencies below.
+  // The page already has the title and description, so they are not repeated.
+  if (!onClose) {
+    const toolbar = el('div', 'cmp-inline-bar');
+    toolbar.append(actionsSlot, fullLink);
+    const details = el('div', 'cmp-inline-details');
+    details.append(formatSlot, filesSlot, depsSlot);
+    shell.className = 'cmp-inline';
+    shell.replaceChildren(toolbar, stage, details);
+  }
+
   return {
     shell,
     title,
@@ -237,7 +248,8 @@ function showVariant(slots, variants, index) {
     b.addEventListener('click', () => { viewport = size; applyViewport(); });
     sizes.appendChild(b);
   }
-  bar.append(viewTabs, sizes, picker, expandBtn);
+  bar.append(viewTabs, sizes, picker);
+  if (onClose) bar.append(expandBtn); // inline, the preview is already full width
   if (onClose) bar.append(closeButton('cmp-close cmp-close--bar', onClose));
   if (doc) ({ frame, loader } = liveFrame(doc, { className: 'cmp-preview-frame', title: t('cmp.frame_title') }));
 
@@ -351,6 +363,7 @@ function showVariant(slots, variants, index) {
         paintFile();
         activeView = 'code';
         syncView();
+        if (!onClose) stage.scrollIntoView({ block: 'nearest' }); // the file list is below the code view
       });
       fileTabs.appendChild(b);
     });

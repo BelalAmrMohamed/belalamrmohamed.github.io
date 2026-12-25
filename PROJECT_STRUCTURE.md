@@ -52,7 +52,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.41 MB, 38528 LOC]
+├── public/ [3.41 MB, 38562 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -64,7 +64,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [219.32 KB, 7587 LOC]
+│   ├── css/ [220.77 KB, 7608 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -111,7 +111,7 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [728.91 KB, 9350 LOC]
+│   ├── js/ [729.59 KB, 9363 LOC]
 │   │   ├── admin/ [191.54 KB, 4286 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -135,7 +135,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [131.47 KB, 3142 LOC]
+│   │   ├── site/ [132.15 KB, 3155 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-export.js
@@ -344,7 +344,7 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 38528 |
+| `public` | 38562 |
 | `api` | 3857 |
 | `supabase` | 3255 |
 | `docs` | 1460 |
@@ -372,19 +372,19 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 99 | 27721 | 1.48 MB |
+| .js | 99 | 27734 | 1.48 MB |
 | .sql | 40 | 2822 | 119.08 KB |
 | .html | 21 | 3170 | 164.38 KB |
 | .mjs | 11 | 1371 | 63.07 KB |
-| .css | 9 | 11566 | 322.57 KB |
-| .md | 8 | 2527 | 90.41 KB |
+| .css | 9 | 11587 | 324.01 KB |
+| .md | 8 | 2527 | 90.8 KB |
 | .json | 4 | 104 | 31.54 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **199** | **50396** | **2.4 MB** |
+| **Total** | **199** | **50430** | **2.4 MB** |
 
 ### Binary / Media Files (Physical Size)
 

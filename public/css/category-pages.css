@@ -691,10 +691,31 @@ html[dir="rtl"] .pv-count { direction: ltr; unicode-bidi: isolate; }
 .pv-live { position: relative; align-self: stretch; justify-self: stretch; min-height: 42rem; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
 .pv-live__frame { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; background: #0b0c0e; }
 
-/* ---- Showcase inside a page (/ui-components/<slug>) ---- */
-.cmp-showcase.cmp-showcase--inline { display: flex; width: 100%; max-width: 100%; height: min(82vh, 72rem); min-height: 52rem; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; }
-@media (max-width: 900px) { .cmp-showcase.cmp-showcase--inline { height: auto; min-height: 0; max-height: none; } .cmp-showcase--inline .cmp-shell { grid-template-rows: 60vh auto; } }
-@media (max-width: 600px) { .cmp-showcase--inline .cmp-shell { height: auto; } .cmp-showcase--inline .cmp-stage-bar { position: static; } }
+/* ---- Showcase inside a page (/ui-components/<slug>): full-width preview ---- */
+.cmp-showcase.cmp-showcase--inline { display: block; width: auto; max-width: none; height: auto; max-height: none; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.cmp-inline { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
+.cmp-inline-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.2rem 2rem; }
+.cmp-inline-bar .cmp-actions { display: flex; flex-wrap: wrap; gap: .8rem; }
+.cmp-inline-bar .cmp-actions button { flex: 0 0 auto; width: auto; margin: 0; }
+.cmp-showcase--inline .cmp-stage { height: clamp(48rem, 85vh, 110rem); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; overflow: hidden; }
+.cmp-inline-details { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 2.4rem 4.8rem; }
+.cmp-inline-details .cmp-side-section:empty { display: none; }
+.detail-section.detail-section--component { margin-top: 0; }
+@media (max-width: 600px) {
+  .cmp-showcase--inline .cmp-stage { height: auto; }
+  .cmp-showcase.cmp-showcase--inline .cmp-stage-bar { position: static; }
+  .cmp-showcase--inline .cmp-viewport { height: 75dvh; }
+  .cmp-showcase--inline .cmp-source.cmp-stage-code { max-height: 75dvh; }
+  .cmp-inline-bar .cmp-actions, .cmp-inline-bar .cmp-actions button { width: 100%; }
+}
+
+/* Component pages use the whole window and a compact heading, so the preview starts high up. */
+.s-page:has(.detail-section--component) { padding-top: 11rem; }
+.s-page:has(.detail-section--component) > .row { max-width: 164rem; width: 100%; }
+.s-page:has(.detail-section--component) .detail-back { margin-bottom: .8rem; }
+.s-page:has(.detail-section--component) .detail-head { margin-bottom: 1.6rem; padding: 0; }
+.s-page:has(.detail-section--component) .detail-head h1 { margin: 0; font-size: clamp(2.8rem, 3vw, 4rem); line-height: 1.2; }
+.s-page:has(.detail-section--component) .detail-head p { margin: .4rem 0 0; max-width: 100ch; }
 
 /* ---- Draggable "about this component" button on /component-view ---- */
 .cv-fab { touch-action: none; user-select: none; }
