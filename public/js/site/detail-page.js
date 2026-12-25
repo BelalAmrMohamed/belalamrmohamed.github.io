@@ -15,15 +15,8 @@ import { renderShell } from './shell.js';
 import { parseItemPath } from './item-path.js';
 import { icon } from './icons.js';
 import { ROLE_LABELS } from './asset-model.js';
-import {
-  FORMATS,
-  orderVariants,
-  orderFiles,
-  sourceFiles,
-  languageOf,
-  downloadName,
-  previewDocument,
-} from './component-model.js';
+import { inlineShowcase } from './showcase.js';
+import { t } from './i18n.js';
 
 renderShell();
 
@@ -66,7 +59,7 @@ function setMeta(name, content, attr = 'name') {
 
 function updateHead(work, coverUrl) {
   const typeInfo = WORK_TYPES[work.work_type];
-  const title = `${work.title} | ${typeInfo ? typeInfo.label : 'Work'} | Belal Amr`;
+  const title = `${work.title} | ${typeInfo ? typeName(work.work_type) : 'Work'} | Belal Amr`;
   const desc = (work.summary || `${work.title} by Belal Amr Mohamed.`).slice(0, 200);
   document.title = title;
   setMeta('description', desc);
@@ -81,10 +74,12 @@ function updateHead(work, coverUrl) {
   }
 }
 
+const typeName = (workType) => t(`type.${workType}`);
+
 function renderBackLink(workType) {
   const info = WORK_TYPES[workType];
   back.replaceChildren(
-    el('a', { href: info ? info.path : '/' }, icon('back'), info ? ` Back to ${info.label}` : ' Back to portfolio')
+    el('a', { href: info ? info.path : '/' }, icon('back'), ` ${info ? t('detail.back_to').replace('{name}', typeName(workType)) : t('detail.back_portfolio')}`)
   );
 }
 
@@ -97,7 +92,7 @@ function renderActions(work) {
       href: projectHref,
       target: '_blank',
       rel: 'noopener noreferrer',
-      text: work.work_type === 'graphic_case' ? 'Open case' : work.work_type === 'edited_video' ? 'Open video link' : 'Open project',
+      text: t(work.work_type === 'graphic_case' ? 'detail.open_case' : work.work_type === 'edited_video' ? 'detail.open_video' : 'pv.open_project'),
     }));
   }
   const ghHref = safeUrl(work.github_url);
@@ -107,7 +102,7 @@ function renderActions(work) {
       href: ghHref,
       target: '_blank',
       rel: 'noopener noreferrer',
-      text: 'Source on GitHub',
+      text: t('pv.source_github'),
     }));
   }
   const apkHref = safeUrl(work.android_url);
@@ -117,7 +112,7 @@ function renderActions(work) {
       href: apkHref,
       target: '_blank',
       rel: 'noopener noreferrer',
-      text: 'Android App (Full APK)',
+      text: t('pv.android_full'),
     }));
   }
   const liteHref = safeUrl(work.android_lite_url);
@@ -127,7 +122,7 @@ function renderActions(work) {
       href: liteHref,
       target: '_blank',
       rel: 'noopener noreferrer',
-      text: 'Android App (Lite APK)',
+      text: t('pv.android_lite'),
     }));
   }
   return links.length ? el('div', { class: 'detail-actions' }, ...links) : null;
@@ -147,7 +142,7 @@ function renderGraphicGallery(assets) {
     list.append(el('li', {}, fig));
   }
   if (!list.children.length) return null;
-  return el('section', { class: 'detail-section' }, el('h2', { text: 'Gallery' }), list);
+  return el('section', { class: 'detail-section' }, el('h2', { text: t('detail.gallery') }), list);
 }
 
 function renderVideoPlayer(assets, coverUrl) {
@@ -166,105 +161,12 @@ function renderVideoPlayer(assets, coverUrl) {
     src,
   });
   player.addEventListener('loadedmetadata', () => player.classList.toggle('is-vertical', player.videoHeight > player.videoWidth));
-  return el('section', { class: 'detail-section' }, el('h2', { text: 'Video' }), player);
+  return el('section', { class: 'detail-section' }, el('h2', { text: t('detail.video') }), player);
 }
 
-function renderComponentSection(variants) {
-  const ordered = orderVariants(variants || []);
-  if (!ordered.length) return null;
-  const section = el('section', { class: 'detail-section' }, el('h2', { text: 'Component' }));
-  const tabs = el('div', { class: 'cmp-chips', role: 'tablist', 'aria-label': 'Component formats' });
-  const panel = el('div', { class: 'detail-cmp-panel' });
-
-  function showVariant(variant) {
-    panel.replaceChildren();
-    const doc = previewDocument(variant);
-    if (doc) {
-      const iframe = el('iframe', {
-        class: 'cmp-preview',
-        title: `${FORMATS[variant.format]?.label || variant.format} preview`,
-        sandbox: 'allow-scripts',
-        referrerpolicy: 'no-referrer',
-      });
-      iframe.srcdoc = doc;
-      panel.append(el('h3', { class: 'cmp-h', text: 'Preview' }), iframe);
-    }
-
-    const files = orderFiles(sourceFiles(variant.files || []));
-    if (!files.length) return;
-    panel.append(el('h3', { class: 'cmp-h', text: 'Source files' }));
-    const fileTabs = el('div', { class: 'cmp-chips' });
-    const code = el('code');
-    const pre = el('pre', { class: 'cmp-source' }, code);
-    const filebar = el('div', { class: 'cmp-filebar' });
-    const copyBtn = el('button', { type: 'button', class: 'btn btn--small', text: 'Copy file' });
-    const dlBtn = el('button', { type: 'button', class: 'btn btn--small', text: 'Download' });
-    let activeFile = files[0];
-
-    function showFile(file) {
-      activeFile = file;
-      code.textContent = file.source || '';
-      [...fileTabs.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.path === file.path)));
-    }
-
-    copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(activeFile.source || '');
-        copyBtn.textContent = 'Copied!';
-        setTimeout(() => { copyBtn.textContent = 'Copy file'; }, 1500);
-      } catch {
-        copyBtn.textContent = 'Copy failed';
-      }
-    });
-    dlBtn.addEventListener('click', () => {
-      const blob = new Blob([activeFile.source || ''], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = el('a', { href: url, download: downloadName(activeFile.path) });
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    });
-
-    for (const file of files) {
-      const btn = el('button', {
-        type: 'button',
-        class: 'cmp-chip',
-        'data-path': file.path,
-        'aria-pressed': String(file === activeFile),
-        text: `${file.path} (${languageOf(file.path)})`,
-      });
-      btn.addEventListener('click', () => showFile(file));
-      fileTabs.append(btn);
-    }
-    filebar.append(copyBtn, dlBtn);
-    showFile(activeFile);
-    panel.append(fileTabs, filebar, pre);
-  }
-
-  ordered.forEach((variant, idx) => {
-    const btn = el('button', {
-      type: 'button',
-      class: 'cmp-chip',
-      role: 'tab',
-      'aria-pressed': String(idx === 0),
-      'aria-selected': String(idx === 0),
-      text: FORMATS[variant.format]?.label || variant.format,
-    });
-    btn.addEventListener('click', () => {
-      [...tabs.children].forEach((b) => {
-        const active = b === btn;
-        b.setAttribute('aria-pressed', String(active));
-        b.setAttribute('aria-selected', String(active));
-      });
-      showVariant(variant);
-    });
-    tabs.append(btn);
-  });
-
-  showVariant(ordered[0]);
-  section.append(tabs, panel);
-  return section;
+function renderComponentSection(work, variants) {
+  if (!variants?.length) return null;
+  return el('section', { class: 'detail-section' }, el('h2', { text: t('detail.component') }), inlineShowcase(work, variants));
 }
 
 function renderNotFound(workType) {
@@ -272,11 +174,11 @@ function renderNotFound(workType) {
   setStatus('');
   article.replaceChildren(
     el('header', { class: 's-page__head' },
-      el('h1', { text: 'Work item not found' }),
-      el('p', { text: 'This page may have been unpublished, renamed, or moved.' })
+      el('h1', { text: t('detail.not_found') }),
+      el('p', { text: t('detail.not_found_body') })
     ),
     el('div', { class: 'detail-actions' },
-      el('a', { class: 'btn btn--medium', href: WORK_TYPES[workType]?.path || '/', text: WORK_TYPES[workType] ? `Browse ${WORK_TYPES[workType].label}` : 'Go home' }))
+      el('a', { class: 'btn btn--medium', href: WORK_TYPES[workType]?.path || '/', text: WORK_TYPES[workType] ? t('detail.browse').replace('{name}', typeName(workType)) : t('detail.go_home') }))
   );
 }
 
@@ -292,7 +194,7 @@ async function load() {
   }
 
   renderBackLink(target.workType);
-  if (!article.children.length) setStatus('Loading…');
+  if (!article.children.length) setStatus(t('detail.loading'));
 
   try {
     const client = await getClient();
@@ -320,18 +222,24 @@ async function load() {
       || imgAssets[0];
     const coverUrl = coverAsset ? assetUrl(coverAsset) : null;
 
+    const variants = data.work_type === 'ui_component'
+      ? (await fetchComponentVariants([data.id]))[data.id] || []
+      : [];
+    const draw = () => {
+    renderBackLink(target.workType);
     updateHead(data, coverUrl);
     setStatus('');
 
     const header = el('header', { class: 's-page__head detail-head' },
-      data.category ? el('p', { class: 'detail-eyebrow', text: data.category }) : null,
-      el('h1', { text: data.title }),
-      data.summary ? el('p', { class: 'detail-summary', text: data.summary }) : null,
+      data.category ? el('p', { class: 'detail-eyebrow', text: data.category === 'UI Component' ? t('cmp.eyebrow') : data.category, dir: 'auto' }) : null,
+      el('h1', { text: data.title, dir: 'auto' }),
+      data.summary ? el('p', { class: 'detail-summary', text: data.summary, dir: 'auto' }) : null,
       renderActions(data)
     );
 
     const nodes = [header];
-    if (coverUrl && data.work_type !== 'edited_video') {
+    // Components show themselves running, so a cover picture would only push that down.
+    if (coverUrl && !['edited_video', 'ui_component'].includes(data.work_type)) {
       nodes.push(el('figure', { class: `detail-cover detail-cover--${data.work_type}` },
         el('img', { src: coverUrl, alt: data.title, decoding: 'async' })));
     }
@@ -343,15 +251,18 @@ async function load() {
       const player = renderVideoPlayer(assets, coverUrl);
       if (player) nodes.push(player);
     } else if (data.work_type === 'ui_component') {
-      const cmpByProject = await fetchComponentVariants([data.id]);
-      const cmp = renderComponentSection(cmpByProject[data.id] || []);
+      const cmp = renderComponentSection(data, variants);
       if (cmp) nodes.push(cmp);
     }
 
     article.replaceChildren(...nodes);
+    };
+    draw();
+    // Runs after the header's own translation pass, which resets document.title.
+    window.addEventListener('belal:langchange', draw);
   } catch (error) {
     console.error('Failed to load work detail', error);
-    setStatus('This work item is temporarily unavailable. Please try again later.');
+    setStatus(t('detail.unavailable'));
   }
 }
 

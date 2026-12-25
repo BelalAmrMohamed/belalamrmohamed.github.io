@@ -390,3 +390,44 @@ test('generated preview is rebuilt when a source file changes, and the component
   await call('admin_patch_component_file', { format: 'react_ts_tailwind', path: 'src/A.tsx', find: '</nav>', replace: '' });
   assert.equal(db.state.variants[0].build_state, 'failed');
 });
+
+test('every tool declares whether it reads or writes', async () => {
+  const list = async (handler) => {
+    const res = createMockRes();
+    await handler({ method: 'POST', headers: { authorization: 'Bearer k' }, body: { jsonrpc: '2.0', id: 1, method: 'tools/list' } }, res);
+    return res.body.result.tools;
+  };
+  const admin = await list(createAdminHandler({ env: { MCP_ADMIN_TOKEN: 'k' }, getClient: () => createFakeSupabase() }));
+  const pub = await list(createPublicHandler({ env: {}, getClient: () => createFakeSupabase(), checkQuota: async () => ({ allowed: true }) }));
+  assert.ok(pub.every((tool) => tool.annotations.readOnlyHint === true));
+  for (const tool of admin) assert.equal(tool.annotations.readOnlyHint, /^admin_(list|get)_/.test(tool.name), tool.name);
+  assert.equal(admin.find((tool) => tool.name === 'admin_delete_component_file').annotations.destructiveHint, true);
+});
+
+test('patching keeps $ sequences literal, and omitted dependencies are preserved', async () => {
+  const db = createFakeSupabase({
+    projects: [{ id: 'p1', slug: 'a', title: 'A', status: 'active', work_type: 'ui_component' }],
+    variants: [{ id: 'v1', portfolio_project_id: 'p1', format: 'react_ts_tailwind', dependencies: { react: '18.3.1' } }],
+    files: [{ id: 'f1', variant_id: 'v1', path: 'a.ts', source: 'const x = 1;', is_entry: true }],
+  });
+  const admin = createAdminMcpDispatcher({ getClient: () => db, env: {} });
+  const call = (name, args) => admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: { slug: 'a', format: 'react_ts_tailwind', ...args } } }, { actor: 't' });
+  await call('admin_patch_component_file', { path: 'a.ts', find: '1', replace: "'$$ $& $1'" });
+  assert.equal(db.state.files[0].source, "const x = '$$ $& $1';");
+  await call('admin_upsert_component_variant', {});
+  assert.deepEqual(db.state.variants[0].dependencies, { react: '18.3.1' });
+});
+
+test('a failed create does not leave the slug taken', async () => {
+  const db = createFakeSupabase();
+  const from = db.from.bind(db);
+  db.from = (table) => {
+    const q = from(table);
+    if (table === 'portfolio_component_variants') q.insert = () => ({ select: () => ({ single: async () => ({ data: null, error: new Error('boom') }) }) });
+    return q;
+  };
+  const admin = createAdminMcpDispatcher({ getClient: () => db, env: {} });
+  const { body } = await admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'admin_create_ui_component', arguments: { title: 'A', slug: 'a', variant: { format: 'html_css_js', files: [{ path: 'index.html', source: 'x', is_entry: true }] } } } }, { actor: 't' });
+  assert.equal(body.result.isError, true);
+  assert.equal(db.state.projects.length, 0);
+});

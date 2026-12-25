@@ -150,6 +150,85 @@ function renderTooltip(data, previewable, activeFormat, onFormatChange) {
   tooltip.append(actions);
 }
 
+// The button can sit on top of parts of a component, so it can be dragged (or moved with the arrow keys).
+const POSITION_KEY = 'belal.cvFab';
+const MARGIN = 8;
+let position = null; // left/top as fractions of the free space, so it survives window resizes
+
+function place(left, top) {
+  const maxLeft = Math.max(1, window.innerWidth - fabWrap.offsetWidth - MARGIN * 2);
+  const maxTop = Math.max(1, window.innerHeight - fab.offsetHeight - MARGIN * 2);
+  const x = Math.min(Math.max(left - MARGIN, 0), maxLeft);
+  const y = Math.min(Math.max(top - MARGIN, 0), maxTop);
+  position = { x: x / maxLeft, y: y / maxTop };
+  Object.assign(fabWrap.style, { left: `${x + MARGIN}px`, top: `${y + MARGIN}px`, bottom: 'auto' });
+  // Open the card toward the middle of the window so it stays on screen.
+  fabWrap.dataset.x = x > maxLeft / 2 ? 'end' : 'start';
+  fabWrap.dataset.y = y < maxTop / 2 ? 'top' : 'bottom';
+}
+
+function restore(saved) {
+  place(MARGIN + saved.x * (window.innerWidth - fabWrap.offsetWidth - MARGIN * 2), MARGIN + saved.y * (window.innerHeight - fab.offsetHeight - MARGIN * 2));
+}
+
+function savePosition() {
+  try { localStorage.setItem(POSITION_KEY, JSON.stringify(position)); } catch { /* storage may be blocked */ }
+}
+
+function bindDrag() {
+  let drag = null;
+  let dragged = false;
+
+  fab.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    const box = fab.getBoundingClientRect();
+    drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, left: box.left, top: box.top };
+    dragged = false;
+    fab.setPointerCapture(event.pointerId); // keeps the drag alive over the preview frame
+  });
+  fab.addEventListener('pointermove', (event) => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!dragged && Math.hypot(dx, dy) < 6) return; // a shaky click is still a click
+    if (!dragged) {
+      dragged = true;
+      fab.classList.add('is-dragging');
+      setOpen(false, { pin: false });
+    }
+    place(drag.left + dx, drag.top + dy);
+  });
+  const end = () => {
+    if (!drag) return;
+    drag = null;
+    fab.classList.remove('is-dragging');
+    if (dragged) savePosition();
+  };
+  fab.addEventListener('pointerup', end);
+  fab.addEventListener('pointercancel', end);
+  // Registered before the tooltip's click handler, so a drag does not also open the card.
+  fab.addEventListener('click', (event) => {
+    if (dragged && event.detail > 0) event.stopImmediatePropagation();
+    dragged = false;
+  });
+  fab.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const box = fab.getBoundingClientRect();
+    place(box.left + step[0], box.top + step[1]);
+    savePosition();
+  });
+  window.addEventListener('resize', () => { if (position) restore(position); });
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(POSITION_KEY));
+    if (Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) restore(saved);
+  } catch { /* keep the default corner */ }
+  fab.title = 'Drag to move';
+}
+
+bindDrag();
 bindTooltipControls();
 
 async function load() {

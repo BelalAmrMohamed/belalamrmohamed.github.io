@@ -15,7 +15,7 @@ import {
   validateVariantDraft,
 } from "../../public/js/site/component-model.js";
 import { isValidSlug, itemUrl } from "../../public/js/site/item-path.js";
-import { McpToolError, createMcpDispatcher } from "./mcpProtocol.js";
+import { McpToolError, annotate, createMcpDispatcher } from "./mcpProtocol.js";
 import { buildPreviewHtml, generatedPreviewOptions, isGeneratedPreview } from "./previewBuild.js";
 import {
   getComponent,
@@ -368,6 +368,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         if (projErr) throw projErr;
 
         let createdVariant = null;
+        // A half-created component would keep the slug taken, so remove it if the variant or files fail.
+        try {
         if (validatedVariant) {
           const entry = validatedVariant.files.find((f) => f.is_entry);
           const buildState = validatedVariant.format === "html_css_js" ? "built" : "none";
@@ -404,6 +406,10 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           const { error: fileErr } = await client.from("portfolio_component_files").insert(fileRows);
           if (fileErr) throw fileErr;
           createdVariant = { ...varRow, file_count: validatedVariant.files.length, has_preview: Boolean(validatedVariant.previewHtml?.trim()) };
+        }
+        } catch (err) {
+          await client.from("portfolio_projects").delete().eq("id", project.id);
+          throw err;
         }
 
         await writeMcpAudit(client, {
@@ -526,7 +532,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         if (existing) {
           const { data, error } = await client
             .from("portfolio_component_variants")
-            .update({ dependencies: deps.value })
+            // Omitting dependencies must not wipe the ones already saved.
+            .update(args.dependencies === undefined ? { format: args.format } : { dependencies: deps.value })
             .eq("id", existing.id)
             .select("id, format, entry_file, dependencies, build_state, updated_at")
             .single();
@@ -555,7 +562,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           entity: "component",
           entityId: project.id,
           entityLabel: `${project.title} (${args.format})`,
-          changes: { format: args.format, dependencies: deps.value },
+          changes: { format: args.format, dependencies: variant.dependencies },
         });
         return { variant };
       },
@@ -726,7 +733,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           throw new McpToolError(`Target text matched ${occurrences} times in "${path}". Provide more context or set replace_all=true.`, "conflict");
         }
 
-        const nextSource = args.replace_all ? source.split(find).join(replace) : source.replace(find, replace);
+        const nextSource = args.replace_all ? source.split(find).join(replace) : source.replace(find, () => replace);
         if (path === PREVIEW_FILE) assertPreviewScripts(nextSource);
         if (nextSource.length > MAX_SOURCE_CHARS) {
           throw new McpToolError(`Patched file exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
@@ -1132,9 +1139,19 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
 
   return createMcpDispatcher({
     name: "belal-portfolio-admin",
-    version: "1.0.0",
+    version: "1.1.0",
     instructions,
-    tools,
+    tools: annotate(tools, {
+      readOnly: ["admin_list_ui_components", "admin_get_ui_component", "admin_get_ui_component_file"],
+      // Destructive = can overwrite, remove or take something offline.
+      destructive: [
+        "admin_update_ui_component", "admin_upsert_component_variant", "admin_upsert_component_file",
+        "admin_patch_component_file", "admin_delete_component_file", "admin_set_component_preview",
+        "admin_generate_component_preview", "admin_set_component_published", "admin_archive_ui_component",
+      ],
+      additive: ["admin_create_ui_component", "admin_trigger_rebuild"],
+      external: ["admin_set_component_published", "admin_archive_ui_component", "admin_trigger_rebuild"],
+    }),
     resources,
     prompts,
     readResource,

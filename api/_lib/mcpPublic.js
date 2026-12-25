@@ -3,7 +3,7 @@
 
 import { FORMATS } from "../../public/js/site/component-model.js";
 import { itemUrl } from "../../public/js/site/item-path.js";
-import { McpToolError, createMcpDispatcher } from "./mcpProtocol.js";
+import { McpToolError, annotate, createMcpDispatcher } from "./mcpProtocol.js";
 import {
   COMPONENT_LICENSE,
   getComponent,
@@ -344,9 +344,9 @@ export function createPublicMcpDispatcher({ getClient, env = process.env }) {
 
   return createMcpDispatcher({
     name: "belal-portfolio-public",
-    version: "1.0.0",
+    version: "1.1.0",
     instructions,
-    tools,
+    tools: annotate(tools, { readOnly: tools.map((tool) => tool.definition.name) }),
     resources,
     resourceTemplates,
     prompts,

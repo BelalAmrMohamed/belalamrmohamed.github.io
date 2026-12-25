@@ -690,3 +690,17 @@ html[dir="rtl"] .pv-count { direction: ltr; unicode-bidi: isolate; }
 .cmp-device { position: relative; }
 .pv-live { position: relative; align-self: stretch; justify-self: stretch; min-height: 42rem; overflow: hidden; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); }
 .pv-live__frame { display: block; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; background: #0b0c0e; }
+
+/* ---- Showcase inside a page (/ui-components/<slug>) ---- */
+.cmp-showcase.cmp-showcase--inline { display: flex; width: 100%; max-width: 100%; height: min(82vh, 72rem); min-height: 52rem; border: 1px solid rgba(255,255,255,.1); border-radius: 14px; }
+@media (max-width: 900px) { .cmp-showcase.cmp-showcase--inline { height: auto; min-height: 0; max-height: none; } .cmp-showcase--inline .cmp-shell { grid-template-rows: 60vh auto; } }
+@media (max-width: 600px) { .cmp-showcase--inline .cmp-shell { height: auto; } .cmp-showcase--inline .cmp-stage-bar { position: static; } }
+
+/* ---- Draggable "about this component" button on /component-view ---- */
+.cv-fab { touch-action: none; user-select: none; }
+.cv-fab.is-dragging { cursor: grabbing; transform: scale(1.08); transition: none; }
+.cv-fab-wrap[data-x="end"] { align-items: flex-end; }
+.cv-fab-wrap[data-x="end"] .cv-tooltip { left: auto; right: 0; }
+.cv-fab-wrap[data-y="top"] .cv-tooltip { bottom: auto; top: calc(100% + 1rem); }
+.cv-fab-wrap[data-y="top"] .cv-tooltip::after { top: auto; bottom: 100%; }
+html[dir="rtl"] .detail-head > * { text-align: right; }

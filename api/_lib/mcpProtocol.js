@@ -30,6 +30,22 @@ function rpcError(id, code, message, data) {
   return { jsonrpc: JSON_RPC_VERSION, id: id ?? null, error };
 }
 
+// Hints clients use to group tools (read-only, writes, destructive) and to decide when to ask first.
+export function annotate(tools, { readOnly = [], destructive = [], additive = [], external = [] }) {
+  return tools.map((tool) => {
+    const { name } = tool.definition;
+    const isRead = readOnly.includes(name);
+    const title = name.replace(/^admin_/, "").replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()).replace(/\bui\b/i, "UI");
+    const annotations = {
+      title,
+      readOnlyHint: isRead,
+      ...(isRead ? {} : { destructiveHint: destructive.includes(name), idempotentHint: !additive.includes(name) }),
+      openWorldHint: external.includes(name),
+    };
+    return { ...tool, definition: { ...tool.definition, title, annotations } };
+  });
+}
+
 export function textContent(data) {
   return {
     content: [
