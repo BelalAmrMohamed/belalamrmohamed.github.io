@@ -59,23 +59,51 @@
     auth: { persistSession: false, autoRefreshToken: false, storageKey: 'testimonials' },
   });
 
+  const LONG = 260; // characters before a quote is folded
+
+  function translated(node, key) {
+    node.dataset.i18n = key; // the language toggle updates it from here on
+    node.textContent = window.BELAL_I18N?.t(key) || (key === 'tm.more' ? 'Read more' : 'Show less');
+  }
+
   function card(row) {
     const li = document.createElement('li');
     const quote = document.createElement('blockquote');
     quote.dir = 'auto';
     quote.textContent = row.testimony;
+    const more = document.createElement('button');
+    if (row.testimony.length > LONG) {
+      li.classList.add('is-folded');
+      more.type = 'button';
+      more.className = 'tm-more';
+      more.setAttribute('aria-expanded', 'false');
+      translated(more, 'tm.more');
+      more.addEventListener('click', () => {
+        const open = !li.classList.toggle('is-folded');
+        more.setAttribute('aria-expanded', String(open));
+        translated(more, open ? 'tm.less' : 'tm.more');
+        window.ScrollTrigger?.refresh();
+      });
+    }
     const who = document.createElement('p');
     who.className = 'tm-who';
     who.dir = 'auto';
+    const avatar = document.createElement('i');
+    avatar.className = 'tm-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = [...row.writer_name.trim()][0]?.toUpperCase() || '?';
+    const text = document.createElement('span');
+    text.className = 'tm-who__text';
     const name = document.createElement('strong');
     name.textContent = row.writer_name;
-    who.appendChild(name);
+    text.appendChild(name);
     if (row.relationship) {
       const rel = document.createElement('span');
       rel.textContent = row.relationship;
-      who.appendChild(rel);
+      text.appendChild(rel);
     }
-    li.append(quote, who);
+    who.append(avatar, text);
+    li.append(quote, ...(more.type === 'button' ? [more] : []), who);
     return li;
   }
 
@@ -88,6 +116,7 @@
       if (error || !data || !data.length) return;
       list.replaceChildren(...data.map(card));
       list.hidden = false;
+      section.classList.add('has-testimonials');
       section.querySelector('[data-testimonial-invite]').hidden = true;
       section.querySelector('.tm-head [data-testimonial-open]').hidden = false;
     });

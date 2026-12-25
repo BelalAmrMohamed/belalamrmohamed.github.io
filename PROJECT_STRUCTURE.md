@@ -52,7 +52,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.39 MB, 38181 LOC]
+├── public/ [3.4 MB, 38389 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -64,7 +64,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [215.97 KB, 7553 LOC]
+│   ├── css/ [218.22 KB, 7573 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -111,7 +111,7 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [713.96 KB, 9041 LOC]
+│   ├── js/ [722.68 KB, 9226 LOC]
 │   │   ├── admin/ [191.54 KB, 4286 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -135,9 +135,10 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [118.13 KB, 2869 LOC]
+│   │   ├── site/ [124.58 KB, 3003 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
+│   │   │   ├── component-export.js
 │   │   │   ├── component-model.js
 │   │   │   ├── component-view.js
 │   │   │   ├── components-page.js
@@ -146,6 +147,7 @@ Belal Amr Mohamed/
 │   │   │   ├── i18n.js
 │   │   │   ├── icons.js
 │   │   │   ├── item-path.js
+│   │   │   ├── live-frame.js
 │   │   │   ├── nav.js
 │   │   │   ├── portfolio-repo.js
 │   │   │   ├── preview-dialog.js
@@ -323,10 +325,11 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [40.55 KB, 821 LOC]
+└── tests/ [42.14 KB, 851 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
+    ├── component-export.test.mjs
     ├── component-model.test.mjs
     ├── i18n.test.mjs
     ├── item-path.test.mjs
@@ -340,12 +343,12 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 38181 |
+| `public` | 38389 |
 | `api` | 3824 |
 | `supabase` | 3255 |
 | `docs` | 1460 |
 | `scripts` | 1222 |
-| `tests` | 821 |
+| `tests` | 851 |
 | `Animated UI Components` | 609 |
 | `(root)` | 569 |
 
@@ -368,19 +371,19 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 96 | 27376 | 1.47 MB |
+| .js | 98 | 27563 | 1.48 MB |
 | .sql | 40 | 2822 | 119.08 KB |
-| .html | 21 | 3169 | 164.25 KB |
-| .mjs | 10 | 1300 | 58.75 KB |
-| .css | 9 | 11532 | 319.21 KB |
-| .md | 8 | 2523 | 90.24 KB |
+| .html | 21 | 3170 | 164.38 KB |
+| .mjs | 11 | 1330 | 60.35 KB |
+| .css | 9 | 11552 | 321.46 KB |
+| .md | 8 | 2523 | 90.63 KB |
 | .json | 4 | 104 | 31.54 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **195** | **49941** | **2.37 MB** |
+| **Total** | **198** | **50179** | **2.39 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -393,5 +396,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 6.98 KB |
 | **Total** | **37** | **1.5 MB** |
 
-**Grand Total Files:** 232  
-**Total Repository Size:** 3.87 MB
+**Grand Total Files:** 235  
+**Total Repository Size:** 3.89 MB

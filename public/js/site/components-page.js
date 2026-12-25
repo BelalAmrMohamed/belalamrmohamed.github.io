@@ -6,6 +6,8 @@ import { renderShell } from './shell.js';
 import { icon } from './icons.js';
 import { FORMATS, languageOf, orderFiles, orderVariants, downloadName, previewDocument, sourceFiles } from './component-model.js';
 import { itemUrl } from './item-path.js';
+import { liveFrame, spinner } from './live-frame.js';
+import { bundleText, zipFiles, buildAiPrompt } from './component-export.js';
 import { t } from './i18n.js';
 
 renderShell();
@@ -58,14 +60,10 @@ const thumbSeen = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     if (!isIntersecting) continue;
     thumbSeen.unobserve(target);
-    const frame = el('iframe');
-    frame.setAttribute('sandbox', 'allow-scripts'); // deliberately NOT allow-same-origin
-    frame.setAttribute('referrerpolicy', 'no-referrer');
-    frame.title = '';
+    const { frame, loader } = liveFrame(target.previewDoc);
     frame.tabIndex = -1;
-    frame.srcdoc = target.previewDoc;
     frame.style.transform = `scale(${target.clientWidth / 800})`;
-    target.appendChild(frame);
+    target.replaceChildren(frame, loader); // the frame stays first: thumbSize scales it
     thumbSize.observe(target);
   }
 }, { rootMargin: '200px' });
@@ -77,6 +75,7 @@ function livePreview(it, pic) {
   box.inert = true;
   box.setAttribute('aria-hidden', 'true');
   box.previewDoc = doc;
+  box.appendChild(spinner()); // visible while waiting to be scrolled near
   pic.appendChild(box);
   thumbSeen.observe(box);
 }
@@ -174,7 +173,7 @@ function openDetail(it) {
     dialog.close();
   });
 
-  showVariant({ stage, formatSlot, actionsSlot, filesSlot, depsSlot, fullLink, slug: it.work.slug }, orderVariants(it.variants), 0);
+  showVariant({ stage, formatSlot, actionsSlot, filesSlot, depsSlot, fullLink, work: it.work }, orderVariants(it.variants), 0);
   dialog.showModal();
   title.focus();
 }
@@ -189,7 +188,8 @@ function closeButton(cls) {
 }
 
 function showVariant(slots, variants, index) {
-  const { stage, formatSlot, actionsSlot, filesSlot, depsSlot, fullLink, slug } = slots;
+  const { stage, formatSlot, actionsSlot, filesSlot, depsSlot, fullLink, work } = slots;
+  const { slug } = work;
   frameObserver?.disconnect();
   const variant = variants[index];
   const files = orderFiles(sourceFiles(variant.files));
@@ -260,6 +260,7 @@ function showVariant(slots, variants, index) {
   placeholder.hidden = true;
   picker.append(placeholder, ...DEVICES.map(([name, w, h], i) => new Option(`${name} (${w} × ${h})`, String(i))));
   let frame = null;
+  let loader = null;
   let deviceBox = null;
   // The frame gets the device's real CSS size and is scaled down to fit, like DevTools "fit to window".
   // Only styles change, so the sandboxed frame is never moved or reloaded.
@@ -297,13 +298,7 @@ function showVariant(slots, variants, index) {
     sizes.appendChild(b);
   }
   bar.append(viewTabs, sizes, picker, expandBtn, closeButton('cmp-close cmp-close--bar'));
-  if (doc) {
-    frame = el('iframe', 'cmp-preview-frame');
-    frame.setAttribute('sandbox', 'allow-scripts'); // deliberately NOT allow-same-origin
-    frame.setAttribute('referrerpolicy', 'no-referrer');
-    frame.title = 'Component preview';
-    frame.srcdoc = doc;
-  }
+  if (doc) ({ frame, loader } = liveFrame(doc, { className: 'cmp-preview-frame', title: 'Component preview' }));
 
   const pre = el('pre', 'cmp-source cmp-stage-code');
   const code = el('code');
@@ -314,7 +309,7 @@ function showVariant(slots, variants, index) {
   if (frame) {
     viewportBox = el('div', 'cmp-viewport');
     deviceBox = el('div', 'cmp-device');
-    deviceBox.appendChild(frame);
+    deviceBox.append(frame, loader);
     viewportBox.appendChild(deviceBox);
     stageBody.appendChild(viewportBox);
     frameObserver = new ResizeObserver(fitFrame);
@@ -342,33 +337,58 @@ function showVariant(slots, variants, index) {
   const live = el('span', 'visually-hidden');
   live.setAttribute('role', 'status');
   if (files.length) {
-    const copy = el('button', 'cmp-btn-primary', 'Copy code');
-    copy.type = 'button';
-    const dl = el('button', 'cmp-btn-secondary', 'Download file');
-    dl.type = 'button';
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(files[fileIndex].source);
-        live.textContent = 'Copied.';
-        copy.replaceChildren('Copied ', icon('check'));
-      } catch {
-        live.textContent = 'Copy failed. Select the text and copy it manually.';
-        copy.textContent = 'Copy failed';
-      }
-      setTimeout(() => { copy.textContent = 'Copy code'; }, 1600);
+    const button = (cls, label) => {
+      const n = el('button', cls, label);
+      n.type = 'button';
+      return n;
+    };
+    const copyButton = (cls, label, getText) => {
+      const n = button(cls, label);
+      let reset = 0;
+      n.addEventListener('click', async () => {
+        clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(getText());
+          live.textContent = 'Copied.';
+          n.replaceChildren('Copied ', icon('check'));
+        } catch {
+          live.textContent = 'Copy failed. Select the text and copy it manually.';
+          n.textContent = 'Copy failed';
+        }
+        reset = setTimeout(() => { n.textContent = label; }, 1600);
+      });
+      return n;
+    };
+    const many = files.length > 1;
+    const copy = copyButton('cmp-btn-primary', many ? `Copy code (${files.length} files)` : 'Copy code', () => bundleText(files));
+    const prompt = copyButton('cmp-btn-secondary', 'Copy prompt', () => {
+      const path = itemUrl(work);
+      return buildAiPrompt({
+        title: work.title,
+        summary: work.summary,
+        format: FORMATS[variant.format]?.label || variant.format,
+        dependencies: variant.dependencies,
+        files,
+        host: window.location.host,
+        pageUrl: path ? `${window.location.origin}${path}` : '',
+      });
     });
+    prompt.title = 'Copy a prompt for an AI assistant, with the code included';
+    const dl = button('cmp-btn-secondary', many ? 'Download .zip' : 'Download file');
     dl.addEventListener('click', () => {
-      const f = files[fileIndex];
-      const url = URL.createObjectURL(new Blob([f.source], { type: 'text/plain;charset=utf-8' }));
+      const blob = many
+        ? new Blob([zipFiles(files)], { type: 'application/zip' })
+        : new Blob([files[0].source], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
       const a = el('a');
       a.href = url;
-      a.download = downloadName(f.path);
+      a.download = many ? `${work.slug || 'component'}.zip` : downloadName(files[0].path);
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
-    actionsSlot.append(copy, dl, live);
+    actionsSlot.append(copy, prompt, dl, live);
 
     const fileMeta = el('p', 'cmp-meta');
     const fileTabs = el('div', 'cmp-chips');

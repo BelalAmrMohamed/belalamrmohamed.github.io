@@ -1,8 +1,10 @@
 import { createPreview, el } from './site/preview-dialog.js';
 import { icon } from './site/icons.js';
-import { safeUrl, WORK_TYPES, fetchAssetsFor, assetUrl } from './site/portfolio-repo.js';
+import { safeUrl, WORK_TYPES, fetchAssetsFor, assetUrl, fetchComponentVariants } from './site/portfolio-repo.js';
 import { ROLE_LABELS, pickCoverAsset } from './site/asset-model.js';
 import { itemUrl } from './site/item-path.js';
+import { orderVariants, previewDocument } from './site/component-model.js';
+import { liveFrame, spinner } from './site/live-frame.js';
 import { t } from './site/i18n.js';
 
 const config = window.BELAL_PORTFOLIO_CONFIG || {};
@@ -72,6 +74,25 @@ if (listRoot && dialog) {
     return list;
   }
 
+  // UI components run live in the dialog; the cover window is the fallback when there is no preview.
+  async function renderLivePreview(work, stage) {
+    const box = el('div', 'pv-live');
+    box.appendChild(spinner());
+    stage.replaceChildren(box);
+    let doc = null;
+    try {
+      const variants = (await fetchComponentVariants([work.id]))[work.id] || [];
+      doc = orderVariants(variants).map((v) => previewDocument(v, { thinScrollbars: true })).find(Boolean);
+    } catch (e) { console.warn('Component preview unavailable', e); }
+    if (!stage.isConnected) return;
+    if (!doc) {
+      stage.replaceChildren(windowFrame(work));
+      return;
+    }
+    const { frame, loader } = liveFrame(doc, { className: 'pv-live__frame', title: `${work.title} preview` });
+    box.replaceChildren(frame, loader);
+  }
+
   function renderSplitLayout(work, body, { isApp = false, isComponent = false } = {}) {
     const layout = el('div', `pv-split${isApp ? ' pv-split--app' : ''}`);
     const stage = el('div', 'pv-stage');
@@ -127,6 +148,7 @@ if (listRoot && dialog) {
 
     layout.append(stage, info);
     body.appendChild(layout);
+    if (isComponent) renderLivePreview(work, stage);
   }
 
   function renderYoutube(work, body) {

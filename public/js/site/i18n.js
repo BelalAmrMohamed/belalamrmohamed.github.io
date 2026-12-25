@@ -84,6 +84,9 @@ export const TRANSLATIONS = {
     'tm.success.title': 'Thank you!',
     'tm.success.body': 'Your testimonial was sent. It will appear here after I review it.',
     'tm.success.done': 'Done',
+    'tm.lead': 'In the words of people who have worked and studied with me.',
+    'tm.more': 'Read more',
+    'tm.less': 'Show less',
 
     'contact.pretitle': 'Get In Touch',
     'contact.subtitle':
@@ -237,6 +240,9 @@ export const TRANSLATIONS = {
     'tm.success.title': 'شكراً لك!',
     'tm.success.body': 'تم إرسال تزكيتك بنجاح، وستظهر هنا بعد مراجعتها.',
     'tm.success.done': 'تم',
+    'tm.lead': 'بكلمات من عملوا ودرسوا معي.',
+    'tm.more': 'اقرأ المزيد',
+    'tm.less': 'عرض أقل',
 
     'contact.pretitle': 'تواصل معي',
     'contact.subtitle':
