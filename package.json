@@ -10,7 +10,7 @@
     "seo:check": "node scripts/seo-check.mjs",
     "test": "node --test tests/*.test.mjs",
     "map": "node scripts/map.js",
-    "commit": "node scripts/commit.js",
+    "commit": "node scripts/map.js && node scripts/commit.js",
     "release": "node scripts/release.js",
     "zip": "node scripts/map.js && node scripts/commit.js && git archive --format=zip --output=belal-amr-mohamed.zip HEAD && echo belal-amr-mohamed.zip is ready",
     "push": "npm run zip && git switch production && git merge main && git push && git switch main",
