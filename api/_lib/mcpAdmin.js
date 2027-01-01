@@ -26,6 +26,7 @@ import {
   triggerDeployRebuild,
   writeMcpAudit,
 } from "./portfolioData.js";
+import { WORK_TOOL_HINTS, createWorkTools } from "./mcpWorks.js";
 
 const VALID_FORMATS = Object.keys(FORMATS);
 const VALID_STATUSES = ["active", "featured", "archived"];
@@ -170,7 +171,8 @@ async function syncVariantMeta(client, variant, { rebuildPreview = true } = {}) 
 
 export function createAdminMcpDispatcher({ getClient, env = process.env, fetchImpl = fetch }) {
   const instructions = [
-    "This is the authenticated ADMIN MCP server for Belal Amr Mohamed's portfolio UI Components.",
+    "This is the authenticated ADMIN MCP server for Belal Amr Mohamed's portfolio (all work types).",
+    "Websites, apps, graphic cases and videos use admin_save_work and the asset tools. For large code, prefer the repo script scripts/publish-showcase.mjs over sending sources through the model.",
     "Prefer file-level tools (`admin_upsert_component_file`, `admin_patch_component_file`, `admin_set_component_preview`) when adding or editing multi-file components instead of rewriting everything at once.",
     "New components default to draft (`is_published: false`). Validate preview HTML against the sandboxed CSP before calling `admin_set_component_published`.",
     `Allowed dependency allowlist (exact x.y.z versions): ${ALLOWED_DEPENDENCIES.join(", ")}.`,
@@ -1139,18 +1141,19 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
 
   return createMcpDispatcher({
     name: "belal-portfolio-admin",
-    version: "1.1.0",
+    version: "1.2.0",
     instructions,
-    tools: annotate(tools, {
-      readOnly: ["admin_list_ui_components", "admin_get_ui_component", "admin_get_ui_component_file"],
+    tools: annotate([...tools, ...createWorkTools({ getClient, env, fetchImpl })], {
+      readOnly: ["admin_list_ui_components", "admin_get_ui_component", "admin_get_ui_component_file", ...WORK_TOOL_HINTS.readOnly],
       // Destructive = can overwrite, remove or take something offline.
       destructive: [
+        ...WORK_TOOL_HINTS.destructive,
         "admin_update_ui_component", "admin_upsert_component_variant", "admin_upsert_component_file",
         "admin_patch_component_file", "admin_delete_component_file", "admin_set_component_preview",
         "admin_generate_component_preview", "admin_set_component_published", "admin_archive_ui_component",
       ],
-      additive: ["admin_create_ui_component", "admin_trigger_rebuild"],
-      external: ["admin_set_component_published", "admin_archive_ui_component", "admin_trigger_rebuild"],
+      additive: ["admin_create_ui_component", "admin_trigger_rebuild", ...WORK_TOOL_HINTS.additive],
+      external: ["admin_set_component_published", "admin_archive_ui_component", "admin_trigger_rebuild", ...WORK_TOOL_HINTS.external],
     }),
     resources,
     prompts,

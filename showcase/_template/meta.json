@@ -1,0 +1,8 @@
+{
+  "work_type": "ui_component",
+  "title": "Component name",
+  "summary": "One or two sentences.",
+  "category": "UI Component",
+  "project_url": "https://basmagi-quiz.vercel.app",
+  "assets": [{ "file": "media/cover.webp", "role": "cover", "alt": "What the image shows" }]
+}
