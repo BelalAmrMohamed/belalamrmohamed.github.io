@@ -16,7 +16,7 @@ import {
 } from "../../public/js/site/component-model.js";
 import { isValidSlug, itemUrl } from "../../public/js/site/item-path.js";
 import { McpToolError, annotate, createMcpDispatcher } from "./mcpProtocol.js";
-import { buildPreviewHtml, generatedPreviewOptions, isGeneratedPreview } from "./previewBuild.js";
+import { buildPreview, generatedPreviewOptions, isGeneratedPreview } from "./previewBuild.js";
 import {
   getComponent,
   getComponentFile,
@@ -131,7 +131,7 @@ async function savePreview(client, variantId, html) {
   return Boolean(existing);
 }
 
-// Rebuilds a generated preview after its sources change. Hand-written previews are left alone.
+// Rebuilds a generated preview after its sources change (HTML gets one when it has none). Hand-written previews are left alone.
 async function syncVariantMeta(client, variant, { rebuildPreview = true } = {}) {
   const files = await loadVariantFiles(client, variant.id);
   const srcFiles = files.filter((f) => f.path !== PREVIEW_FILE);
@@ -140,11 +140,14 @@ async function syncVariantMeta(client, variant, { rebuildPreview = true } = {}) 
   // "built" means there is nothing left to compile (HTML) or the preview was generated from these sources (React).
   let buildState = variant.format === "html_css_js" ? "built" : "none";
   let buildError = null;
-  if (preview && isGeneratedPreview(preview.source)) {
+  const missingHtml = !preview && variant.format === "html_css_js" && srcFiles.length > 0;
+  if (missingHtml || (preview && isGeneratedPreview(preview.source))) {
     buildState = "built";
     if (rebuildPreview) {
       try {
-        await savePreview(client, variant.id, await buildPreviewHtml(srcFiles, generatedPreviewOptions(preview.source) || {}));
+        const html = await buildPreview(variant.format, srcFiles, generatedPreviewOptions(preview?.source) || {});
+        assertPreviewScripts(html);
+        await savePreview(client, variant.id, html);
       } catch (err) {
         buildState = "failed";
         buildError = err.message;
@@ -172,7 +175,7 @@ async function syncVariantMeta(client, variant, { rebuildPreview = true } = {}) 
 export function createAdminMcpDispatcher({ getClient, env = process.env, fetchImpl = fetch }) {
   const instructions = [
     "This is the authenticated ADMIN MCP server for Belal Amr Mohamed's portfolio (all work types).",
-    "Websites, apps, graphic cases and videos use admin_save_work and the asset tools. For large code, prefer the repo script scripts/publish-showcase.mjs over sending sources through the model.",
+    "Websites, apps, graphic cases and videos use admin_save_work and the asset tools. Large components are uploaded by the owner as a ZIP in the dashboard; use MCP to edit components and add small ones. Component code lives only in the database.",
     "Prefer file-level tools (`admin_upsert_component_file`, `admin_patch_component_file`, `admin_set_component_preview`) when adding or editing multi-file components instead of rewriting everything at once.",
     "New components default to draft (`is_published: false`). Validate preview HTML against the sandboxed CSP before calling `admin_set_component_published`.",
     `Allowed dependency allowlist (exact x.y.z versions): ${ALLOWED_DEPENDENCIES.join(", ")}.`,
@@ -385,7 +388,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
               build_state: buildState,
               sort_order: validatedVariant.format === "react_ts_tailwind" ? 0 : 1,
             })
-            .select("id, format, entry_file, build_state")
+            .select("id, portfolio_project_id, format, entry_file, build_state")
             .single();
           if (varErr) throw varErr;
 
@@ -408,6 +411,10 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           const { error: fileErr } = await client.from("portfolio_component_files").insert(fileRows);
           if (fileErr) throw fileErr;
           createdVariant = { ...varRow, file_count: validatedVariant.files.length, has_preview: Boolean(validatedVariant.previewHtml?.trim()) };
+          if (validatedVariant.format === "html_css_js" && !createdVariant.has_preview) {
+            const meta = await syncVariantMeta(client, varRow);
+            createdVariant = { ...createdVariant, ...meta, has_preview: !meta.build_error };
+          }
         }
         } catch (err) {
           await client.from("portfolio_projects").delete().eq("id", project.id);
@@ -865,12 +872,13 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
     {
       definition: {
         name: "admin_generate_component_preview",
-        description: "Preferred way to make a React preview: builds it from the variant's TSX files and stores it. It is rebuilt automatically when those files change, and syntax or import errors are returned (types are not checked). Only react and react-dom can be imported.",
+        description: "Preferred way to make a preview: builds it from the variant's files (React/TSX, or HTML with its CSS and JS modules) and stores it, replacing any existing one. It is rebuilt automatically when those files change, and syntax or import errors are returned (types are not checked). React can only import react and react-dom.",
         inputSchema: {
           type: "object",
           properties: {
             id: { type: "string" },
             slug: { type: "string" },
+            format: { type: "string", enum: VALID_FORMATS, description: "Default: react_ts_tailwind if present, else html_css_js." },
             demo: { type: "string", description: "Optional TSX module whose default export renders the component with sample props. Import component files as \"./src/Name\". Without it, the entry file's export is rendered with no props." },
             body_class: { type: "string", description: "Optional Tailwind classes for the preview page body." },
           },
@@ -880,13 +888,16 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
       handler: async (args, ctx) => {
         const client = getClient();
         const project = await resolveProject(client, args);
-        const variant = await resolveVariant(client, project.id, "react_ts_tailwind");
-        if (!variant) throw new McpToolError("This component has no react_ts_tailwind variant.", "not_found");
+        const variant = args.format
+          ? await resolveVariant(client, project.id, args.format)
+          : (await resolveVariant(client, project.id, "react_ts_tailwind")) || (await resolveVariant(client, project.id, "html_css_js"));
+        if (!variant) throw new McpToolError("This component has no such variant.", "not_found");
 
         const sources = (await loadVariantFiles(client, variant.id)).filter((f) => f.path !== PREVIEW_FILE);
         let html;
         try {
-          html = await buildPreviewHtml(sources, { demo: args.demo, body_class: args.body_class });
+          html = await buildPreview(variant.format, sources, { demo: args.demo, body_class: args.body_class });
+          assertPreviewScripts(html);
         } catch (err) {
           throw new McpToolError(`Preview build failed: ${err.message}`, "build_error");
         }
@@ -1098,7 +1109,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
                   "1. Call `admin_create_ui_component` to create the draft record (use a clean lowercase hyphenated slug; do NOT publish yet).",
                   `2. Call \`admin_upsert_component_variant\` with allowed exact-version dependencies (${ALLOWED_DEPENDENCIES.join(", ")}).`,
                   "3. Upload each file one by one with `admin_upsert_component_file`, marking exactly one file with `is_entry: true`.",
-                  `4. Add a preview. For React use \`admin_generate_component_preview\`; otherwise save a self-contained page compatible with the sandboxed CSP (${PREVIEW_CSP}) with \`admin_set_component_preview\`.`,
+                  "4. HTML previews are built automatically; for React call `admin_generate_component_preview`.",
                   "5. Call `admin_get_ui_component` to verify the manifest, entry file, and preview, then report back before publishing.",
                 ].join("\n"),
               },

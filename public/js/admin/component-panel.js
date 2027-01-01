@@ -3,10 +3,11 @@
 // Source is stored as text only and is never executed here; the public preview is a prebuilt page under /previews/.
 import { $, h } from './dom.js';
 import { client, run } from './api.js';
+import { buildPreview } from './component-build.js';
 import { toast, confirmDialog } from './ui.js';
 import {
   FORMATS, orderFiles, validateVariantDraft, parseDependencies, formatDependencies, validatePreviewPath, validateFilePath,
-  PREVIEW_FILE, sourceFiles, previewDocument,
+  PREVIEW_FILE, sourceFiles, previewDocument, isGeneratedPreview,
 } from '../site/component-model.js';
 
 export function initComponentPanel({ getProject }) {
@@ -53,10 +54,17 @@ export function initComponentPanel({ getProject }) {
 
     const preview = { value: '' };
     const previewText = h('textarea', { rows: 8, spellcheck: false, class: 'input cmp-admin-source', 'aria-label': `${FORMATS[format].label} preview page`,
-      placeholder: format === 'html_css_js' ? 'Optional. Leave empty to build the preview from your HTML/CSS/JS files.' : 'Paste one self-contained HTML page that shows the component (for example Tailwind CDN + the compiled component).' }, previewRow?.source || '');
+      placeholder: format === 'html_css_js' ? 'Leave empty: it is built from your files on save.' : 'Leave empty: it is built from your files on save.' }, previewRow?.source || '');
     const previewHost = h('div', { class: 'cmp-admin-preview' });
-    const showPreview = () => {
-      const doc = previewDocument({ format, files: [...rows.map((r) => ({ ...r })), ...(previewText.value.trim() ? [{ path: PREVIEW_FILE, source: previewText.value, is_entry: false }] : [])] });
+    // Empty or generated means "build from the files"; anything else is hand-written and kept.
+    const auto = () => !previewText.value.trim() || isGeneratedPreview(previewText.value);
+    const build = () => buildPreview(format, rows.map((r) => ({ ...r, path: r.path.trim() })), previewText.value);
+    const showPreview = async () => {
+      let html = previewText.value;
+      if (auto() && rows.some((r) => r.source.trim())) {
+        try { html = await build(); } catch (e) { previewHost.replaceChildren(h('p', { class: 'field-error' }, e.message)); return; }
+      }
+      const doc = previewDocument({ format, files: [...rows.map((r) => ({ ...r })), ...(html.trim() ? [{ path: PREVIEW_FILE, source: html, is_entry: false }] : [])] });
       if (!doc) { previewHost.replaceChildren(h('p', { class: 'hint' }, 'Nothing to preview yet: add an HTML file, or paste a preview page.')); return; }
       const frame = h('iframe', { class: 'cmp-admin-frame', title: 'Preview', sandbox: 'allow-scripts', referrerpolicy: 'no-referrer' });
       frame.srcdoc = doc;
@@ -88,11 +96,13 @@ export function initComponentPanel({ getProject }) {
       const draftFiles = rows.map((r) => ({ ...r, path: r.path.trim() }));
       busy = true;
       try {
+        // Built before any write, so a broken component never replaces a working one.
+        if (auto()) previewText.value = await build();
         const variantRow = await run(() => client.from('portfolio_component_variants').upsert({
           portfolio_project_id: projectId, format,
           dependencies: parseDependencies(deps.value).value,
           entry_file: draftFiles.find((f) => f.is_entry).path,
-          build_state: (format === 'html_css_js' || previewText.value.includes('<!-- generated-preview:v1 ')) ? 'built' : 'none',
+          build_state: (format === 'html_css_js' || isGeneratedPreview(previewText.value)) ? 'built' : 'none',
           updated_at: new Date().toISOString(),
         }, { onConflict: 'portfolio_project_id,format' }).select('id').single());
         const keep = draftFiles.filter((f) => f.id).map((f) => f.id);
@@ -134,7 +144,7 @@ export function initComponentPanel({ getProject }) {
         previewHost,
         h('label', { class: 'hint' }, 'Dependencies (exact versions, allowlisted)'), deps,
         filesBox,
-        h('label', { class: 'hint' }, 'Preview page (optional). When filled, it is shown instead of the files above.'), previewText,
+        h('label', { class: 'hint' }, 'Preview page. Built from the files above on save; write your own only to override it.'), previewText,
         h('div', { class: 'image-buttons' },
           h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: () => { rows.push({ id: null, path: '', source: '', is_entry: false }); paintFiles(); } }, 'Add file'),
           projectId ? h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: async () => { if (await save()) await load(); } }, existing ? 'Save format' : 'Add format') : null,

@@ -1,9 +1,8 @@
 // Builds a variant's preview page from its TSX sources, so the preview cannot drift from the code.
 // esbuild only bundles here (syntax and import errors are reported; types are not checked) and runs no component code.
 import * as esbuild from "esbuild";
-import { MAX_SOURCE_CHARS } from "../../public/js/site/component-model.js";
+import { MAX_SOURCE_CHARS, PREVIEW_CSP, GENERATED_PREVIEW as MARKER, isGeneratedPreview } from "../../public/js/site/component-model.js";
 
-const MARKER = /<!-- generated-preview:v1 ([A-Za-z0-9+/=]*) -->/;
 const CDN = "https://cdn.jsdelivr.net/npm";
 const EXTENSIONS = ["", ".tsx", ".ts", ".jsx", ".js", "/index.tsx", "/index.ts"];
 const LOADERS = { tsx: "tsx", ts: "ts", jsx: "jsx", js: "js", json: "json", css: "css" };
@@ -19,7 +18,7 @@ export function jsx(type, props, key) { return R.createElement(type, key === und
 export const jsxs = jsx;`,
 };
 
-export const isGeneratedPreview = (html) => MARKER.test(String(html || ""));
+export { isGeneratedPreview };
 
 export function generatedPreviewOptions(html) {
   const match = MARKER.exec(String(html || ""));
@@ -120,3 +119,92 @@ createRoot(document.getElementById("root")!).render(<Component />);
   if (html.length > MAX_SOURCE_CHARS) throw new Error(`Generated preview exceeds ${MAX_SOURCE_CHARS} characters.`);
   return html;
 }
+
+// Plain HTML/CSS/JS: inlines stylesheets and scripts, bundling module imports between the component's files.
+// https: imports stay as they are; anything else must be a file of the component.
+async function bundleModule(files, code, from) {
+  const result = await esbuild.build({
+    stdin: { contents: code, sourcefile: from, loader: "js" },
+    bundle: true,
+    write: false,
+    format: "esm",
+    target: "es2022",
+    charset: "utf8",
+    logLevel: "silent",
+    plugins: [{
+      name: "component-files",
+      setup(build) {
+        build.onResolve({ filter: /.*/ }, (args) => {
+          if (/^https:\/\//.test(args.path)) {
+            return PREVIEW_CSP.includes(`https://${new URL(args.path).host}`)
+              ? { path: args.path, external: true }
+              : { errors: [{ text: `"${args.path}" is blocked by the preview CSP. Use https://cdn.jsdelivr.net/npm/...` }] };
+          }
+          const importer = args.namespace === "file-row" ? args.importer : from;
+          const base = join(importer, args.path);
+          const found = /^[./]/.test(args.path) && ["", ".js", "/index.js"].map((e) => base + e).find((p) => files.has(p));
+          return found
+            ? { path: found, namespace: "file-row" }
+            : { errors: [{ text: `"${args.path}" (imported by ${importer}) is not a file of this component.` }] };
+        });
+        build.onLoad({ filter: /.*/, namespace: "file-row" }, (args) => ({
+          contents: files.get(args.path),
+          loader: args.path.endsWith(".json") ? "json" : "js",
+        }));
+      },
+    }],
+  });
+  return escapeScript(result.outputFiles[0].text);
+}
+
+export async function buildHtmlPreview(sources) {
+  const entry = sources.find((f) => f.is_entry && /\.html?$/i.test(f.path)) || sources.find((f) => /\.html?$/i.test(f.path));
+  if (!entry) throw new Error("HTML / CSS / JS needs an .html file, marked as the entry.");
+  const files = new Map(sources.map((f) => [f.path, String(f.source)]));
+  const local = (ref) => (/^([a-z]+:|\/\/)/i.test(ref) ? null : join(entry.path, ref.split(/[?#]/)[0]));
+  const read = (ref) => {
+    const path = local(ref);
+    if (path !== null && !files.has(path)) throw new Error(`${entry.path} links "${ref}", which is not a file of this component.`);
+    return path;
+  };
+
+  let html = String(entry.source).replace(/<link\b[^>]*>/gi, (tag) => {
+    const href = /\bhref\s*=\s*["']([^"']+)["']/i.exec(tag)?.[1];
+    if (!href || !/rel\s*=\s*["']?stylesheet/i.test(tag)) return tag;
+    const path = read(href);
+    return path === null ? tag : `<style>${files.get(path).replace(/<\/(style)/gi, "<\\/$1")}</style>`;
+  });
+
+  const parts = [];
+  const deferred = []; // inline scripts cannot defer, so these move to the end of the body
+  let last = 0;
+  for (const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const [tag, attrs, body] = match;
+    const src = /\bsrc\s*=\s*["']([^"']+)["']/i.exec(attrs)?.[1];
+    const isModule = /\btype\s*=\s*["']?module\b/i.test(attrs);
+    const path = src ? read(src) : null;
+    if (src ? path === null : !isModule) continue;
+    const code = src ? files.get(path) : body;
+    const out = isModule
+      ? `<script type="module">${await bundleModule(files, code, src ? path : entry.path)}</script>`
+      : `<script>${escapeScript(code)}</script>`;
+    const late = !isModule && src && /(^|\s)defer(\s|=|$)/i.test(attrs.replace(/("|')[\s\S]*?\1/g, ""));
+    if (late) deferred.push(out);
+    parts.push(html.slice(last, match.index), late ? "" : out);
+    last = match.index + tag.length;
+  }
+  html = parts.join("") + html.slice(last);
+  if (deferred.length) {
+    const end = html.search(/<\/body>(?![\s\S]*<\/body>)/i);
+    const at = end < 0 ? html.length : end;
+    html = html.slice(0, at) + deferred.join("") + html.slice(at);
+  }
+
+  const marker = `<!-- generated-preview:v1 ${Buffer.from("{}").toString("base64")} -->`;
+  html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => `${m}\n${marker}`) : `<!doctype html><html><head>${marker}</head><body>${html}</body></html>`;
+  if (html.length > MAX_SOURCE_CHARS) throw new Error(`Generated preview exceeds ${MAX_SOURCE_CHARS} characters.`);
+  return html;
+}
+
+export const buildPreview = (format, sources, options = {}) =>
+  (format === "html_css_js" ? buildHtmlPreview(sources) : buildPreviewHtml(sources, options));

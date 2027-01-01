@@ -8,7 +8,7 @@
 // SUPABASE_PUBLISHABLE_KEY.
 // =============================================================================
 
-async function isAdmin(env, token, fetchImpl) {
+export async function isAdmin(env, token, fetchImpl) {
   if (!token || !env.SUPABASE_PUBLISHABLE_KEY || !env.NEXT_PUBLIC_SUPABASE_URL) return false;
   const res = await fetchImpl(`${env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/portfolio_admin_status`, {
     method: 'POST',

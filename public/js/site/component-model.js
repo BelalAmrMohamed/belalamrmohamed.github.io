@@ -100,6 +100,10 @@ export function blockedScriptSources(html) {
   });
 }
 
+// Previews the server built from the sources carry this marker; they are rebuilt on every save.
+export const GENERATED_PREVIEW = /<!-- generated-preview:v1 ([A-Za-z0-9+/=]*) -->/;
+export const isGeneratedPreview = (html) => GENERATED_PREVIEW.test(String(html || ''));
+
 export const sourceFiles = (files) => (files || []).filter((f) => f.path !== PREVIEW_FILE);
 
 const norm = (p) => String(p).replace(/^\.\//, '').replace(/^\//, '');

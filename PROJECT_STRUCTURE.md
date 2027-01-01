@@ -22,8 +22,8 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [171.26 KB, 4082 LOC]
-│   ├── _lib/ [115.42 KB, 2771 LOC]
+├── api/ [178.11 KB, 4217 LOC]
+│   ├── _lib/ [120.55 KB, 2870 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -36,7 +36,7 @@ Belal Amr Mohamed/
 │   │   ├── _providerClients.js
 │   │   └── chat.js
 │   │
-│   ├── deploy/ [2.28 KB, 62 LOC]
+│   ├── deploy/ [2.29 KB, 62 LOC]
 │   │   └── rebuild.js
 │   │
 │   ├── youtube/ [14.75 KB, 282 LOC]
@@ -44,9 +44,10 @@ Belal Amr Mohamed/
 │   │   └── sync.js
 │   │
 │   ├── mcp-admin.js
-│   └── mcp.js
+│   ├── mcp.js
+│   └── preview-build.js
 │
-├── docs/ [51.51 KB, 1505 LOC]
+├── docs/ [51.66 KB, 1505 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -55,7 +56,7 @@ Belal Amr Mohamed/
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [3.58 MB, 38576 LOC]
+├── public/ [3.59 MB, 38826 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -114,14 +115,17 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [729.94 KB, 9366 LOC]
-│   │   ├── admin/ [191.89 KB, 4289 LOC]
+│   ├── js/ [743.5 KB, 9614 LOC]
+│   │   ├── admin/ [205.18 KB, 4533 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
 │   │   │   ├── api.js
 │   │   │   ├── assets-panel.js
+│   │   │   ├── component-build.js
+│   │   │   ├── component-import.js
 │   │   │   ├── component-panel.js
+│   │   │   ├── component-zip.js
 │   │   │   ├── cropper.js
 │   │   │   ├── dom.js
 │   │   │   ├── images.js
@@ -138,7 +142,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [132.15 KB, 3155 LOC]
+│   │   ├── site/ [132.42 KB, 3159 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-export.js
@@ -275,33 +279,13 @@ Belal Amr Mohamed/
 │   ├── websites.html
 │   └── work-detail.html
 │
-├── scripts/ [53.49 KB, 1385 LOC]
+├── scripts/ [44.54 KB, 1222 LOC]
 │   ├── build-item-pages.mjs
 │   ├── commit.js
 │   ├── git-changes.js
 │   ├── map.js
-│   ├── publish-showcase.mjs
 │   ├── release.js
 │   └── seo-check.mjs
-│
-├── showcase/ [90.91 KB, 792 LOC]
-│   ├── _template/ [285 B, 9 LOC]
-│   │   └── meta.json
-│   │
-│   ├── 3d-lightbulb/ [89.55 KB, 761 LOC]
-│   │   ├── html_css_js/ [56.48 KB, 747 LOC]
-│   │   │   ├── bulb.css
-│   │   │   ├── bulb3d.js
-│   │   │   ├── demo.js
-│   │   │   ├── index.html
-│   │   │   └── preview.html
-│   │   │
-│   │   ├── media/ [32.66 KB, 0 LOC]
-│   │   │   └── cover.png
-│   │   │
-│   │   └── meta.json
-│   │
-│   └── README.md
 │
 ├── supabase/ [135.73 KB, 3261 LOC]
 │   ├── migrations/ [83.33 KB, 1960 LOC]
@@ -353,16 +337,16 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [50 KB, 995 LOC]
+└── tests/ [49.17 KB, 971 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
     ├── component-export.test.mjs
     ├── component-model.test.mjs
+    ├── component-upload.test.mjs
     ├── i18n.test.mjs
     ├── item-path.test.mjs
     ├── mcp.test.mjs
-    ├── showcase.test.mjs
     └── youtube-sync.test.mjs
 ```
 
@@ -372,14 +356,13 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 38576 |
-| `api` | 4082 |
+| `public` | 38826 |
+| `api` | 4217 |
 | `supabase` | 3261 |
 | `docs` | 1505 |
-| `scripts` | 1385 |
-| `tests` | 995 |
+| `scripts` | 1222 |
+| `tests` | 971 |
 | `(root)` | 834 |
-| `showcase` | 792 |
 | `Animated UI Components` | 609 |
 
 ### Top 10 Largest Code Files
@@ -392,8 +375,8 @@ Belal Amr Mohamed/
 | `public/src/shared/markdown.js` | 2391 |
 | `public/src/shared/markdown-css.js` | 1280 |
 | `public/css/admin-dashboard.css` | 1185 |
-| `api/_lib/mcpAdmin.js` | 1163 |
-| `public/admin.html` | 1069 |
+| `api/_lib/mcpAdmin.js` | 1174 |
+| `public/admin.html` | 1071 |
 | `public/css/vendor.css` | 872 |
 | `public/src/components/telegram-bot-card/telegram-bot-card.css` | 731 |
 
@@ -401,30 +384,30 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 102 | 28308 | 1.52 MB |
+| .js | 104 | 28345 | 1.52 MB |
 | .sql | 42 | 2828 | 119.37 KB |
-| .html | 23 | 3559 | 193.1 KB |
-| .mjs | 13 | 1637 | 77.15 KB |
-| .md | 11 | 2855 | 108.25 KB |
-| .css | 10 | 11610 | 326.21 KB |
-| .json | 6 | 127 | 32.23 KB |
+| .html | 21 | 3172 | 164.63 KB |
+| .mjs | 12 | 1450 | 67.38 KB |
+| .md | 10 | 2833 | 106.91 KB |
+| .css | 9 | 11598 | 324.93 KB |
+| .json | 4 | 104 | 31.54 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **214** | **52039** | **2.5 MB** |
+| **Total** | **209** | **51445** | **2.46 MB** |
 
 ### Binary / Media Files (Physical Size)
 
 | Extension | Files | Size |
 |-----------|-------|------------|
-| .png | 18 | 594.41 KB |
+| .png | 17 | 561.75 KB |
 | .jpg | 17 | 1.08 MB |
 | .svg | 3 | 3.27 KB |
 | .ico | 1 | 30.04 KB |
 | .pdf | 1 | 6.98 KB |
-| **Total** | **40** | **1.7 MB** |
+| **Total** | **39** | **1.67 MB** |
 
-**Grand Total Files:** 254  
-**Total Repository Size:** 4.2 MB
+**Grand Total Files:** 248  
+**Total Repository Size:** 4.13 MB

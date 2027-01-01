@@ -9,6 +9,7 @@ import {
 } from './model.js';
 import { buildExport, parseImport, IMPORT_MAX_BYTES, validateProject, LIMITS, WORK_TYPES, slugify } from './validators.js';
 import { removeUnreferencedImages, collectAssetObjects, removeAssetObjects } from './images.js';
+import { importComponentZip } from './component-import.js';
 
 const TABLE = 'portfolio_projects';
 
@@ -671,6 +672,19 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   $('#bulkClear').addEventListener('click', () => { selected.clear(); render(); });
   const presetType = () => (scope && scope !== 'none' ? scope : '');
   $('#newProjectBtn').addEventListener('click', () => editor.open(null, { workType: presetType() }));
+  const zipInput = $('#zipFile');
+  $('#zipBtn').addEventListener('click', () => zipInput.click());
+  zipInput.addEventListener('change', async () => {
+    const [file] = zipInput.files;
+    zipInput.value = '';
+    if (!file) return;
+    $('#zipBtn').disabled = true;
+    try {
+      const message = await importComponentZip(file, { sortOrder: topSortOrder(projects) });
+      if (message) { toast(message, { kind: 'success' }); await load(); }
+    } catch (e) { toast(`Upload failed. ${e.message}`, { kind: 'error' }); }
+    finally { $('#zipBtn').disabled = false; }
+  });
   $('#exportBtn').addEventListener('click', exportJson);
   const importInput = $('#importFile');
   $('#importBtn').addEventListener('click', () => importInput.click());
@@ -688,6 +702,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   const SINGULAR = { website: 'website', app_tool: 'app or tool', graphic_case: 'graphic design', ui_component: 'UI component', edited_video: 'edited video' };
   function setScope(type, label) {
     scope = type || '';
+    $('#zipBtn').hidden = scope !== 'ui_component';
     selected.clear();
     $('#h-projects').textContent = label || 'Works';
     $('#projectsEyebrow').textContent = scope === 'none' ? 'Older items without a type: open one and choose its type' : 'Your work';

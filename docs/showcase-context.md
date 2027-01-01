@@ -29,16 +29,16 @@ Show Basmagi-Quiz work on belal-amr.vercel.app. One chat = one item or one phase
 | Notebook runtimes (Python, C++, MATLAB, Rust) | app_tool | M | check each is live first |
 | Lesson videos | edited_video / YouTube section | S | |
 
-## Workflow (built, see showcase/README.md)
-- Source lives in repo: showcase/<slug>/ (meta.json, src/, demo, cover).
-- scripts/publish-showcase.mjs uploads files + media to Supabase as drafts (no tokens).
-- Claude delivers each item as a git patch (`git apply --ignore-whitespace`).
-- MCP: metadata, review, small patches, publish.
+## Workflow
+- Component code lives only in Supabase, never in this repo.
+- New component: admin dashboard > UI Components > Upload ZIP (arrives as a draft).
+- ZIP: source files (loose, or html_css_js/ and react_ts_tailwind/ folders), optional meta.json (title, slug, summary, category, project_url, github_url, entry, dependencies), optional cover.png|jpg|webp, React demo.tsx.
+- Edits and small components: admin MCP. Previews are built by the server (api/preview-build.js).
 
 ## Decisions (2027-01-01)
-- MCP upgrade + publish script first (built).
+- No publish script: ZIP upload in the dashboard plus MCP.
 - Components stay HTML/CSS/JS. A second React format is a second folder on the same item (variants already supported).
 
 ## Next
-- Apply patch, push migration, deploy, run one real upload.
-- Then 3D bulbs (public/src/features/home/bulb3d.js in basmagi).
+- Deploy, rebuild the 3d-lightbulb preview (`admin_generate_component_preview`), check it.
+- Then the next item from the table.
