@@ -1,0 +1,14 @@
+{
+  "work_type": "ui_component",
+  "title": "Interactive 3D Lightbulb",
+  "summary": "A Three.js lightbulb you can tap, spin, long-press and overload. Taken from the Basmagi Quiz home header.",
+  "category": "3D",
+  "project_url": "https://basmagi-quiz.vercel.app",
+  "assets": [
+    {
+      "file": "media/cover.png",
+      "role": "cover",
+      "alt": "Glowing 3D lightbulb on a navy background"
+    }
+  ]
+}

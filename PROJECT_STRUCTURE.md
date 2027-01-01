@@ -55,7 +55,7 @@ Belal Amr Mohamed/
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [3.58 MB, 38562 LOC]
+├── public/ [3.58 MB, 38576 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -67,7 +67,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [220.77 KB, 7608 LOC]
+│   ├── css/ [221.68 KB, 7619 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -114,8 +114,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [729.59 KB, 9363 LOC]
-│   │   ├── admin/ [191.54 KB, 4286 LOC]
+│   ├── js/ [729.94 KB, 9366 LOC]
+│   │   ├── admin/ [191.89 KB, 4289 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -284,8 +284,21 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── showcase/ [1.35 KB, 31 LOC]
+├── showcase/ [90.91 KB, 792 LOC]
 │   ├── _template/ [285 B, 9 LOC]
+│   │   └── meta.json
+│   │
+│   ├── 3d-lightbulb/ [89.55 KB, 761 LOC]
+│   │   ├── html_css_js/ [56.48 KB, 747 LOC]
+│   │   │   ├── bulb.css
+│   │   │   ├── bulb3d.js
+│   │   │   ├── demo.js
+│   │   │   ├── index.html
+│   │   │   └── preview.html
+│   │   │
+│   │   ├── media/ [32.66 KB, 0 LOC]
+│   │   │   └── cover.png
+│   │   │
 │   │   └── meta.json
 │   │
 │   └── README.md
@@ -359,15 +372,15 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 38562 |
+| `public` | 38576 |
 | `api` | 4082 |
 | `supabase` | 3261 |
 | `docs` | 1505 |
 | `scripts` | 1385 |
 | `tests` | 995 |
 | `(root)` | 821 |
+| `showcase` | 792 |
 | `Animated UI Components` | 609 |
-| `showcase` | 31 |
 
 ### Top 10 Largest Code Files
 
@@ -378,7 +391,7 @@ Belal Amr Mohamed/
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/css/admin-dashboard.css` | 1174 |
+| `public/css/admin-dashboard.css` | 1185 |
 | `api/_lib/mcpAdmin.js` | 1163 |
 | `public/admin.html` | 1069 |
 | `public/css/vendor.css` | 872 |
@@ -388,30 +401,30 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 100 | 27959 | 1.5 MB |
+| .js | 102 | 28308 | 1.52 MB |
 | .sql | 42 | 2828 | 119.37 KB |
-| .html | 21 | 3170 | 164.38 KB |
+| .html | 23 | 3559 | 193.1 KB |
 | .mjs | 13 | 1637 | 77.15 KB |
-| .md | 11 | 2842 | 107.38 KB |
-| .css | 9 | 11587 | 324.01 KB |
-| .json | 5 | 113 | 31.82 KB |
+| .md | 11 | 2842 | 107.79 KB |
+| .css | 10 | 11610 | 326.21 KB |
+| .json | 6 | 127 | 32.23 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **208** | **51251** | **2.45 MB** |
+| **Total** | **214** | **52026** | **2.5 MB** |
 
 ### Binary / Media Files (Physical Size)
 
 | Extension | Files | Size |
 |-----------|-------|------------|
-| .png | 17 | 561.75 KB |
+| .png | 18 | 594.41 KB |
 | .jpg | 17 | 1.08 MB |
 | .svg | 3 | 3.27 KB |
 | .ico | 1 | 30.04 KB |
 | .pdf | 1 | 6.98 KB |
-| **Total** | **39** | **1.67 MB** |
+| **Total** | **40** | **1.7 MB** |
 
-**Grand Total Files:** 247  
-**Total Repository Size:** 4.12 MB
+**Grand Total Files:** 254  
+**Total Repository Size:** 4.2 MB

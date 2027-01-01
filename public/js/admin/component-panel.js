@@ -52,26 +52,26 @@ export function initComponentPanel({ getProject }) {
     if (!rows.length) rows.push({ id: null, path: format === 'react_ts_tailwind' ? 'src/Component.tsx' : 'index.html', source: '', is_entry: true });
 
     const preview = { value: '' };
-    const previewText = h('textarea', { rows: 8, spellcheck: false, class: 'cmp-admin-source', 'aria-label': `${FORMATS[format].label} preview page`,
+    const previewText = h('textarea', { rows: 8, spellcheck: false, class: 'input cmp-admin-source', 'aria-label': `${FORMATS[format].label} preview page`,
       placeholder: format === 'html_css_js' ? 'Optional. Leave empty to build the preview from your HTML/CSS/JS files.' : 'Paste one self-contained HTML page that shows the component (for example Tailwind CDN + the compiled component).' }, previewRow?.source || '');
     const previewHost = h('div', { class: 'cmp-admin-preview' });
     const showPreview = () => {
       const doc = previewDocument({ format, files: [...rows.map((r) => ({ ...r })), ...(previewText.value.trim() ? [{ path: PREVIEW_FILE, source: previewText.value, is_entry: false }] : [])] });
       if (!doc) { previewHost.replaceChildren(h('p', { class: 'hint' }, 'Nothing to preview yet: add an HTML file, or paste a preview page.')); return; }
-      const frame = h('iframe', { class: 'cmp-preview', title: 'Preview', sandbox: 'allow-scripts', referrerpolicy: 'no-referrer' });
+      const frame = h('iframe', { class: 'cmp-admin-frame', title: 'Preview', sandbox: 'allow-scripts', referrerpolicy: 'no-referrer' });
       frame.srcdoc = doc;
       previewHost.replaceChildren(frame);
     };
-    const deps = h('input', { type: 'text', value: formatDependencies(existing?.row.dependencies), placeholder: format === 'react_ts_tailwind' ? 'react@18.3.1, react-dom@18.3.1, tailwindcss@3.4.17' : '', 'aria-label': `${FORMATS[format].label} dependencies` });
+    const deps = h('input', { class: 'input', type: 'text', value: formatDependencies(existing?.row.dependencies), placeholder: format === 'react_ts_tailwind' ? 'react@18.3.1, react-dom@18.3.1, tailwindcss@3.4.17' : '', 'aria-label': `${FORMATS[format].label} dependencies` });
     const errorBox = h('p', { class: 'field-error', role: 'alert', hidden: true });
     const filesBox = h('div', { class: 'cmp-admin-files' });
 
     const paintFiles = () => filesBox.replaceChildren(...rows.map((r, i) => h('div', { class: 'cmp-admin-file' },
-      h('div', { class: 'image-buttons' },
-        h('input', { type: 'text', value: r.path, 'aria-label': 'File path', oninput: (e) => { r.path = e.target.value; } }),
+      h('div', { class: 'cmp-admin-filebar' },
+        h('input', { class: 'input cmp-admin-path', type: 'text', value: r.path, 'aria-label': 'File path', oninput: (e) => { r.path = e.target.value; } }),
         h('label', { class: 'hint' }, h('input', { type: 'radio', name: `entry-${format}`, checked: r.is_entry, onchange: () => { rows.forEach((x) => { x.is_entry = x === r; }); } }), ' Entry'),
         h('button', { class: 'btn btn-outline btn-sm', type: 'button', disabled: rows.length < 2, onclick: () => { rows.splice(i, 1); if (!rows.some((x) => x.is_entry)) rows[0].is_entry = true; paintFiles(); } }, 'Remove')),
-      h('textarea', { rows: 10, spellcheck: false, 'aria-label': `Source of ${r.path}`, class: 'cmp-admin-source', oninput: (e) => { r.source = e.target.value; } }, r.source))));
+      h('textarea', { rows: 10, spellcheck: false, 'aria-label': `Source of ${r.path}`, class: 'input cmp-admin-source', oninput: (e) => { r.source = e.target.value; } }, r.source))));
     paintFiles();
 
     const draft = drafts[format] = { dirty: false };
@@ -126,18 +126,21 @@ export function initComponentPanel({ getProject }) {
       await load();
     }
 
-    const block = h('fieldset', { class: 'cmp-admin-format' },
-      h('legend', {}, `${FORMATS[format].label}${existing ? '' : ' (not added)'}`),
-      h('label', { class: 'hint' }, 'Dependencies (exact versions, allowlisted)'), deps,
-      filesBox,
-      h('label', { class: 'hint' }, 'Preview page (what visitors see running; shown in a sandboxed frame)'), previewText,
-      h('div', { class: 'image-buttons' }, h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: showPreview }, 'Show preview')),
-      previewHost,
-      h('div', { class: 'image-buttons' },
-        h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: () => { rows.push({ id: null, path: '', source: '', is_entry: false }); paintFiles(); } }, 'Add file'),
-        projectId ? h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: async () => { if (await save()) await load(); } }, existing ? 'Save format' : 'Add format') : null,
-        existing ? h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: remove }, 'Remove format') : null),
-      errorBox);
+    // Added formats open with their preview running; an unused second format stays folded away.
+    const block = h('details', { class: 'cmp-admin-format', open: !!existing || !Object.keys(variants).length },
+      h('summary', {}, `${FORMATS[format].label}${existing ? '' : ' (not added)'}`),
+      h('div', { class: 'cmp-admin-body' },
+        h('div', { class: 'image-buttons' }, h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: showPreview }, existing ? 'Refresh preview' : 'Show preview')),
+        previewHost,
+        h('label', { class: 'hint' }, 'Dependencies (exact versions, allowlisted)'), deps,
+        filesBox,
+        h('label', { class: 'hint' }, 'Preview page (optional). When filled, it is shown instead of the files above.'), previewText,
+        h('div', { class: 'image-buttons' },
+          h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: () => { rows.push({ id: null, path: '', source: '', is_entry: false }); paintFiles(); } }, 'Add file'),
+          projectId ? h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: async () => { if (await save()) await load(); } }, existing ? 'Save format' : 'Add format') : null,
+          existing ? h('button', { class: 'btn btn-outline btn-sm', type: 'button', onclick: remove }, 'Remove format') : null),
+        errorBox));
+    if (existing) showPreview();
     block.addEventListener('input', () => { draft.dirty = true; });
     block.addEventListener('click', (e) => { if (/^(Add file|Remove)$/.test(e.target.textContent)) draft.dirty = true; });
     return block;
