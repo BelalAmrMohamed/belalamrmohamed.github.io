@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { buildHtmlPreview } from '../api/_lib/previewBuild.js';
 import { createHandler } from '../api/preview-build.js';
 import { readZip, planComponent, diffUpload } from '../public/js/admin/component-zip.js';
-import { isGeneratedPreview } from '../public/js/site/component-model.js';
+import { isGeneratedPreview, MAX_PREVIEW_CHARS } from '../public/js/site/component-model.js';
 
 const bytes = (s) => new TextEncoder().encode(s);
 const entries = (files) => Object.entries(files).map(([path, s]) => ({ path, bytes: bytes(s) }));
@@ -52,6 +52,16 @@ test('html preview inlines css and bundles modules', async () => {
   assert.match(html, /bundled-value/);
   assert.doesNotMatch(html, /import \{|src="demo.js"/);
   await assert.rejects(buildHtmlPreview([{ path: 'index.html', is_entry: true, source: '<script src="nope.js"></script>' }]), /nope\.js/);
+});
+
+test('html preview of several large files fits the preview limit, which still applies', async () => {
+  const build = (size) => buildHtmlPreview([
+    { path: 'index.html', is_entry: true, source: '<head><link rel="stylesheet" href="a.css"><link rel="stylesheet" href="b.css"></head>' },
+    { path: 'a.css', source: 'a'.repeat(size) },
+    { path: 'b.css', source: 'b'.repeat(size) },
+  ]);
+  assert.ok((await build(150000)).length > 300000);
+  await assert.rejects(build(MAX_PREVIEW_CHARS / 2), /Generated preview exceeds/);
 });
 
 test('preview endpoint is admin only', async () => {

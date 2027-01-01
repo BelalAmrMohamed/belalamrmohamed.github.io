@@ -6,6 +6,7 @@ import {
   FORMATS,
   MAX_FILES,
   MAX_SOURCE_CHARS,
+  MAX_PREVIEW_CHARS,
   PREVIEW_CSP,
   PREVIEW_FILE,
   blockedScriptSources,
@@ -349,8 +350,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           const errs = validateVariantDraft({ preview: "", depsText: formatDependencies(deps.value), files });
           if (errs.length) throw new McpToolError(`Validation failed: ${errs.join(" ")}`, "validation_error");
           const previewHtml = v.preview_html !== undefined ? String(v.preview_html) : null;
-          if (previewHtml !== null && previewHtml.length > MAX_SOURCE_CHARS) {
-            throw new McpToolError(`preview_html exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+          if (previewHtml !== null && previewHtml.length > MAX_PREVIEW_CHARS) {
+            throw new McpToolError(`preview_html exceeds ${MAX_PREVIEW_CHARS} characters.`, "validation_error");
           }
           if (previewHtml !== null) assertPreviewScripts(previewHtml);
           validatedVariant = { format: v.format, dependencies: deps.value, files, previewHtml };
@@ -752,8 +753,9 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
 
         const nextSource = args.replace_all ? source.split(find).join(replace) : source.replace(find, () => replace);
         if (path === PREVIEW_FILE) assertPreviewScripts(nextSource);
-        if (nextSource.length > MAX_SOURCE_CHARS) {
-          throw new McpToolError(`Patched file exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+        const limit = path === PREVIEW_FILE ? MAX_PREVIEW_CHARS : MAX_SOURCE_CHARS;
+        if (nextSource.length > limit) {
+          throw new McpToolError(`Patched file exceeds ${limit} characters.`, "validation_error");
         }
 
         const { data: saved, error: updErr } = await client
@@ -858,8 +860,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         if (!variant) throw new McpToolError(`Variant ${args.format} not found.`, "not_found");
 
         const html = String(args.html ?? "");
-        if (html.length > MAX_SOURCE_CHARS) {
-          throw new McpToolError(`Preview HTML exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
+        if (html.length > MAX_PREVIEW_CHARS) {
+          throw new McpToolError(`Preview HTML exceeds ${MAX_PREVIEW_CHARS} characters.`, "validation_error");
         }
 
         assertPreviewScripts(html);

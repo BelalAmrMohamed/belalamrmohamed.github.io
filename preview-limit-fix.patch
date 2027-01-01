@@ -1,0 +1,170 @@
+diff --git a/api/_lib/mcpAdmin.js b/api/_lib/mcpAdmin.js
+index af5f31e..31d54df 100644
+--- a/api/_lib/mcpAdmin.js
++++ b/api/_lib/mcpAdmin.js
+@@ -6,6 +6,7 @@ import {
+   FORMATS,
+   MAX_FILES,
+   MAX_SOURCE_CHARS,
++  MAX_PREVIEW_CHARS,
+   PREVIEW_CSP,
+   PREVIEW_FILE,
+   blockedScriptSources,
+@@ -349,8 +350,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+           const errs = validateVariantDraft({ preview: "", depsText: formatDependencies(deps.value), files });
+           if (errs.length) throw new McpToolError(`Validation failed: ${errs.join(" ")}`, "validation_error");
+           const previewHtml = v.preview_html !== undefined ? String(v.preview_html) : null;
+-          if (previewHtml !== null && previewHtml.length > MAX_SOURCE_CHARS) {
+-            throw new McpToolError(`preview_html exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
++          if (previewHtml !== null && previewHtml.length > MAX_PREVIEW_CHARS) {
++            throw new McpToolError(`preview_html exceeds ${MAX_PREVIEW_CHARS} characters.`, "validation_error");
+           }
+           if (previewHtml !== null) assertPreviewScripts(previewHtml);
+           validatedVariant = { format: v.format, dependencies: deps.value, files, previewHtml };
+@@ -752,8 +753,9 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+ 
+         const nextSource = args.replace_all ? source.split(find).join(replace) : source.replace(find, () => replace);
+         if (path === PREVIEW_FILE) assertPreviewScripts(nextSource);
+-        if (nextSource.length > MAX_SOURCE_CHARS) {
+-          throw new McpToolError(`Patched file exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
++        const limit = path === PREVIEW_FILE ? MAX_PREVIEW_CHARS : MAX_SOURCE_CHARS;
++        if (nextSource.length > limit) {
++          throw new McpToolError(`Patched file exceeds ${limit} characters.`, "validation_error");
+         }
+ 
+         const { data: saved, error: updErr } = await client
+@@ -858,8 +860,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
+         if (!variant) throw new McpToolError(`Variant ${args.format} not found.`, "not_found");
+ 
+         const html = String(args.html ?? "");
+-        if (html.length > MAX_SOURCE_CHARS) {
+-          throw new McpToolError(`Preview HTML exceeds ${MAX_SOURCE_CHARS} characters.`, "validation_error");
++        if (html.length > MAX_PREVIEW_CHARS) {
++          throw new McpToolError(`Preview HTML exceeds ${MAX_PREVIEW_CHARS} characters.`, "validation_error");
+         }
+ 
+         assertPreviewScripts(html);
+diff --git a/api/_lib/previewBuild.js b/api/_lib/previewBuild.js
+index 6fa5496..d275254 100644
+--- a/api/_lib/previewBuild.js
++++ b/api/_lib/previewBuild.js
+@@ -1,7 +1,7 @@
+ // Builds a variant's preview page from its TSX sources, so the preview cannot drift from the code.
+ // esbuild only bundles here (syntax and import errors are reported; types are not checked) and runs no component code.
+ import * as esbuild from "esbuild";
+-import { MAX_SOURCE_CHARS, PREVIEW_CSP, GENERATED_PREVIEW as MARKER, isGeneratedPreview } from "../../public/js/site/component-model.js";
++import { MAX_PREVIEW_CHARS, PREVIEW_CSP, GENERATED_PREVIEW as MARKER, isGeneratedPreview } from "../../public/js/site/component-model.js";
+ 
+ const CDN = "https://cdn.jsdelivr.net/npm";
+ const EXTENSIONS = ["", ".tsx", ".ts", ".jsx", ".js", "/index.tsx", "/index.ts"];
+@@ -116,7 +116,7 @@ createRoot(document.getElementById("root")!).render(<Component />);
+     `<script>${escapeScript(result.outputFiles[0].text)}</script></body></html>`,
+   ].join("\n");
+ 
+-  if (html.length > MAX_SOURCE_CHARS) throw new Error(`Generated preview exceeds ${MAX_SOURCE_CHARS} characters.`);
++  if (html.length > MAX_PREVIEW_CHARS) throw new Error(`Generated preview exceeds ${MAX_PREVIEW_CHARS} characters.`);
+   return html;
+ }
+ 
+@@ -202,7 +202,7 @@ export async function buildHtmlPreview(sources) {
+ 
+   const marker = `<!-- generated-preview:v1 ${Buffer.from("{}").toString("base64")} -->`;
+   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => `${m}\n${marker}`) : `<!doctype html><html><head>${marker}</head><body>${html}</body></html>`;
+-  if (html.length > MAX_SOURCE_CHARS) throw new Error(`Generated preview exceeds ${MAX_SOURCE_CHARS} characters.`);
++  if (html.length > MAX_PREVIEW_CHARS) throw new Error(`Generated preview exceeds ${MAX_PREVIEW_CHARS} characters.`);
+   return html;
+ }
+ 
+diff --git a/public/js/admin/component-import.js b/public/js/admin/component-import.js
+index 18dd18b..d0f0a91 100644
+--- a/public/js/admin/component-import.js
++++ b/public/js/admin/component-import.js
+@@ -72,6 +72,7 @@ export async function importComponentZip(file, { sortOrder }) {
+       // A database error code means nothing was saved, so the new image is unused.
+       if (cover && error.code) await client.storage.from('portfolio-images').remove([cover.storage_path]).catch(() => {});
+       if (error.code === 'PGRST202') throw new Error('Apply the admin_import_component migration in Supabase, then try again.');
++      if (error.message.includes('portfolio_component_files_source_check')) throw new Error('Apply the component preview limit migration in Supabase, then try again.');
+       throw new Error(error.message);
+     }
+ 
+diff --git a/public/js/admin/component-zip.js b/public/js/admin/component-zip.js
+index 224b252..0b53a19 100644
+--- a/public/js/admin/component-zip.js
++++ b/public/js/admin/component-zip.js
+@@ -2,7 +2,7 @@
+ //   meta.json (optional), cover.png|jpg|webp (optional thumbnail), and the source files, either
+ //   in html_css_js/ and react_ts_tailwind/ folders or loose (any .tsx/.jsx means React).
+ //   React only: demo.tsx beside the sources renders the preview with sample props.
+-import { FORMATS, PREVIEW_FILE, MAX_SOURCE_CHARS, validateVariantDraft, formatDependencies } from '../site/component-model.js';
++import { FORMATS, PREVIEW_FILE, MAX_PREVIEW_CHARS, validateVariantDraft, formatDependencies } from '../site/component-model.js';
+ import { isValidSlug } from '../site/item-path.js';
+ 
+ const MAX_ENTRIES = 100;
+@@ -116,7 +116,7 @@ export function planComponent(entries, zipName = '') {
+     rows.sort((a, b) => b.is_entry - a.is_entry);
+     const deps = meta.dependencies?.[format] || {};
+     const errors = validateVariantDraft({ preview: '', depsText: formatDependencies(deps), files: rows });
+-    if (preview.length > MAX_SOURCE_CHARS) errors.push('preview.html is too large.');
++    if (preview.length > MAX_PREVIEW_CHARS) errors.push('preview.html is too large.');
+     if (errors.length) throw new Error(`${FORMATS[format].label}: ${errors[0]}`);
+     return { format, files: rows, dependencies: deps, demo, preview };
+   });
+diff --git a/public/js/site/component-model.js b/public/js/site/component-model.js
+index 175a4b9..0576555 100644
+--- a/public/js/site/component-model.js
++++ b/public/js/site/component-model.js
+@@ -6,6 +6,9 @@ export const FORMATS = Object.freeze({
+ export const PREVIEW_PREFIX = '/previews/';
+ export const MAX_FILES = 20;
+ export const MAX_SOURCE_CHARS = 200000;
++// A built preview inlines every file of the component into one page, so it needs more room than one source file.
++// The database enforces the same two limits (portfolio_component_files_source_check).
++export const MAX_PREVIEW_CHARS = 1000000;
+ 
+ // Previews are prebuilt static pages committed under /previews/ (served with a CSP sandbox header).
+ export function validatePreviewPath(value) {
+diff --git a/supabase/migrations/20270102000200_portfolio_component_preview_limit.sql b/supabase/migrations/20270102000200_portfolio_component_preview_limit.sql
+new file mode 100644
+index 0000000..80b9360
+--- /dev/null
++++ b/supabase/migrations/20270102000200_portfolio_component_preview_limit.sql
+@@ -0,0 +1,9 @@
++-- A built preview inlines every file of a component, so it gets a higher limit than a source file.
++-- Matches MAX_SOURCE_CHARS and MAX_PREVIEW_CHARS in public/js/site/component-model.js.
++-- Idempotent: safe to run more than once.
++alter table public.portfolio_component_files
++  drop constraint if exists portfolio_component_files_source_check;
++
++alter table public.portfolio_component_files
++  add constraint portfolio_component_files_source_check
++  check (char_length(source) <= case when path = '.preview/index.html' then 1000000 else 200000 end);
+diff --git a/tests/component-upload.test.mjs b/tests/component-upload.test.mjs
+index 29ceb8d..d9f4369 100644
+--- a/tests/component-upload.test.mjs
++++ b/tests/component-upload.test.mjs
+@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
+ import { buildHtmlPreview } from '../api/_lib/previewBuild.js';
+ import { createHandler } from '../api/preview-build.js';
+ import { readZip, planComponent, diffUpload } from '../public/js/admin/component-zip.js';
+-import { isGeneratedPreview } from '../public/js/site/component-model.js';
++import { isGeneratedPreview, MAX_PREVIEW_CHARS } from '../public/js/site/component-model.js';
+ 
+ const bytes = (s) => new TextEncoder().encode(s);
+ const entries = (files) => Object.entries(files).map(([path, s]) => ({ path, bytes: bytes(s) }));
+@@ -54,6 +54,16 @@ test('html preview inlines css and bundles modules', async () => {
+   await assert.rejects(buildHtmlPreview([{ path: 'index.html', is_entry: true, source: '<script src="nope.js"></script>' }]), /nope\.js/);
+ });
+ 
++test('html preview of several large files fits the preview limit, which still applies', async () => {
++  const build = (size) => buildHtmlPreview([
++    { path: 'index.html', is_entry: true, source: '<head><link rel="stylesheet" href="a.css"><link rel="stylesheet" href="b.css"></head>' },
++    { path: 'a.css', source: 'a'.repeat(size) },
++    { path: 'b.css', source: 'b'.repeat(size) },
++  ]);
++  assert.ok((await build(150000)).length > 300000);
++  await assert.rejects(build(MAX_PREVIEW_CHARS / 2), /Generated preview exceeds/);
++});
++
+ test('preview endpoint is admin only', async () => {
+   const call = async (isAdmin) => {
+     const handler = createHandler({

@@ -1,7 +1,7 @@
 // Builds a variant's preview page from its TSX sources, so the preview cannot drift from the code.
 // esbuild only bundles here (syntax and import errors are reported; types are not checked) and runs no component code.
 import * as esbuild from "esbuild";
-import { MAX_SOURCE_CHARS, PREVIEW_CSP, GENERATED_PREVIEW as MARKER, isGeneratedPreview } from "../../public/js/site/component-model.js";
+import { MAX_PREVIEW_CHARS, PREVIEW_CSP, GENERATED_PREVIEW as MARKER, isGeneratedPreview } from "../../public/js/site/component-model.js";
 
 const CDN = "https://cdn.jsdelivr.net/npm";
 const EXTENSIONS = ["", ".tsx", ".ts", ".jsx", ".js", "/index.tsx", "/index.ts"];
@@ -116,7 +116,7 @@ createRoot(document.getElementById("root")!).render(<Component />);
     `<script>${escapeScript(result.outputFiles[0].text)}</script></body></html>`,
   ].join("\n");
 
-  if (html.length > MAX_SOURCE_CHARS) throw new Error(`Generated preview exceeds ${MAX_SOURCE_CHARS} characters.`);
+  if (html.length > MAX_PREVIEW_CHARS) throw new Error(`Generated preview exceeds ${MAX_PREVIEW_CHARS} characters.`);
   return html;
 }
 
@@ -202,7 +202,7 @@ export async function buildHtmlPreview(sources) {
 
   const marker = `<!-- generated-preview:v1 ${Buffer.from("{}").toString("base64")} -->`;
   html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => `${m}\n${marker}`) : `<!doctype html><html><head>${marker}</head><body>${html}</body></html>`;
-  if (html.length > MAX_SOURCE_CHARS) throw new Error(`Generated preview exceeds ${MAX_SOURCE_CHARS} characters.`);
+  if (html.length > MAX_PREVIEW_CHARS) throw new Error(`Generated preview exceeds ${MAX_PREVIEW_CHARS} characters.`);
   return html;
 }
 

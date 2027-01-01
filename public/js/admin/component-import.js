@@ -72,6 +72,7 @@ export async function importComponentZip(file, { sortOrder }) {
       // A database error code means nothing was saved, so the new image is unused.
       if (cover && error.code) await client.storage.from('portfolio-images').remove([cover.storage_path]).catch(() => {});
       if (error.code === 'PGRST202') throw new Error('Apply the admin_import_component migration in Supabase, then try again.');
+      if (error.message.includes('portfolio_component_files_source_check')) throw new Error('Apply the component preview limit migration in Supabase, then try again.');
       throw new Error(error.message);
     }
 

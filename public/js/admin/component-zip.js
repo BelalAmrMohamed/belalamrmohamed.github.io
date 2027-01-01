@@ -2,7 +2,7 @@
 //   meta.json (optional), cover.png|jpg|webp (optional thumbnail), and the source files, either
 //   in html_css_js/ and react_ts_tailwind/ folders or loose (any .tsx/.jsx means React).
 //   React only: demo.tsx beside the sources renders the preview with sample props.
-import { FORMATS, PREVIEW_FILE, MAX_SOURCE_CHARS, validateVariantDraft, formatDependencies } from '../site/component-model.js';
+import { FORMATS, PREVIEW_FILE, MAX_PREVIEW_CHARS, validateVariantDraft, formatDependencies } from '../site/component-model.js';
 import { isValidSlug } from '../site/item-path.js';
 
 const MAX_ENTRIES = 100;
@@ -116,7 +116,7 @@ export function planComponent(entries, zipName = '') {
     rows.sort((a, b) => b.is_entry - a.is_entry);
     const deps = meta.dependencies?.[format] || {};
     const errors = validateVariantDraft({ preview: '', depsText: formatDependencies(deps), files: rows });
-    if (preview.length > MAX_SOURCE_CHARS) errors.push('preview.html is too large.');
+    if (preview.length > MAX_PREVIEW_CHARS) errors.push('preview.html is too large.');
     if (errors.length) throw new Error(`${FORMATS[format].label}: ${errors[0]}`);
     return { format, files: rows, dependencies: deps, demo, preview };
   });

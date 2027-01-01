@@ -6,6 +6,9 @@ export const FORMATS = Object.freeze({
 export const PREVIEW_PREFIX = '/previews/';
 export const MAX_FILES = 20;
 export const MAX_SOURCE_CHARS = 200000;
+// A built preview inlines every file of the component into one page, so it needs more room than one source file.
+// The database enforces the same two limits (portfolio_component_files_source_check).
+export const MAX_PREVIEW_CHARS = 1000000;
 
 // Previews are prebuilt static pages committed under /previews/ (served with a CSP sandbox header).
 export function validatePreviewPath(value) {
