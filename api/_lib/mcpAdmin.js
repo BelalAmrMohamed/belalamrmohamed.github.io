@@ -1123,8 +1123,9 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         name: "build_component_zip",
         description: "Build a UI component as one ZIP file that the owner uploads in the dashboard.",
         arguments: [
-          { name: "title", description: "Display title. Leave empty to let Claude choose.", required: false },
-          { name: "component_formats", description: "React + TypeScript + Tailwind, HTML / CSS / JS, or Auto (default): Claude decides from the component.", required: false },
+          { name: "title", description: "Display title. Leave empty to let Claude choose, or to keep the title when editing.", required: false },
+          { name: "component_formats", description: "React + TypeScript + Tailwind, HTML / CSS / JS, Both, or Auto (default): Claude decides from the component, or keeps the existing formats when editing.", required: false },
+          { name: "edit_existing", description: "Edit Existing: slug of the component to update. Leave empty to build a new one.", required: false },
           { name: "source", description: "What to build it from (files, project or description).", required: false },
         ],
       },
@@ -1135,23 +1136,46 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         const key = (value) => value.toLowerCase().replace(/[^a-z]/g, "");
         const wanted = key(String(args.component_formats || ""));
         const format = VALID_FORMATS.find((f) => wanted === key(f) || wanted === key(FORMATS[f].label));
-        if (!format && wanted && wanted !== "auto") {
-          throw new Error(`component_formats must be ${VALID_FORMATS.map((f) => `"${FORMATS[f].label}"`).join(", ")} or "Auto" (or empty).`);
+        const both = wanted === "both";
+        if (!format && !both && wanted && wanted !== "auto") {
+          throw new Error(`component_formats must be ${VALID_FORMATS.map((f) => `"${FORMATS[f].label}"`).join(", ")}, "Both" or "Auto" (or empty).`);
         }
-        const name = title ? `the UI component "${title}"` : "a UI component";
+        const slug = String(args.edit_existing || "").trim();
+        if (slug && !isValidSlug(slug)) {
+          throw new Error("edit_existing must be a component slug: lowercase letters, digits and hyphens.");
+        }
+        const name = slug
+          ? `the existing UI component "${slug}"`
+          : title ? `the UI component "${title}"` : "a UI component";
+        let formatText;
+        if (both) {
+          formatText = `Format: both. Deliver ${VALID_FORMATS.map((f) => `${FORMATS[f].label} in ${f}/`).join(" and ")}, with the same design and behavior.${slug ? " Port any format the component does not have yet." : ""}`;
+        } else if (format) {
+          formatText = `Format: ${FORMATS[format].label} only, in ${format}/.${slug ? " The upload leaves any other format unchanged, so tell me if it will now differ." : ""}`;
+        } else if (slug) {
+          formatText = "Format: keep exactly the formats the component already has.";
+        } else {
+          formatText = "Format: decide from the component itself and say which you chose. Keep its original technology (an HTML / CSS / JS component stays HTML / CSS / JS).";
+        }
+        const editSteps = [
+          `This is an edit. First call \`admin_get_ui_component\` for "${slug}" with \`include_preview: true\`, then read every source file with \`admin_get_ui_component_file\`. If the slug does not exist, stop and tell me; do not create a new component.`,
+          `Keep slug "${slug}" in meta.json. ${title ? `Change the title to "${title}".` : "Keep the current title."} Keep the other details, entry files and dependencies unless the change requires otherwise.`,
+          "Uploading replaces all files of each format in the ZIP, so include the unchanged files too.",
+          "demo.tsx is not stored: for React, recreate it so the preview matches the current one. Include preview.html if the current preview is hand-written.",
+          "Include cover.png only if the appearance changes; otherwise the current cover is kept.",
+          ...(source ? [] : ["If I have not said what to change, ask me before building."]),
+        ];
         return {
-          description: `Build ${name} as an uploadable ZIP.`,
+          description: `${slug ? "Update" : "Build"} ${name} as an uploadable ZIP.`,
           messages: [
             {
               role: "user",
               content: {
                 type: "text",
                 text: [
-                  `Build ${name} as a ZIP file for me to upload.${source ? ` Source: ${source}` : ""}`,
-                  ...(title ? [] : ["Choose a clear, short title for it yourself and tell me what you chose."]),
-                  format
-                    ? `Format: ${FORMATS[format].label} only, in ${format}/.`
-                    : "Format: decide from the component itself and say which you chose. Keep its original technology (an HTML / CSS / JS component stays HTML / CSS / JS).",
+                  `${slug ? "Update" : "Build"} ${name} as a ZIP file for me to upload.${source ? ` ${slug ? "Changes" : "Source"}: ${source}` : ""}`,
+                  ...(slug ? editSteps : title ? [] : ["Choose a clear, short title for it yourself and tell me what you chose."]),
+                  formatText,
                   "Do not send its code through MCP tools and do not add it to the portfolio repository.",
                   "ZIP layout:",
                   "- meta.json: slug, title, summary, category, optional project_url, github_url, entry, dependencies",
@@ -1160,7 +1184,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
                   "- react_ts_tailwind/demo.tsx: optional, renders the component with sample data",
                   `Rules: previews run under this CSP: ${PREVIEW_CSP}. Use mock data. HTML entry is index.html; local CSS and ES modules are bundled by the server. React may only import react and react-dom. Dependencies: ${ALLOWED_DEPENDENCIES.join(", ")} at exact versions.`,
                   "Make it responsive, keyboard accessible and reduced-motion friendly. Test it in a browser, including a phone width, before giving me the ZIP.",
-                  "Uploading an existing slug updates that component, so check `admin_list_ui_components` first.",
+                  ...(slug ? [] : ["Uploading an existing slug updates that component, so check `admin_list_ui_components` first."]),
                 ].join("\n"),
               },
             },

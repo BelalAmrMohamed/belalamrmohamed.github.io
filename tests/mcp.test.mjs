@@ -441,4 +441,18 @@ test('build_component_zip: title is optional and the format can be chosen or aut
   assert.match(await text({ component_formats: 'React + TypeScript + Tailwind' }), /only, in react_ts_tailwind\//);
   assert.match(await text({ component_formats: 'html_css_js' }), /only, in html_css_js\//);
   assert.ok((await get({ component_formats: 'vue' })).error);
+  assert.match(await text({ component_formats: 'Both' }), /in react_ts_tailwind\/ and .* in html_css_js\//);
+});
+
+test('build_component_zip: edit_existing updates a component by slug', async () => {
+  const admin = createAdminMcpDispatcher({ getClient: () => createFakeSupabase(), env: {} });
+  const get = async (args) => (await admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'build_component_zip', arguments: args } })).body;
+  const text = async (args) => (await get(args)).result.messages[0].content.text;
+  const edit = await text({ edit_existing: 'glow-card' });
+  assert.match(edit, /admin_get_ui_component[\s\S]*Keep the current title[\s\S]*keep exactly the formats/);
+  assert.match(edit, /ask me before building/);
+  assert.doesNotMatch(edit, /Choose a clear, short title/);
+  assert.match(await text({ edit_existing: 'glow-card', title: 'New', source: 'rounder' }), /Changes: rounder[\s\S]*Change the title to "New"/);
+  assert.match(await text({ edit_existing: '  ' }), /^Build a UI component/);
+  assert.ok((await get({ edit_existing: 'Not A Slug' })).error);
 });

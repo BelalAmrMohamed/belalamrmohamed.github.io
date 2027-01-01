@@ -22,8 +22,8 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [181.47 KB, 4267 LOC]
-│   ├── _lib/ [123.91 KB, 2920 LOC]
+├── api/ [183.64 KB, 4291 LOC]
+│   ├── _lib/ [126.08 KB, 2944 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -337,7 +337,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [49.86 KB, 980 LOC]
+└── tests/ [50.95 KB, 994 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
@@ -357,11 +357,11 @@ Belal Amr Mohamed/
 | Directory | Lines of Code |
 |-----------|---------------|
 | `public` | 38826 |
-| `api` | 4267 |
+| `api` | 4291 |
 | `supabase` | 3261 |
 | `docs` | 1520 |
 | `scripts` | 1222 |
-| `tests` | 980 |
+| `tests` | 994 |
 | `(root)` | 816 |
 | `Animated UI Components` | 609 |
 
@@ -374,7 +374,7 @@ Belal Amr Mohamed/
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `api/_lib/mcpAdmin.js` | 1224 |
+| `api/_lib/mcpAdmin.js` | 1248 |
 | `public/css/admin-dashboard.css` | 1185 |
 | `public/admin.html` | 1071 |
 | `public/css/vendor.css` | 872 |
@@ -384,11 +384,11 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 104 | 28395 | 1.52 MB |
+| .js | 104 | 28419 | 1.52 MB |
 | .sql | 42 | 2828 | 119.37 KB |
 | .html | 21 | 3172 | 164.63 KB |
-| .mjs | 12 | 1459 | 68.07 KB |
-| .md | 10 | 2831 | 108.32 KB |
+| .mjs | 12 | 1473 | 69.16 KB |
+| .md | 10 | 2831 | 107.92 KB |
 | .css | 9 | 11598 | 324.93 KB |
 | .json | 4 | 103 | 31.56 KB |
 | .txt | 2 | 34 | 1.81 KB |
@@ -396,7 +396,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **209** | **51501** | **2.46 MB** |
+| **Total** | **209** | **51539** | **2.46 MB** |
 
 ### Binary / Media Files (Physical Size)
 
