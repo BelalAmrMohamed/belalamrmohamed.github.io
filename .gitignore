@@ -5,3 +5,6 @@ node_modules/
 !.env.example
 
 docs/secret/ 
+
+# Weird file that shows on Windows randomly.
+desktop.ini

@@ -15,6 +15,7 @@ Belal Amr Mohamed/
 ├── package-lock.json
 ├── package.json
 ├── PROJECT_STRUCTURE.md
+├── README.en.md
 ├── README.md
 ├── skills-lock.json
 ├── vercel.json
@@ -52,7 +53,7 @@ Belal Amr Mohamed/
 │   │
 │   └── issues.md
 │
-├── public/ [3.41 MB, 38562 LOC]
+├── public/ [3.58 MB, 38562 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -171,7 +172,9 @@ Belal Amr Mohamed/
 │   │   ├── site-config.js
 │   │   └── testimonials.js
 │   │
-│   ├── screenshots/ [175.11 KB, 0 LOC]
+│   ├── screenshots/ [349.08 KB, 0 LOC]
+│   │   ├── readme-ar.png
+│   │   ├── readme-en.png
 │   │   ├── screenshot-desktop.png
 │   │   └── screenshot-mobile.png
 │   │
@@ -350,8 +353,8 @@ Belal Amr Mohamed/
 | `docs` | 1460 |
 | `scripts` | 1222 |
 | `tests` | 892 |
+| `(root)` | 805 |
 | `Animated UI Components` | 609 |
-| `(root)` | 573 |
 
 ### Top 10 Largest Code Files
 
@@ -376,26 +379,26 @@ Belal Amr Mohamed/
 | .sql | 40 | 2822 | 119.08 KB |
 | .html | 21 | 3170 | 164.38 KB |
 | .mjs | 11 | 1371 | 63.07 KB |
+| .md | 9 | 2759 | 103.79 KB |
 | .css | 9 | 11587 | 324.01 KB |
-| .md | 8 | 2527 | 90.41 KB |
 | .json | 4 | 104 | 31.54 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **199** | **50430** | **2.4 MB** |
+| **Total** | **200** | **50662** | **2.41 MB** |
 
 ### Binary / Media Files (Physical Size)
 
 | Extension | Files | Size |
 |-----------|-------|------------|
+| .png | 17 | 561.75 KB |
 | .jpg | 17 | 1.08 MB |
-| .png | 15 | 387.78 KB |
 | .svg | 3 | 3.27 KB |
 | .ico | 1 | 30.04 KB |
 | .pdf | 1 | 6.98 KB |
-| **Total** | **37** | **1.5 MB** |
+| **Total** | **39** | **1.67 MB** |
 
-**Grand Total Files:** 236  
-**Total Repository Size:** 3.9 MB
+**Grand Total Files:** 239  
+**Total Repository Size:** 4.08 MB
