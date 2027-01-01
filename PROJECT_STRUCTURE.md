@@ -365,7 +365,7 @@ Belal Amr Mohamed/
 | `docs` | 1505 |
 | `scripts` | 1385 |
 | `tests` | 995 |
-| `(root)` | 808 |
+| `(root)` | 821 |
 | `Animated UI Components` | 609 |
 | `showcase` | 31 |
 
@@ -392,7 +392,7 @@ Belal Amr Mohamed/
 | .sql | 42 | 2828 | 119.37 KB |
 | .html | 21 | 3170 | 164.38 KB |
 | .mjs | 13 | 1637 | 77.15 KB |
-| .md | 11 | 2829 | 107.37 KB |
+| .md | 11 | 2842 | 107.38 KB |
 | .css | 9 | 11587 | 324.01 KB |
 | .json | 5 | 113 | 31.82 KB |
 | .txt | 2 | 34 | 1.81 KB |
@@ -400,7 +400,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **208** | **51238** | **2.45 MB** |
+| **Total** | **208** | **51251** | **2.45 MB** |
 
 ### Binary / Media Files (Physical Size)
 
