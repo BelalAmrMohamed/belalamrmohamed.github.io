@@ -2,7 +2,7 @@
 //   meta.json (optional), cover.png|jpg|webp (optional thumbnail), and the source files, either
 //   in html_css_js/ and react_ts_tailwind/ folders or loose (any .tsx/.jsx means React).
 //   React only: demo.tsx beside the sources renders the preview with sample props.
-import { FORMATS, MAX_SOURCE_CHARS, validateVariantDraft, formatDependencies } from '../site/component-model.js';
+import { FORMATS, PREVIEW_FILE, MAX_SOURCE_CHARS, validateVariantDraft, formatDependencies } from '../site/component-model.js';
 import { isValidSlug } from '../site/item-path.js';
 
 const MAX_ENTRIES = 100;
@@ -55,6 +55,20 @@ export async function readZip(buffer) {
 }
 
 const slugify = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/, '');
+
+// What uploading `plan` would change. `existing` is the stored variants with their files.
+export function diffUpload(plan, existing = []) {
+  const same = (a, b) => String(a).replace(/\r\n/g, '\n') === String(b).replace(/\r\n/g, '\n');
+  const formats = plan.variants.map((v) => {
+    const old = existing.find((e) => e.format === v.format);
+    const before = new Map((old?.files || []).filter((f) => f.path !== PREVIEW_FILE).map((f) => [f.path, f.source]));
+    const files = v.files.map((f) => ({ path: f.path, status: !before.has(f.path) ? 'added' : same(before.get(f.path), f.source) ? 'same' : 'changed' }));
+    for (const path of before.keys()) if (!v.files.some((f) => f.path === path)) files.push({ path, status: 'removed' });
+    return { format: v.format, isNew: !old, files };
+  });
+  const untouched = existing.map((e) => e.format).filter((f) => !plan.variants.some((v) => v.format === f));
+  return { formats, untouched };
+}
 
 // Returns { slug, fields, title, cover, variants } or throws with a message for the user.
 export function planComponent(entries, zipName = '') {

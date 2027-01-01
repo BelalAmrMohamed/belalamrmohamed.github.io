@@ -3,6 +3,7 @@
 
 import { $, $$, h, debounce, announce, downloadFile, formatDateTime } from './dom.js';
 import { client, run } from './api.js';
+import { acceptZipDrop } from './component-upload-dialog.js';
 import { toast, confirmDialog, confirmDiscard, registerDirty, stateBlock, skeletonRows, setBusy } from './ui.js';
 import {
   sortProjects, filterProjects, hasActiveFilters, moveInArray, sameOrder, topSortOrder, stats,
@@ -674,16 +675,21 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   $('#newProjectBtn').addEventListener('click', () => editor.open(null, { workType: presetType() }));
   const zipInput = $('#zipFile');
   $('#zipBtn').addEventListener('click', () => zipInput.click());
-  zipInput.addEventListener('change', async () => {
-    const [file] = zipInput.files;
-    zipInput.value = '';
-    if (!file) return;
+  const uploadZip = async (file) => {
     $('#zipBtn').disabled = true;
     try {
       const message = await importComponentZip(file, { sortOrder: topSortOrder(projects) });
       if (message) { toast(message, { kind: 'success' }); await load(); }
-    } catch (e) { toast(`Upload failed. ${e.message}`, { kind: 'error' }); }
-    finally { $('#zipBtn').disabled = false; }
+    } finally { $('#zipBtn').disabled = false; }
+  };
+  zipInput.addEventListener('change', async () => {
+    const [file] = zipInput.files;
+    zipInput.value = '';
+    if (file) await uploadZip(file);
+  });
+  acceptZipDrop($('#projectsListView'), {
+    enabled: () => !$('#zipBtn').hidden && !$('#zipBtn').disabled,
+    onFile: (file) => (file ? uploadZip(file) : toast('Drop a .zip file.', { kind: 'error' })),
   });
   $('#exportBtn').addEventListener('click', exportJson);
   const importInput = $('#importFile');

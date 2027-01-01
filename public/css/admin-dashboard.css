@@ -1182,3 +1182,42 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
 .cmp-admin-filebar .cmp-admin-path { flex: 1; min-width: 12rem; }
 .cmp-admin-body .cmp-admin-source { width: 100%; resize: vertical; font: 0.8rem/1.5 ui-monospace, Consolas, monospace; white-space: pre; }
 .cmp-admin-frame { display: block; width: 100%; height: 32rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+
+/* ---------- ZIP upload ---------- */
+#projectsListView { position: relative; }
+#projectsListView.is-zip-over { min-height: 16rem; }
+#projectsListView.is-zip-over::after {
+  content: "Drop the ZIP to review it"; position: absolute; inset: 0; z-index: 20; pointer-events: none;
+  display: grid; place-items: start center; padding-top: 5rem;
+  border: 2px dashed var(--accent-yellow); border-radius: var(--radius);
+  background: rgba(11, 12, 14, 0.9); color: var(--accent-yellow); font-family: var(--font-serif); font-size: 1.5rem;
+}
+.upload-modal { width: min(42rem, calc(100vw - 1rem)); max-height: calc(100dvh - 1rem); }
+.upload-modal .modal-body { padding-inline: clamp(1rem, 4vw, 1.5rem); overflow-wrap: anywhere; }
+.upload-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.upload-steps li { position: relative; padding: 0.35rem 0 0.35rem 2rem; color: var(--muted-foreground); font-size: 0.9rem; }
+.upload-steps li::before { content: ""; position: absolute; left: 0; top: 0.5rem; width: 1rem; height: 1rem; box-sizing: border-box; border: 2px solid var(--border); border-radius: 50%; }
+.upload-steps li[data-state="active"] { color: var(--foreground); }
+.upload-steps li[data-state="active"]::before { border-color: var(--accent-yellow-dim); border-top-color: var(--accent-yellow); animation: upload-spin 700ms linear infinite; }
+.upload-steps li[data-state="done"]::before { content: "\2713"; display: grid; place-items: center; border-color: var(--success); color: var(--success); font-size: 0.65rem; }
+.upload-steps li[data-state="failed"]::before { content: "\00d7"; display: grid; place-items: center; border-color: var(--danger); color: var(--danger); font-size: 0.75rem; }
+.upload-steps[hidden], .upload-review:empty { display: none; }
+.upload-modal[data-state="done"] h2 { color: var(--success); animation: upload-pop 300ms ease-out; }
+.upload-modal[data-state="failed"] h2 { color: var(--danger); }
+.upload-review { display: grid; gap: 0.75rem; min-width: 0; }
+.upload-frame { display: block; width: 100%; height: min(18rem, 40dvh); border: 1px solid var(--border); border-radius: var(--radius); background: #0f0f0f; }
+.upload-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.upload-tabs [aria-pressed="true"] { border-color: var(--accent-yellow); color: var(--accent-yellow); }
+.upload-review summary { cursor: pointer; font-size: 0.88rem; }
+.upload-files { list-style: none; margin: 0.5rem 0 0; padding: 0; font-family: var(--font-mono); font-size: 0.8rem; }
+.upload-files span { display: inline-block; width: 1.5rem; }
+.upload-files [data-status="added"] { color: var(--success); }
+.upload-files [data-status="changed"] { color: var(--warn); }
+.upload-files [data-status="removed"] { color: var(--danger); }
+.upload-files [data-status="same"] { color: var(--muted-foreground); }
+.upload-modal .modal-body p.upload-note { color: var(--warn); font-size: 0.85rem; }
+@keyframes upload-spin { to { transform: rotate(360deg); } }
+@keyframes upload-pop { from { transform: scale(0.94); } }
+@media (prefers-reduced-motion: reduce) {
+  .upload-steps li::before, .upload-modal h2 { animation: none !important; }
+}

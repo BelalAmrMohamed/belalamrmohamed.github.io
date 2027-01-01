@@ -241,7 +241,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
     {
       definition: {
         name: "admin_get_ui_component_file",
-        description: "Read one source file (or `.preview/index.html`) from any UI component, including drafts.",
+        description: "Read one source file (or `.preview/index.html`, or the `demo.tsx` behind a generated React preview) from any UI component, including drafts.",
         inputSchema: {
           type: "object",
           properties: {
@@ -256,14 +256,22 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
       },
       handler: async (args) => {
         if (!args.id && !args.slug) throw new McpToolError("Provide either id or slug.", "invalid_args");
-        const result = await getComponentFile(getClient(), {
+        const path = String(args.path || "").trim();
+        const read = (filePath) => getComponentFile(getClient(), {
           id: args.id || null,
           slug: args.slug || null,
           format: args.format,
-          path: String(args.path || "").trim(),
+          path: filePath,
           includeDrafts: true,
           env,
         });
+        let result = await read(path);
+        if (!result && path === "demo.tsx") {
+          // Not a stored file: the generated preview remembers it.
+          const preview = await read(PREVIEW_FILE);
+          const demo = generatedPreviewOptions(preview?.source)?.demo;
+          if (demo) result = { ...preview, file: { ...preview.file, path, source: demo, language: "TSX", chars: demo.length } };
+        }
         if (!result) throw new McpToolError(`File "${args.path}" not found.`, "not_found");
         return result;
       },
@@ -1161,7 +1169,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           `This is an edit. First call \`admin_get_ui_component\` for "${slug}" with \`include_preview: true\`, then read every source file with \`admin_get_ui_component_file\`. If the slug does not exist, stop and tell me; do not create a new component.`,
           `Keep slug "${slug}" in meta.json. ${title ? `Change the title to "${title}".` : "Keep the current title."} Keep the other details, entry files and dependencies unless the change requires otherwise.`,
           "Uploading replaces all files of each format in the ZIP, so include the unchanged files too.",
-          "demo.tsx is not stored: for React, recreate it so the preview matches the current one. Include preview.html if the current preview is hand-written.",
+          "For React, read the current demo with `admin_get_ui_component_file` (path demo.tsx). The upload keeps it when the ZIP has none, so include demo.tsx only to change it. Include preview.html if the current preview is hand-written.",
           "Include cover.png only if the appearance changes; otherwise the current cover is kept.",
           ...(source ? [] : ["If I have not said what to change, ask me before building."]),
         ];

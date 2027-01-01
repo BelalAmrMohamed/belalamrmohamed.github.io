@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildHtmlPreview } from '../api/_lib/previewBuild.js';
 import { createHandler } from '../api/preview-build.js';
-import { readZip, planComponent } from '../public/js/admin/component-zip.js';
+import { readZip, planComponent, diffUpload } from '../public/js/admin/component-zip.js';
 import { isGeneratedPreview } from '../public/js/site/component-model.js';
 
 const bytes = (s) => new TextEncoder().encode(s);
@@ -75,4 +75,14 @@ test('defer is kept, blocked imports fail, src/ is not a wrapper folder', async 
   assert.ok(html.indexOf('go()') > html.indexOf('<p></p>'));
   await assert.rejects(buildHtmlPreview([entry('<script type="module">import "https://esm.sh/x";</script>')]), /blocked/);
   assert.equal(planComponent(entries({ 'src/A.tsx': 'x' }), 'card.zip').slug, 'card');
+});
+
+test('upload diff: added, changed, removed, unchanged and untouched formats', () => {
+  const plan = { variants: [{ format: 'html_css_js', files: [{ path: 'index.html', source: 'a\n' }, { path: 'b.js', source: '2' }, { path: 'c.js', source: '3' }] }] };
+  const diff = diffUpload(plan, [
+    { format: 'html_css_js', files: [{ path: 'index.html', source: 'a\r\n' }, { path: 'b.js', source: '1' }, { path: 'old.css', source: 'x' }, { path: '.preview/index.html', source: 'p' }] },
+    { format: 'react_ts_tailwind', files: [] },
+  ]);
+  assert.deepEqual(diff.formats[0].files.map((f) => `${f.path}:${f.status}`), ['index.html:same', 'b.js:changed', 'c.js:added', 'old.css:removed']);
+  assert.deepEqual(diff.untouched, ['react_ts_tailwind']);
 });
