@@ -22,8 +22,8 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [178.11 KB, 4217 LOC]
-│   ├── _lib/ [120.55 KB, 2870 LOC]
+├── api/ [180.29 KB, 4254 LOC]
+│   ├── _lib/ [122.73 KB, 2907 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -47,7 +47,7 @@ Belal Amr Mohamed/
 │   ├── mcp.js
 │   └── preview-build.js
 │
-├── docs/ [51.66 KB, 1505 LOC]
+├── docs/ [53.02 KB, 1520 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -357,9 +357,9 @@ Belal Amr Mohamed/
 | Directory | Lines of Code |
 |-----------|---------------|
 | `public` | 38826 |
-| `api` | 4217 |
+| `api` | 4254 |
 | `supabase` | 3261 |
-| `docs` | 1505 |
+| `docs` | 1520 |
 | `scripts` | 1222 |
 | `tests` | 969 |
 | `(root)` | 817 |
@@ -374,8 +374,8 @@ Belal Amr Mohamed/
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
 | `public/src/shared/markdown-css.js` | 1280 |
+| `api/_lib/mcpAdmin.js` | 1211 |
 | `public/css/admin-dashboard.css` | 1185 |
-| `api/_lib/mcpAdmin.js` | 1174 |
 | `public/admin.html` | 1071 |
 | `public/css/vendor.css` | 872 |
 | `public/src/components/telegram-bot-card/telegram-bot-card.css` | 731 |
@@ -384,11 +384,11 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 104 | 28345 | 1.52 MB |
+| .js | 104 | 28382 | 1.52 MB |
 | .sql | 42 | 2828 | 119.37 KB |
 | .html | 21 | 3172 | 164.63 KB |
 | .mjs | 12 | 1448 | 67.16 KB |
-| .md | 10 | 2816 | 106.44 KB |
+| .md | 10 | 2831 | 108.21 KB |
 | .css | 9 | 11598 | 324.93 KB |
 | .json | 4 | 104 | 31.54 KB |
 | .txt | 2 | 34 | 1.81 KB |
@@ -396,7 +396,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **209** | **51426** | **2.46 MB** |
+| **Total** | **209** | **51478** | **2.46 MB** |
 
 ### Binary / Media Files (Physical Size)
 

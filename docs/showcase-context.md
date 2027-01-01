@@ -11,7 +11,22 @@ Show Basmagi-Quiz work on belal-amr.vercel.app. One chat = one item or one phase
 - Preview CSP: connect-src 'none' (demos need mock data).
 - Every MCP file write sends the full source through model output (expensive on free plan).
 
-## Items (proposed type, effort)
+## Element list (owner's original, with status)
+| Element | Proposed as | Status |
+|---|---|---|
+| Sidebar: profile dropdown, in-place expand/collapse toggles, pinned items with more-menu, bottom nav on phones | UI component | todo |
+| AI Agent window (الباشــمبصمج): plugins, skills, MCP connectors, multi-provider, platform and user API keys, markdown, tools. Code and back-end are enormous | UI component or template | todo |
+| `/about` page: scroll effects, especially `الباشــمبصمج معك أينما ذهبت` (AI Agent Showcase) | Template | todo |
+| 3D bulbs: 2 in the home header, 1 in the quiz header, many effects | UI component or graphic design | home bulb published (`3d-lightbulb`); other two not reviewed |
+| Cards: `.face`, `.user-course-card` (courses), `.item-card` (quizzes, lessons, notebooks, folders with hover) | UI component or template | todo |
+| `.header-badge` with active animations | UI component | todo |
+| Markdown rendering engine: images, videos, YouTube iframes from links, code highlighting, inline code, quotes | Undecided (component, other, or a new type) | todo |
+| Rich inputs: AI Agent input and quiz essay input | 2 UI components | todo |
+| YouTube video and playlist windows (Windows 11 + macOS style) | UI component | todo |
+| `.item-dropdown-menu` | UI component | ZIP built, waiting for upload (`item-dropdown-menu`) |
+| Images and logos | Graphic designs | todo |
+
+## Effort estimates
 | Item | Type | Effort | Note |
 |---|---|---|---|
 | 3D bulbs | UI component + stills as graphics | S | bulb3d.js has no imports |
@@ -40,5 +55,5 @@ Show Basmagi-Quiz work on belal-amr.vercel.app. One chat = one item or one phase
 - Components stay HTML/CSS/JS. A second React format is a second folder on the same item (variants already supported).
 
 ## Next
-- Deploy, rebuild the 3d-lightbulb preview (`admin_generate_component_preview`), check it.
-- Then the next item from the table.
+- Upload `item-dropdown-menu.zip`, check the draft, publish.
+- Then `.header-badge`.
