@@ -19,7 +19,7 @@ Show Basmagi-Quiz work on belal-amr.vercel.app. One chat = one item or one phase
 | `/about` page: scroll effects, especially `الباشــمبصمج معك أينما ذهبت` (AI Agent Showcase) | Template | todo |
 | 3D bulbs: 2 in the home header, 1 in the quiz header, many effects | UI component or graphic design | home bulb published (`3d-lightbulb`); other two not reviewed |
 | Cards: `.face`, `.user-course-card` (courses), `.item-card` (quizzes, lessons, notebooks, folders with hover) | UI component or template | todo |
-| `.header-badge` with active animations | UI component | todo |
+| `.header-badge` with active animations | UI component | ZIP built, waiting for upload (`header-badge`) |
 | Markdown rendering engine: images, videos, YouTube iframes from links, code highlighting, inline code, quotes | Undecided (component, other, or a new type) | todo |
 | Rich inputs: AI Agent input and quiz essay input | 2 UI components | todo |
 | YouTube video and playlist windows (Windows 11 + macOS style) | UI component | todo |
@@ -56,4 +56,4 @@ Show Basmagi-Quiz work on belal-amr.vercel.app. One chat = one item or one phase
 
 ## Next
 - Upload `item-dropdown-menu.zip`, check the draft, publish.
-- Then `.header-badge`.
+- Upload `header-badge.zip`. Then the cards. Rule: port the original design, no simplified rewrites.

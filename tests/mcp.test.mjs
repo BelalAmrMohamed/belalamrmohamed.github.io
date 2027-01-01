@@ -431,3 +431,14 @@ test('a failed create does not leave the slug taken', async () => {
   assert.equal(body.result.isError, true);
   assert.equal(db.state.projects.length, 0);
 });
+
+test('build_component_zip: title is optional and the format can be chosen or automatic', async () => {
+  const admin = createAdminMcpDispatcher({ getClient: () => createFakeSupabase(), env: {} });
+  const get = async (args) => (await admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'build_component_zip', arguments: args } })).body;
+  const text = async (args) => (await get(args)).result.messages[0].content.text;
+  assert.match(await text({}), /Choose a clear, short title[\s\S]*decide from the component/);
+  assert.match(await text({ title: 'X', component_formats: 'Auto' }), /decide from the component/);
+  assert.match(await text({ component_formats: 'React + TypeScript + Tailwind' }), /only, in react_ts_tailwind\//);
+  assert.match(await text({ component_formats: 'html_css_js' }), /only, in html_css_js\//);
+  assert.ok((await get({ component_formats: 'vue' })).error);
+});

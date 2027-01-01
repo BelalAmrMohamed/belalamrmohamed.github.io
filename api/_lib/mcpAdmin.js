@@ -1123,22 +1123,35 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
         name: "build_component_zip",
         description: "Build a UI component as one ZIP file that the owner uploads in the dashboard.",
         arguments: [
-          { name: "title", description: "Display title of the component.", required: true },
+          { name: "title", description: "Display title. Leave empty to let Claude choose.", required: false },
+          { name: "component_formats", description: "React + TypeScript + Tailwind, HTML / CSS / JS, or Auto (default): Claude decides from the component.", required: false },
           { name: "source", description: "What to build it from (files, project or description).", required: false },
         ],
       },
       handler: async (args) => {
         const title = String(args.title || "").trim();
         const source = String(args.source || "").trim();
+        // Prompt arguments are free text, so accept the label or the id, ignoring spacing and case.
+        const key = (value) => value.toLowerCase().replace(/[^a-z]/g, "");
+        const wanted = key(String(args.component_formats || ""));
+        const format = VALID_FORMATS.find((f) => wanted === key(f) || wanted === key(FORMATS[f].label));
+        if (!format && wanted && wanted !== "auto") {
+          throw new Error(`component_formats must be ${VALID_FORMATS.map((f) => `"${FORMATS[f].label}"`).join(", ")} or "Auto" (or empty).`);
+        }
+        const name = title ? `the UI component "${title}"` : "a UI component";
         return {
-          description: `Build "${title}" as an uploadable ZIP.`,
+          description: `Build ${name} as an uploadable ZIP.`,
           messages: [
             {
               role: "user",
               content: {
                 type: "text",
                 text: [
-                  `Build the UI component "${title}" as a ZIP file for me to upload.${source ? ` Source: ${source}` : ""}`,
+                  `Build ${name} as a ZIP file for me to upload.${source ? ` Source: ${source}` : ""}`,
+                  ...(title ? [] : ["Choose a clear, short title for it yourself and tell me what you chose."]),
+                  format
+                    ? `Format: ${FORMATS[format].label} only, in ${format}/.`
+                    : "Format: decide from the component itself and say which you chose. Keep its original technology (an HTML / CSS / JS component stays HTML / CSS / JS).",
                   "Do not send its code through MCP tools and do not add it to the portfolio repository.",
                   "ZIP layout:",
                   "- meta.json: slug, title, summary, category, optional project_url, github_url, entry, dependencies",
