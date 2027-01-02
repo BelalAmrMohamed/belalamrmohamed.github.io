@@ -2,7 +2,8 @@
 // with thumbnails, arrow keys/swipe and a background switch (useful for logos).
 import { fetchWorks, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
 import { renderShell } from './shell.js';
-import { ROLE_LABELS, pickCoverAsset } from './asset-model.js';
+import { ROLE_LABELS, pickCoverAsset, pickCoverVideoAsset } from './asset-model.js';
+import { createCoverMedia } from './cover-media.js';
 import { icon } from './icons.js';
 import { createPreview, el } from './preview-dialog.js';
 import { t } from './i18n.js';
@@ -111,7 +112,7 @@ function render({ work, images }, body) {
 const preview = createPreview(document.getElementById('workDialog'), { render });
 
 function card(item, index, list) {
-  const { work, images } = item;
+  const { work, images, coverVideoUrl } = item;
   const li = el('li', 'work-card');
   const open = el('button', `work-card__open${images.length > 1 ? ' is-stack' : ''}`);
   open.type = 'button';
@@ -119,15 +120,21 @@ function card(item, index, list) {
 
   const pic = el('span', 'work-card__pic');
   const cover = pickCoverAsset(images);
-  if (cover) {
-    const img = el('img');
-    img.src = assetUrl(cover); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
-    img.addEventListener('error', () => img.remove());
-    // The card takes the cover's own shape (clamped so a very tall or wide image cannot break a row).
-    img.addEventListener('load', () => {
-      if (img.naturalHeight) li.style.setProperty('--ar', Math.min(2.4, Math.max(0.5, img.naturalWidth / img.naturalHeight)).toFixed(3));
+  const coverUrl = cover ? assetUrl(cover) : null;
+  if (coverUrl || coverVideoUrl) {
+    const media = createCoverMedia({
+      imageUrl: coverUrl,
+      videoUrl: coverVideoUrl || null,
+      lazy: true,
+      onError: () => media.remove(),
     });
-    pic.appendChild(img);
+    if (media.tagName === 'IMG') {
+      // The card takes the cover's own shape (clamped so a very tall or wide image cannot break a row).
+      media.addEventListener('load', () => {
+        if (media.naturalHeight) li.style.setProperty('--ar', Math.min(2.4, Math.max(0.5, media.naturalWidth / media.naturalHeight)).toFixed(3));
+      });
+    }
+    pic.appendChild(media);
   }
   const count = images.length;
   const text = el('span', 'work-card__text');
@@ -146,7 +153,15 @@ async function load() {
     const works = await fetchWorks({ workType: 'graphic_case' });
     // Assets are decoration: a failure still lists the cases.
     const assets = await fetchAssetsFor(works.map((w) => w.id)).catch((e) => { console.warn(e); return {}; });
-    const list = works.map((work) => ({ work, images: imageAssets(assets[work.id]) }));
+    const list = works.map((work) => {
+      const workAssets = assets[work.id] || [];
+      const videoCover = pickCoverVideoAsset(workAssets);
+      return {
+        work,
+        images: imageAssets(workAssets),
+        coverVideoUrl: videoCover ? assetUrl(videoCover) : null,
+      };
+    });
     grid.replaceChildren(...list.map(card));
     setStatus(works.length ? '' : t('page.graphics.empty'));
   } catch (error) {

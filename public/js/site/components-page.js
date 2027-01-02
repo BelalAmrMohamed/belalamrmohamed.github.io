@@ -1,7 +1,8 @@
 // /ui-components: searchable catalog; 21st.dev-inspired dark showcase dialog with
 // Preview/Code tabs, expand toggle, sandboxed iframe (sandbox="allow-scripts", no
 // allow-same-origin), and source viewer (textContent only).
-import { fetchWorks, fetchCoverUrls, fetchComponentVariants, safeUrl } from './portfolio-repo.js';
+import { fetchWorks, fetchCoverMedia, fetchComponentVariants, safeUrl } from './portfolio-repo.js';
+import { createCoverMedia } from './cover-media.js';
 import { renderShell } from './shell.js';
 import { FORMATS, orderVariants, previewDocument } from './component-model.js';
 import { liveFrame, spinner } from './live-frame.js';
@@ -75,13 +76,15 @@ function card(it) {
   open.setAttribute('aria-label', `Open component: ${it.work.title}`);
   const pic = el('div', 'work-card__pic');
   const img = safeUrl(it.work.cover_url, { allowRelative: true });
-  if (img) {
-    const i = el('img');
-    i.src = img;
-    i.alt = '';
-    i.loading = 'lazy';
-    i.addEventListener('error', () => { i.remove(); livePreview(it, pic); });
-    pic.appendChild(i);
+  const video = safeUrl(it.work.cover_video_url, { allowRelative: false });
+  if (img || video) {
+    const media = createCoverMedia({
+      imageUrl: img || null,
+      videoUrl: video || null,
+      lazy: true,
+      onError: () => { media.remove(); livePreview(it, pic); },
+    });
+    pic.appendChild(media);
   } else {
     livePreview(it, pic);
   }
@@ -152,9 +155,16 @@ search.addEventListener('input', renderGrid);
     const ids = works.map((w) => w.id);
     const [byProject, covers] = await Promise.all([
       fetchComponentVariants(ids),
-      fetchCoverUrls(ids).catch(() => ({})),
+      fetchCoverMedia(ids).catch(() => ({})),
     ]);
-    items = works.map((work) => ({ work: { ...work, cover_url: covers[work.id] || null }, variants: byProject[work.id] || [] })).filter((it) => it.variants.length);
+    items = works.map((work) => ({
+      work: {
+        ...work,
+        cover_url: covers[work.id]?.imageUrl || null,
+        cover_video_url: covers[work.id]?.videoUrl || null,
+      },
+      variants: byProject[work.id] || [],
+    })).filter((it) => it.variants.length);
     renderChips();
     renderGrid();
   } catch {

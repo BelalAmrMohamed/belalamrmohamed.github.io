@@ -4,6 +4,7 @@ import { safeUrl, WORK_TYPES, fetchAssetsFor, assetUrl, fetchComponentVariants }
 import { ROLE_LABELS, pickCoverAsset } from './site/asset-model.js';
 import { itemUrl } from './site/item-path.js';
 import { openShowcase } from './site/showcase.js';
+import { createCoverMedia } from './site/cover-media.js';
 import { t } from './site/i18n.js';
 
 const config = window.BELAL_PORTFOLIO_CONFIG || {};
@@ -41,14 +42,17 @@ if (listRoot && dialog) {
     chrome.append(el('i'), el('i'), el('i'), el('span', 'win__url', host(work.project_url) || work.title));
     const screen = el('span', 'win__screen');
     const src = safeUrl(work.image_url, { allowRelative: true });
+    const videoSrc = safeUrl(work.cover_video_url, { allowRelative: false });
     const fallback = () => el('span', 'win__initial', (work.title || '?').trim().charAt(0).toUpperCase());
-    if (src) {
-      const img = el('img');
-      img.src = src;
-      img.alt = work.title || '';
-      img.decoding = 'async';
-      img.addEventListener('error', () => img.replaceWith(fallback()));
-      screen.appendChild(img);
+    if (src || videoSrc) {
+      const media = createCoverMedia({
+        imageUrl: src || null,
+        videoUrl: videoSrc || null,
+        alt: work.title || '',
+        lazy: false,
+        onError: () => media.replaceWith(fallback()),
+      });
+      screen.appendChild(media);
     } else {
       screen.appendChild(fallback());
     }
@@ -364,11 +368,13 @@ if (listRoot && dialog) {
 
     const picture = document.createElement('div');
     picture.className = 'folio-list__item-pic';
-    const image = document.createElement('img');
-    image.src = safeUrl(project.image_url, { allowRelative: true }) || 'images/portfolio/ns.jpg';
-    image.alt = project.title || 'Portfolio project';
-    image.loading = 'lazy';
-    picture.appendChild(image);
+    const media = createCoverMedia({
+      imageUrl: safeUrl(project.image_url, { allowRelative: true }) || (project.cover_video_url ? null : 'images/portfolio/ns.jpg'),
+      videoUrl: safeUrl(project.cover_video_url, { allowRelative: false }) || null,
+      alt: project.title || 'Portfolio project',
+      lazy: true,
+    });
+    picture.appendChild(media);
 
     const text = document.createElement('div');
     text.className = 'folio-list__item-text';
@@ -490,25 +496,30 @@ if (listRoot && dialog) {
     try {
       const { data, error } = await client
         .from('portfolio_assets')
-        .select('portfolio_project_id, role, bucket, storage_path, external_url, sort_order')
+        .select('portfolio_project_id, media_kind, role, bucket, storage_path, external_url, sort_order')
         .in('portfolio_project_id', projectIds)
-        .eq('media_kind', 'image')
         .order('sort_order', { ascending: true });
       if (error) throw error;
       const byProject = {};
       for (const a of data || []) (byProject[a.portfolio_project_id] ||= []).push(a);
+      const resolveHit = (hit) => {
+        if (!hit) return null;
+        if (hit.external_url) return hit.external_url;
+        if (hit.storage_path && hit.bucket && config.supabaseUrl) {
+          const encoded = hit.storage_path.split('/').map(encodeURIComponent).join('/');
+          return `${config.supabaseUrl}/storage/v1/object/public/${encodeURIComponent(hit.bucket)}/${encoded}`;
+        }
+        return null;
+      };
       const out = {};
       for (const [id, list] of Object.entries(byProject)) {
-        const hit = list.find((a) => a.role === 'cover')
-          || list.find((a) => a.role === 'opengraph')
-          || list.find((a) => a.role === 'poster')
-          || list[0];
-        if (!hit) continue;
-        if (hit.external_url) out[id] = hit.external_url;
-        else if (hit.storage_path && hit.bucket && config.supabaseUrl) {
-          const encoded = hit.storage_path.split('/').map(encodeURIComponent).join('/');
-          out[id] = `${config.supabaseUrl}/storage/v1/object/public/${encodeURIComponent(hit.bucket)}/${encoded}`;
-        }
+        const imgs = list.filter((a) => a.media_kind === 'image');
+        const hit = imgs.find((a) => a.role === 'cover')
+          || imgs.find((a) => a.role === 'opengraph')
+          || imgs.find((a) => a.role === 'poster')
+          || imgs[0];
+        const vid = list.find((a) => a.media_kind === 'video' && a.role === 'cover');
+        out[id] = { imageUrl: resolveHit(hit), videoUrl: resolveHit(vid) };
       }
       return out;
     } catch (e) { console.warn('Cover assets unavailable', e); return {}; }
@@ -540,7 +551,11 @@ if (listRoot && dialog) {
       if (error) throw error;
       const projects = data || [];
       const covers = await loadCoverUrls(client, projects.map((p) => p.id));
-      const withCovers = projects.map((p) => ({ ...p, image_url: covers[p.id] || null }));
+      const withCovers = projects.map((p) => ({
+        ...p,
+        image_url: covers[p.id]?.imageUrl || null,
+        cover_video_url: covers[p.id]?.videoUrl || null,
+      }));
       window.BELAL_PORTFOLIO_PROJECTS = [...withCovers, ...(videos || [])];
       renderProjects(window.BELAL_PORTFOLIO_PROJECTS);
     } catch (error) {

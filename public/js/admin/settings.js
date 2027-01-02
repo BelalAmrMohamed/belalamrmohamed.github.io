@@ -58,7 +58,7 @@ export function initSettings() {
             h('p', { class: 'field-error', id: `${id}-error`, hidden: true }));
         })));
     }
-    form.append(h('div', { class: 'editor-save-bar settings-save-bar', role: 'region', 'aria-label': 'Save settings' },
+    form.append(h('div', { class: 'editor-save-bar settings-save-bar', role: 'region', 'aria-label': 'Save settings', hidden: true },
       h('span', { id: 'settingsDirty', class: 'save-bar-state', 'aria-live': 'polite' }, 'All settings saved'),
       h('div', { class: 'save-bar-actions' },
         h('button', { id: 'resetSettingsBtn', class: 'btn btn-outline', type: 'button', onclick: () => fill(baseline) }, 'Discard changes'),
@@ -74,6 +74,8 @@ export function initSettings() {
       counter.dataset.state = length > field.max ? 'over' : length >= field.max * 0.9 ? 'near' : 'ok';
     }
     const dirty = isDirty();
+    const saveBar = $('.settings-save-bar', form);
+    if (saveBar) saveBar.hidden = !dirty;
     const state = $('#settingsDirty');
     if (state) {
       state.textContent = dirty ? 'You have unsaved changes' : 'All settings saved';

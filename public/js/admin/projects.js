@@ -11,8 +11,70 @@ import {
 import { buildExport, parseImport, IMPORT_MAX_BYTES, validateProject, LIMITS, WORK_TYPES, slugify } from './validators.js';
 import { removeUnreferencedImages, collectAssetObjects, removeAssetObjects } from './images.js';
 import { importComponentZip } from './component-import.js';
+import { itemUrl } from '../site/item-path.js';
+import { createCoverMedia } from '../site/cover-media.js';
 
 const TABLE = 'portfolio_projects';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const ICON_PATHS = {
+  more: '<circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/>',
+  star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9Z"/>',
+  starFilled: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.9 6.6 19.8l1-6.1-4.4-4.3 6.1-.9Z" fill="currentColor"/>',
+  restore: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+  eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="m3 3 18 18"/><path d="M10.6 6.2A10.7 10.7 0 0 1 12 6c6.5 0 10 6 10 6a17 17 0 0 1-3.2 3.8"/><path d="M6.6 6.6A17 17 0 0 0 2 12s3.5 6 10 6a10 10 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2"/>',
+  slug: '<path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11.3 4.6"/><path d="M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1l1.5-1.5"/>',
+  share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/>',
+  copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  archive: '<rect x="2" y="4" width="20" height="5" rx="1"/><path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/>',
+  trash: '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+};
+
+function icon(name, className = 'btn-ico') {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', className);
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.7');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = ICON_PATHS[name] || '';
+  return svg;
+}
+
+function projectLink(project) {
+  const path = itemUrl(project);
+  return path ? `${window.location.origin}${path}` : (project.project_url || null);
+}
+
+async function copyText(text, successMessage) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(successMessage, { kind: 'success' });
+  } catch {
+    toast('Could not copy to clipboard.', { kind: 'error' });
+  }
+}
+
+async function shareProject(project) {
+  const url = projectLink(project);
+  if (!url) { toast('This project has no link to share yet.', { kind: 'info' }); return; }
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: project.title, text: project.summary || '', url });
+      return;
+    } catch (error) {
+      if (error?.name === 'AbortError') return;
+    }
+  }
+  await copyText(url, `Link copied for “${project.title}”.`);
+}
 
 export function initProjects({ editor, onUpgradeNeeded }) {
   const els = {
@@ -88,28 +150,34 @@ export function initProjects({ editor, onUpgradeNeeded }) {
       projects = (await run(() => client.from(TABLE).select('*')
         .order('sort_order', { ascending: true })
         .order('created_at', { ascending: false }))) || [];
-      // Attach derived cover image URL from portfolio_assets (one bounded query).
+      // Attach derived cover image URL and optional looping cover video URL from portfolio_assets.
       if (projects.length) {
         const coverRows = await run(() => client.from('portfolio_assets')
-          .select('portfolio_project_id, role, bucket, storage_path, external_url, sort_order')
+          .select('portfolio_project_id, media_kind, role, bucket, storage_path, external_url, sort_order')
           .in('portfolio_project_id', projects.map((p) => p.id))
-          .eq('media_kind', 'image')
           .order('sort_order', { ascending: true })).catch(() => []);
         const byProject = {};
         for (const a of coverRows || []) (byProject[a.portfolio_project_id] ||= []).push(a);
         const baseUrl = (window.BELAL_PORTFOLIO_CONFIG?.supabaseUrl || '').replace(/\/+$/, '');
+        const resolveAsset = (hit) => {
+          if (!hit) return null;
+          if (hit.external_url) return hit.external_url;
+          if (hit.storage_path && hit.bucket && baseUrl) {
+            const encoded = hit.storage_path.split('/').map(encodeURIComponent).join('/');
+            return `${baseUrl}/storage/v1/object/public/${encodeURIComponent(hit.bucket)}/${encoded}`;
+          }
+          return null;
+        };
         for (const p of projects) {
           const list = byProject[p.id] || [];
-          const hit = list.find((a) => a.role === 'cover')
-            || list.find((a) => a.role === 'opengraph')
-            || list.find((a) => a.role === 'poster')
-            || list[0];
-          if (!hit) { p.image_url = null; continue; }
-          if (hit.external_url) p.image_url = hit.external_url;
-          else if (hit.storage_path && hit.bucket && baseUrl) {
-            const encoded = hit.storage_path.split('/').map(encodeURIComponent).join('/');
-            p.image_url = `${baseUrl}/storage/v1/object/public/${encodeURIComponent(hit.bucket)}/${encoded}`;
-          } else p.image_url = null;
+          const imgs = list.filter((a) => a.media_kind === 'image');
+          const hit = imgs.find((a) => a.role === 'cover')
+            || imgs.find((a) => a.role === 'opengraph')
+            || imgs.find((a) => a.role === 'poster')
+            || imgs[0];
+          const vid = list.find((a) => a.media_kind === 'video' && a.role === 'cover');
+          p.image_url = resolveAsset(hit);
+          p.cover_video_url = resolveAsset(vid);
         }
       }
       const ids = new Set(projects.map((p) => p.id));
@@ -232,32 +300,41 @@ export function initProjects({ editor, onUpgradeNeeded }) {
         action: { label: 'Clear filters', onClick: clearFilters },
       }));
     }
-    const ids = scopedIds();
-    visible.forEach((project) => els.list.append(projectItem(project, ids)));
+    visible.forEach((project) => els.list.append(projectItem(project)));
     els.count.textContent = projects.length ? `${visible.length} of ${scoped().length} shown` : '';
     renderBars(visible);
     renderHint();
   }
 
-  const tag = (text, extra = '') => h('span', { class: `project-tag ${extra}`.trim() }, text);
+  const tag = (content, extra = '') => h('span', { class: `project-tag ${extra}`.trim() }, content);
 
-  function projectItem(project, ids) {
+  function projectItem(project) {
     const reorderable = canReorder();
-    const index = ids.indexOf(project.id);
     const isHidden = !project.is_published || project.status === 'archived';
     const placeholder = () => h('span', { class: 'project-thumb project-thumb-empty', 'aria-hidden': 'true' }, '▣');
-    const thumb = project.image_url
-      ? h('img', {
-        class: 'project-thumb', src: project.image_url, alt: '', loading: 'lazy',
-        onerror: (e) => e.target.replaceWith(placeholder()),
+    const thumb = (project.image_url || project.cover_video_url)
+      ? createCoverMedia({
+        imageUrl: project.image_url || null,
+        videoUrl: project.cover_video_url || null,
+        className: 'project-thumb',
+        lazy: true,
+        onError: (e) => e.target.closest('.cover-media-wrap, img')?.replaceWith(placeholder()),
       })
       : placeholder();
 
-    const button = (label, text, onclick, extra = {}) =>
+    const menuButton = (label, text, iconName, onclick, extra = {}) =>
       h('button', {
-        class: 'btn btn-outline btn-sm', type: 'button', 'aria-label': `${label}: ${project.title}`,
-        onclick, disabled: busy, ...extra,
-      }, text);
+        class: 'btn btn-outline btn-sm btn-icon', type: 'button', 'aria-label': `${label}: ${project.title}`,
+        onclick: (e) => {
+          const menu = e.currentTarget.closest('.row-menu');
+          if (menu) menu.open = false;
+          onclick(e);
+        },
+        disabled: busy, ...extra,
+      }, icon(iconName), text);
+
+    const link = projectLink(project);
+    const isFeatured = project.status === 'featured';
 
     return h('li', { class: `project-item${isHidden ? ' is-hidden' : ''}`, dataset: { id: project.id } },
       h('div', { class: 'project-select' },
@@ -281,34 +358,62 @@ export function initProjects({ editor, onUpgradeNeeded }) {
           h('strong', {}, project.title),
           tag(project.category),
           project.work_type ? tag(WORK_TYPES[project.work_type] || project.work_type) : null,
-          tag(project.status === 'featured' ? '★ Featured' : project.status === 'archived' ? 'Archived' : 'Active', `tag-${project.status}`),
+          tag(
+            isFeatured ? [icon('starFilled', 'tag-ico'), 'Featured']
+              : project.status === 'archived' ? 'Archived' : 'Active',
+            `tag-${project.status}`,
+          ),
           tag(project.is_published ? 'Published' : 'Draft', project.is_published ? 'tag-live' : 'tag-draft')),
         h('p', { class: 'project-summary' }, project.summary || 'No description yet.'),
         h('p', { class: 'project-date' }, `Updated ${formatDateTime(project.updated_at)}`)),
       h('div', { class: 'project-actions' },
-        h('span', { class: 'move-buttons' },
-          button('Move up', '↑', () => moveBy(project.id, -1), { disabled: !reorderable || index <= 0, dataset: { action: 'up' } }),
-          button('Move down', '↓', () => moveBy(project.id, 1), { disabled: !reorderable || index === ids.length - 1, dataset: { action: 'down' } })),
-        project.status === 'archived'
-          ? quick(project, 'restore', 'Restore')
-          : button('Featured', project.status === 'featured' ? '★ Featured' : '☆ Feature',
-            () => apply(project.status === 'featured' ? 'unfeature' : 'feature', [project], 'feature'),
-            { class: 'btn btn-outline btn-sm btn-feature', 'aria-pressed': String(project.status === 'featured'), dataset: { action: 'feature' } }),
-        quick(project, project.is_published ? 'unpublish' : 'publish', project.is_published ? 'Unpublish' : 'Publish', 'publish'),
-        button('Edit', 'Edit', () => editor.open(project)),
         h('details', { class: 'row-menu' },
-          h('summary', { class: 'btn btn-outline btn-sm', 'aria-label': `More actions: ${project.title}` }, '⋯'),
+          h('summary', { class: 'btn btn-outline btn-sm btn-icon', 'aria-label': `More actions: ${project.title}` }, icon('more')),
           h('div', { class: 'row-menu-list' },
-            button('Duplicate', 'Duplicate', () => duplicate(project)),
-            project.status === 'archived' ? null : button('Archive', 'Archive', () => archive([project])),
-            button('Delete', 'Delete…', () => remove([project]), { class: 'btn btn-outline btn-sm btn-danger-outline' })))));
+            menuButton('Edit', 'Edit', 'edit', () => editor.open(project)),
+            project.status === 'archived'
+              ? quick(project, 'restore', 'Restore', 'restore', 'restore')
+              : menuButton(
+                isFeatured ? 'Unfeature' : 'Feature',
+                isFeatured ? 'Unfeature' : 'Feature',
+                isFeatured ? 'starFilled' : 'star',
+                () => apply(isFeatured ? 'unfeature' : 'feature', [project], 'feature'),
+                { class: 'btn btn-outline btn-sm btn-icon btn-feature', 'aria-pressed': String(isFeatured), dataset: { action: 'feature' } },
+              ),
+            quick(
+              project,
+              project.is_published ? 'unpublish' : 'publish',
+              project.is_published ? 'Unpublish' : 'Publish',
+              'publish',
+              project.is_published ? 'eyeOff' : 'eye',
+            ),
+            menuButton('Copy slug', 'Copy slug', 'slug', () => copyText(project.slug, `Slug copied: ${project.slug}`), {
+              disabled: busy || !project.slug,
+              title: project.slug ? project.slug : 'No slug set',
+            }),
+            menuButton('Copy Link', 'Copy Link', 'link', () => copyText(link, `Link copied for “${project.title}”.`), {
+              disabled: busy || !link,
+              title: link || 'No link available',
+            }),
+            menuButton('Share', 'Share', 'share', () => shareProject(project), {
+              disabled: busy || !link,
+              title: link || 'No link available',
+            }),
+            menuButton('Duplicate', 'Duplicate', 'copy', () => duplicate(project)),
+            project.status === 'archived' ? null : menuButton('Archive', 'Archive', 'archive', () => archive([project])),
+            menuButton('Delete', 'Delete…', 'trash', () => remove([project]), { class: 'btn btn-outline btn-sm btn-icon btn-danger-outline' })))));
   }
 
-  function quick(project, key, text, slot = key) {
+  function quick(project, key, text, slot = key, iconName = null) {
     return h('button', {
-      class: 'btn btn-outline btn-sm', type: 'button', disabled: busy, dataset: { action: slot },
-      'aria-label': `${text}: ${project.title}`, onclick: () => apply(key, [project], slot),
-    }, text);
+      class: 'btn btn-outline btn-sm btn-icon', type: 'button', disabled: busy, dataset: { action: slot },
+      'aria-label': `${text}: ${project.title}`,
+      onclick: (e) => {
+        const menu = e.currentTarget.closest('.row-menu');
+        if (menu) menu.open = false;
+        apply(key, [project], slot);
+      },
+    }, iconName ? icon(iconName) : null, text);
   }
 
   // ---- reordering -----------------------------------------------------------------------

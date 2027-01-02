@@ -112,17 +112,29 @@ export async function fetchSettings(keys) {
 
 // Attaches resolved cover_url from portfolio_assets in one bounded query (no N+1).
 export async function fetchCoverUrls(projectIds) {
+  const media = await fetchCoverMedia(projectIds);
+  const covers = {};
+  for (const [id, entry] of Object.entries(media)) {
+    if (entry.imageUrl) covers[id] = entry.imageUrl;
+  }
+  return covers;
+}
+
+// Resolves both image cover (poster / fallback) and optional looping video cover.
+export async function fetchCoverMedia(projectIds) {
   if (!projectIds.length) return {};
   const byProject = await fetchAssetsFor(projectIds);
   const covers = {};
   for (const [id, assets] of Object.entries(byProject)) {
     const imgs = assets.filter((a) => a.media_kind === 'image');
-    const cover = imgs.find((a) => a.role === 'cover')
+    const coverImg = imgs.find((a) => a.role === 'cover')
       || imgs.find((a) => a.role === 'opengraph')
       || imgs.find((a) => a.role === 'poster')
       || imgs[0];
-    const url = cover ? assetUrl(cover) : null;
-    if (url) covers[id] = url;
+    const coverVid = assets.find((a) => a.media_kind === 'video' && a.role === 'cover');
+    const imageUrl = coverImg ? assetUrl(coverImg) : null;
+    const videoUrl = coverVid ? assetUrl(coverVid) : null;
+    if (imageUrl || videoUrl) covers[id] = { imageUrl, videoUrl };
   }
   return covers;
 }

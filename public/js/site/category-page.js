@@ -1,6 +1,7 @@
 // Renders a work-type category page (Websites, Apps & Tools).
 // Titles/summaries are written with textContent only (never innerHTML).
-import { fetchWorks, fetchCoverUrls, safeUrl, WORK_TYPES } from './portfolio-repo.js';
+import { fetchWorks, fetchCoverMedia, safeUrl, WORK_TYPES } from './portfolio-repo.js';
+import { createCoverMedia } from './cover-media.js';
 import { renderShell } from './shell.js';
 import { icon } from './icons.js';
 import { createPreview, el } from './preview-dialog.js';
@@ -44,15 +45,17 @@ function windowFrame(work, { alt = '', lazy = false } = {}) {
   chrome.append(el('i'), el('i'), el('i'), el('span', 'win__url', host(work.project_url) || work.title));
   const screen = el('span', 'win__screen');
   const src = safeUrl(work.cover_url, { allowRelative: true });
+  const videoSrc = safeUrl(work.cover_video_url, { allowRelative: false });
   const fallback = () => el('span', 'win__initial', (work.title || '?').trim().charAt(0).toUpperCase());
-  if (src) {
-    const img = el('img');
-    img.src = src;
-    img.alt = alt;
-    if (lazy) img.loading = 'lazy';
-    img.decoding = 'async';
-    img.addEventListener('error', () => img.replaceWith(fallback()));
-    screen.appendChild(img);
+  if (src || videoSrc) {
+    const media = createCoverMedia({
+      imageUrl: src || null,
+      videoUrl: videoSrc || null,
+      alt,
+      lazy,
+      onError: () => media.replaceWith(fallback()),
+    });
+    screen.appendChild(media);
   } else {
     screen.appendChild(fallback());
   }
@@ -137,8 +140,12 @@ async function load() {
   setStatus(t('common.loading'));
   try {
     const works = await fetchWorks({ workType });
-    const covers = await fetchCoverUrls(works.map((w) => w.id)).catch(() => ({}));
-    const withCovers = works.map((w) => ({ ...w, cover_url: covers[w.id] || null }));
+    const covers = await fetchCoverMedia(works.map((w) => w.id)).catch(() => ({}));
+    const withCovers = works.map((w) => ({
+      ...w,
+      cover_url: covers[w.id]?.imageUrl || null,
+      cover_video_url: covers[w.id]?.videoUrl || null,
+    }));
     grid.replaceChildren(...withCovers.map(card));
     const emptyKey = isApps ? 'page.apps.empty' : 'page.websites.empty';
     setStatus(withCovers.length ? '' : t(emptyKey));

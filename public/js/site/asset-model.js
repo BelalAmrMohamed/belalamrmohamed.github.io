@@ -136,3 +136,33 @@ export function makeVideoPath(projectId, id) {
 export function pickVideoAsset(assets) {
   return (assets || []).find((a) => a && a.media_kind === 'video' && a.role === 'edited_video') || null;
 }
+
+// ---- looping cover videos (bucket `portfolio-videos`, MP4 or WebM, <= 15 MB) -------------------
+export const COVER_VIDEO_MAX_BYTES = 15 * 1024 * 1024;
+export const COVER_VIDEO_TYPES = Object.freeze({
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+});
+
+/** Returns an error message, or null when the cover video file may be uploaded. */
+export function validateCoverVideoFile(file) {
+  if (!file) return 'Choose a video file.';
+  if (!Object.hasOwn(COVER_VIDEO_TYPES, file.type)) return 'Use an MP4 or WebM video file.';
+  if (file.size === 0) return 'That file is empty.';
+  if (file.size > COVER_VIDEO_MAX_BYTES) {
+    return `That file is ${(file.size / 1048576).toFixed(1)} MB. The limit for cover videos is ${COVER_VIDEO_MAX_BYTES / 1048576} MB.`;
+  }
+  return null;
+}
+
+/** covers/<project id>/<unique id>.<mp4|webm> */
+export function makeCoverVideoPath(projectId, id, extension) {
+  if (!/^(mp4|webm)$/.test(extension)) throw new Error('Invalid video extension.');
+  if (!/^[0-9a-f-]{36}$/i.test(String(projectId)) || !/^[0-9a-f-]{36}$/i.test(String(id))) throw new Error('Invalid id.');
+  return `covers/${String(projectId).toLowerCase()}/${String(id).toLowerCase()}.${extension}`;
+}
+
+/** Picks the looping cover video asset (media_kind = 'video', role = 'cover'), or null. */
+export function pickCoverVideoAsset(assets) {
+  return (assets || []).find((a) => a && a.media_kind === 'video' && a.role === 'cover') || null;
+}

@@ -603,17 +603,20 @@
 
                 <div class="dashboard-card editor-section">
                 <div class="field" id="coverField">
-                  <span class="label">Cover image</span>
-                  <div class="image-thumb cover-drop" id="imageThumb" role="button" tabindex="0" aria-label="Choose a cover image">
+                  <span class="label">Cover image or video</span>
+                  <div class="image-thumb cover-drop" id="imageThumb" role="button" tabindex="0" aria-label="Choose a cover image or video">
                     <img id="imagePreview" alt="Selected cover" hidden>
-                    <span id="imagePlaceholder">Drop an image here, or click to choose</span>
+                    <video id="videoPreview" muted loop playsinline aria-label="Selected cover video" hidden></video>
+                    <span id="imagePlaceholder">Drop an image, GIF, or MP4/WebM here, or click to choose</span>
                   </div>
                   <div class="image-buttons">
-                    <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload image</button>
+                    <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload cover</button>
                     <button id="recropBtn" class="btn btn-outline btn-sm" type="button" hidden>Re-crop</button>
                     <button id="removeImageBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove image</button>
-                    <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
+                    <button id="removeCoverVideoBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove video</button>
+                    <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm" hidden>
                   </div>
+                  <p class="hint">Images are cropped to match the card. GIFs stay animated. MP4/WebM loops (max 15 MB, upload at 4:3 recommended) are not cropped and use the cover image as their poster.</p>
                   <p id="imageFileNote" class="hint" role="status"></p>
                 </div>
                 <div class="field">
@@ -733,7 +736,7 @@
                 <p id="componentNote" class="hint" hidden></p>
                 <div id="componentBody"></div>
               </section>
-                <div class="editor-save-bar" role="region" aria-label="Save project">
+                <div class="editor-save-bar" role="region" aria-label="Save project" hidden>
                   <span id="editorSaveState" class="save-bar-state" aria-live="polite">All changes saved</span>
                   <div class="save-bar-actions">
                     <button id="cancelEditBtn" class="btn btn-outline" type="button">Cancel</button>

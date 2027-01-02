@@ -47,7 +47,7 @@ Belal Amr Mohamed/
 │   ├── mcp.js
 │   └── preview-build.js
 │
-├── docs/ [54.28 KB, 1542 LOC]
+├── docs/ [54.29 KB, 1540 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -56,7 +56,7 @@ Belal Amr Mohamed/
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [3.6 MB, 39032 LOC]
+├── public/ [3.67 MB, 40367 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -68,7 +68,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [224.79 KB, 7658 LOC]
+│   ├── css/ [226.6 KB, 7698 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -115,8 +115,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [751.32 KB, 9781 LOC]
-│   │   ├── admin/ [212.76 KB, 4697 LOC]
+│   ├── js/ [770.32 KB, 10268 LOC]
+│   │   ├── admin/ [224.45 KB, 4973 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -143,13 +143,14 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [132.66 KB, 3162 LOC]
+│   │   ├── site/ [139.33 KB, 3358 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-export.js
 │   │   │   ├── component-model.js
 │   │   │   ├── component-view.js
 │   │   │   ├── components-page.js
+│   │   │   ├── cover-media.js
 │   │   │   ├── detail-page.js
 │   │   │   ├── graphics-page.js
 │   │   │   ├── i18n.js
@@ -233,11 +234,47 @@ Belal Amr Mohamed/
 │   │       ├── storage-helpers.js
 │   │       └── supabaseClientRegistry.js
 │   │
-│   ├── ui-components/ [3.52 KB, 61 LOC]
-│   │   └── sign-in-page/ [3.52 KB, 61 LOC]
+│   ├── ui-components/ [46.99 KB, 793 LOC]
+│   │   ├── 3d-ai-brain/ [3.62 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── 3d-lightbulb/ [3.56 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── 3d-quiz-bulb/ [3.63 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── ai-agent-rich-input/ [3.62 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── basmagi-about-page/ [3.83 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── basmagi-sidebar/ [3.75 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── collapsible-to-icon-rail-sidebar/ [3.59 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── essay-answer-field/ [3.59 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── header-badge/ [3.6 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── item-dropdown-menu/ [3.64 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── markdown-split-studio/ [3.6 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   ├── sign-in-page/ [3.52 KB, 61 LOC]
+│   │   │   └── index.html
+│   │   │
+│   │   └── top-bar/ [3.45 KB, 61 LOC]
 │   │       └── index.html
 │   │
-│   ├── websites/ [22.51 KB, 370 LOC]
+│   ├── websites/ [22.52 KB, 370 LOC]
 │   │   ├── ala-rufuf-al-masajid/ [3.71 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
@@ -288,8 +325,8 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [140.38 KB, 3353 LOC]
-│   ├── migrations/ [87.98 KB, 2052 LOC]
+├── supabase/ [140.88 KB, 3365 LOC]
+│   ├── migrations/ [88.49 KB, 2064 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -312,7 +349,8 @@ Belal Amr Mohamed/
 │   │   ├── 20261224162522_grant_service_role_mcp_access.sql
 │   │   ├── 20270101000100_mcp_asset_grants.sql
 │   │   ├── 20270102000100_portfolio_import_component.sql
-│   │   └── 20270102000200_portfolio_component_preview_limit.sql
+│   │   ├── 20270102000200_portfolio_component_preview_limit.sql
+│   │   └── 20270102000300_portfolio_videos_allow_webm.sql
 │   │
 │   ├── rollbacks/ [9.58 KB, 181 LOC]
 │   │   ├── 20261018000100_rollback.sql
@@ -359,13 +397,13 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 39032 |
+| `public` | 40367 |
 | `api` | 4301 |
-| `supabase` | 3353 |
-| `docs` | 1542 |
+| `supabase` | 3365 |
+| `docs` | 1540 |
 | `scripts` | 1222 |
 | `tests` | 1014 |
-| `(root)` | 822 |
+| `(root)` | 820 |
 | `Animated UI Components` | 609 |
 
 ### Top 10 Largest Code Files
@@ -378,28 +416,28 @@ Belal Amr Mohamed/
 | `public/src/shared/markdown.js` | 2391 |
 | `public/src/shared/markdown-css.js` | 1280 |
 | `api/_lib/mcpAdmin.js` | 1258 |
-| `public/css/admin-dashboard.css` | 1224 |
-| `public/admin.html` | 1071 |
+| `public/css/admin-dashboard.css` | 1252 |
+| `public/admin.html` | 1074 |
 | `public/css/vendor.css` | 872 |
-| `public/src/components/telegram-bot-card/telegram-bot-card.css` | 731 |
+| `public/js/admin/projects.js` | 834 |
 
 ### Code Files
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 105 | 28596 | 1.53 MB |
-| .sql | 44 | 2920 | 124.02 KB |
-| .html | 21 | 3172 | 164.62 KB |
+| .js | 106 | 29084 | 1.55 MB |
+| .sql | 45 | 2932 | 124.53 KB |
+| .html | 33 | 3907 | 208.63 KB |
 | .mjs | 12 | 1493 | 70.46 KB |
-| .md | 10 | 2858 | 109.73 KB |
-| .css | 9 | 11637 | 328.04 KB |
+| .md | 10 | 2854 | 109.26 KB |
+| .css | 9 | 11677 | 329.84 KB |
 | .json | 4 | 104 | 31.61 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
-| .xml | 1 | 100 | 2.95 KB |
+| .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **212** | **51895** | **2.48 MB** |
+| **Total** | **226** | **53238** | **2.55 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -412,5 +450,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 6.98 KB |
 | **Total** | **39** | **1.67 MB** |
 
-**Grand Total Files:** 251  
-**Total Repository Size:** 4.15 MB
+**Grand Total Files:** 265  
+**Total Repository Size:** 4.22 MB

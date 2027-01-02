@@ -49,6 +49,7 @@ const filesToCache = [
   "js/testimonials.js",
   "js/site/graphics-page.js",
   "js/site/asset-model.js",
+  "js/site/cover-media.js",
   "js/site/videos-page.js",
   "js/site/components-page.js",
   "js/site/live-frame.js",
