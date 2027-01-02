@@ -66,3 +66,40 @@ export function extractVideoPoster(videoFile, { seekSeconds = 0.25, timeoutMs = 
     video.src = url;
   });
 }
+
+/**
+ * Captures the current displayed frame from a `<video>` element as an image File
+ * (WebP by default, falling back to PNG if unsupported).
+ */
+export function captureVideoFrame(videoEl, { filename = 'cover.webp', mimeType = 'image/webp', quality = 0.9 } = {}) {
+  return new Promise((resolve, reject) => {
+    if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+      reject(new Error('Wait for the video frame to load before capturing an image.'));
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = videoEl.videoWidth;
+    canvas.height = videoEl.videoHeight;
+    try {
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        if (blob) {
+          const outName = blob.type === 'image/png' ? filename.replace(/\.webp$/i, '.png') : filename;
+          resolve(new File([blob], outName, { type: blob.type || mimeType }));
+          return;
+        }
+        // Fallback to PNG if WebP encoding returned null.
+        canvas.toBlob((pngBlob) => {
+          if (!pngBlob) {
+            reject(new Error('Could not encode an image from this video frame.'));
+            return;
+          }
+          resolve(new File([pngBlob], filename.replace(/\.webp$/i, '.png'), { type: 'image/png' }));
+        }, 'image/png');
+      }, mimeType, quality);
+    } catch (error) {
+      reject(error);
+    }
+  });
+}

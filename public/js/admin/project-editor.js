@@ -9,7 +9,7 @@ import {
   validateProject, validateImageFile, WORK_TYPES, isUrlOrSitePath, IMAGE_MAX_BYTES, LIMITS,
 } from './validators.js';
 import { uploadProjectImage, uploadCoverVideo, removeObjects, removeUnreferencedImages, removeAssetObjects } from './images.js';
-import { extractVideoPoster } from './video-poster.js';
+import { extractVideoPoster, captureVideoFrame } from './video-poster.js';
 import { initAssetsPanel } from './assets-panel.js';
 import { initVideoPanel } from './video-panel.js';
 import { initComponentPanel } from './component-panel.js';
@@ -271,6 +271,14 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     const isGif = pendingFile ? pendingFile.type === 'image/gif' : isGifUrl(src);
     el('removeImageBtn').hidden = !hasImage && !pendingFile;
     if (el('removeCoverVideoBtn')) el('removeCoverVideoBtn').hidden = !hasVideo && !pendingVideoFile;
+    const captureBtn = el('capturePosterBtn');
+    if (captureBtn) {
+      captureBtn.hidden = !videoSrc;
+      captureBtn.textContent = hasImage ? 'Update image' : 'Set image';
+      captureBtn.title = hasImage
+        ? 'Replace the cover image with the current video frame'
+        : 'Capture the current video frame as the cover image';
+    }
     el('recropBtn').hidden = isGif || !(pendingFile ? cropSource : src);
     el('uploadBtn').textContent = hasImage || pendingFile ? 'Replace image' : 'Upload image';
     if (el('uploadCoverVideoBtn')) {
@@ -403,6 +411,49 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     renderPreview();
     syncDirtyBadge();
     announce('Image removed.');
+  }
+
+  async function setPosterFromVideo() {
+    const videoEl = el('videoPreview');
+    const videoSrc = effectiveVideoSrc();
+    if (!videoEl || !videoSrc) return;
+    const btn = el('capturePosterBtn');
+    const hadImage = Boolean(effectiveImageSrc()) || (Boolean(editing?.image_url) && !removeRequested);
+    setBusy(btn, true, 'Capturing…');
+    try {
+      let frame;
+      try {
+        frame = await captureVideoFrame(videoEl);
+      } catch (err) {
+        // Fallback if the video element had CORS tainting or hadn't loaded a frame yet.
+        const seekSeconds = Number.isFinite(videoEl.currentTime) ? videoEl.currentTime : 0.25;
+        if (pendingVideoFile) {
+          frame = await extractVideoPoster(pendingVideoFile, { seekSeconds });
+        } else {
+          const res = await fetch(videoSrc);
+          if (!res.ok) throw err;
+          frame = await extractVideoPoster(await res.blob(), { seekSeconds });
+        }
+      }
+      dropPending();
+      pendingFile = frame;
+      pendingPreviewUrl = URL.createObjectURL(frame);
+      removeRequested = false;
+      setError('image_url', '');
+      renderImage();
+      renderPreview();
+      syncDirtyBadge();
+      const msg = hadImage
+        ? 'Cover image updated from video frame. Save to apply.'
+        : 'Cover image set from video frame. Save to apply.';
+      toast(msg, { kind: 'success' });
+      announce(msg);
+    } catch (error) {
+      toast(`Could not capture frame from video. ${error.message}`, { kind: 'error' });
+    } finally {
+      setBusy(btn, false);
+      renderImage();
+    }
   }
 
   function removeCoverVideo() {
@@ -790,6 +841,7 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     });
   }
   $('#removeImageBtn').addEventListener('click', removeImage);
+  if (el('capturePosterBtn')) el('capturePosterBtn').addEventListener('click', setPosterFromVideo);
   if (el('removeCoverVideoBtn')) el('removeCoverVideoBtn').addEventListener('click', removeCoverVideo);
   el('imageThumb').addEventListener('dragover', (e) => { e.preventDefault(); e.currentTarget.classList.add('is-over'); });
   el('imageThumb').addEventListener('dragleave', (e) => e.currentTarget.classList.remove('is-over'));

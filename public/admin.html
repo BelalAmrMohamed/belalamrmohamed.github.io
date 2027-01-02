@@ -690,15 +690,16 @@
                         <span class="cover-slot-tag">MP4 / WebM</span>
                       </div>
                       <div class="image-thumb cover-drop" id="coverVideoDrop" role="button" tabindex="0" aria-label="Choose a cover video">
-                        <video id="videoPreview" muted loop playsinline controls aria-label="Selected cover video" hidden></video>
+                        <video id="videoPreview" muted loop playsinline controls crossorigin="anonymous" aria-label="Selected cover video" hidden></video>
                         <span id="videoPlaceholder">Drop an MP4 or WebM loop here, or click to choose</span>
                       </div>
                       <div class="image-buttons">
                         <button id="uploadCoverVideoBtn" class="btn btn-outline btn-sm" type="button">Upload video</button>
+                        <button id="capturePosterBtn" class="btn btn-outline btn-sm" type="button" hidden>Set image</button>
                         <button id="removeCoverVideoBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove video</button>
                         <input id="coverVideoFile" type="file" accept="video/mp4,video/webm" hidden>
                       </div>
-                      <p class="hint">Optional silent loop (max 15 MB, 4:3 recommended). Not cropped. On grids it plays on hover to keep pages fast.</p>
+                      <p class="hint">Optional silent loop (max 15 MB, 4:3 recommended). Scrub to a frame and click <strong>Set image</strong> / <strong>Update image</strong> to use it as the poster.</p>
                     </div>
                   </div>
                   <p id="imageFileNote" class="hint" role="status"></p>
@@ -1201,7 +1202,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
   <script src="js/site-config.js"></script>
-  <script src="/dist/admin-app.js?v=eb4fb575" type="module"></script>
+  <script src="/dist/admin-app.js?v=aab83b68" type="module"></script>
   <script src="js/site/nav.js" defer></script>
 </body>
 </html>

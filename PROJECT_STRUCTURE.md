@@ -60,7 +60,7 @@ Belal Amr Mohamed/
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [2.44 MB, 43007 LOC]
+├── public/ [2.44 MB, 43097 LOC]
 │   ├── apps-tools/ [8.3 KB, 120 LOC]
 │   │   ├── clipbook/ [4.17 KB, 60 LOC]
 │   │   │   └── index.html
@@ -106,8 +106,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [804.23 KB, 11069 LOC]
-│   │   ├── admin/ [251.06 KB, 5559 LOC]
+│   ├── js/ [807.73 KB, 11158 LOC]
+│   │   ├── admin/ [254.56 KB, 5648 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -226,7 +226,7 @@ Belal Amr Mohamed/
 │   │       ├── storage-helpers.js
 │   │       └── supabaseClientRegistry.js
 │   │
-│   ├── ui-components/ [50.65 KB, 780 LOC]
+│   ├── ui-components/ [50.82 KB, 780 LOC]
 │   │   ├── 3d-ai-brain/ [3.9 KB, 60 LOC]
 │   │   │   └── index.html
 │   │   │
@@ -245,7 +245,7 @@ Belal Amr Mohamed/
 │   │   ├── basmagi-sidebar/ [4.03 KB, 60 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── collapsible-to-icon-rail-sidebar/ [3.87 KB, 60 LOC]
+│   │   ├── collapsible-to-icon-rail-sidebar/ [3.95 KB, 60 LOC]
 │   │   │   └── index.html
 │   │   │
 │   │   ├── essay-answer-field/ [3.87 KB, 60 LOC]
@@ -260,7 +260,7 @@ Belal Amr Mohamed/
 │   │   ├── markdown-split-studio/ [3.88 KB, 60 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── sign-in-page/ [3.8 KB, 60 LOC]
+│   │   ├── sign-in-page/ [3.88 KB, 60 LOC]
 │   │   │   └── index.html
 │   │   │
 │   │   └── top-bar/ [3.73 KB, 60 LOC]
@@ -392,7 +392,7 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 43007 |
+| `public` | 43097 |
 | `api` | 4407 |
 | `supabase` | 3490 |
 | `docs` | 1520 |
@@ -411,19 +411,19 @@ Belal Amr Mohamed/
 | `public/css/admin-dashboard.css` | 2212 |
 | `api/_lib/mcpAdmin.js` | 1296 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/admin.html` | 1207 |
+| `public/admin.html` | 1208 |
 | `public/js/admin/projects.js` | 910 |
-| `public/css/vendor.css` | 872 |
+| `public/js/admin/project-editor.js` | 877 |
 
 ### Code Files
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 111 | 29932 | 1.59 MB |
+| .js | 111 | 30021 | 1.59 MB |
 | .sql | 47 | 3057 | 130.64 KB |
-| .html | 34 | 4544 | 242.06 KB |
+| .html | 34 | 4545 | 242.42 KB |
 | .mjs | 13 | 1766 | 80.8 KB |
-| .md | 9 | 2257 | 86.04 KB |
+| .md | 9 | 2257 | 86.48 KB |
 | .css | 9 | 12656 | 358.44 KB |
 | .webp | 5 | 765 | 198.56 KB |
 | .json | 4 | 132 | 32.63 KB |
@@ -431,7 +431,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **237** | **55813** | **2.72 MB** |
+| **Total** | **237** | **55903** | **2.72 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -445,4 +445,4 @@ Belal Amr Mohamed/
 | **Total** | **23** | **632.31 KB** |
 
 **Grand Total Files:** 260  
-**Total Repository Size:** 3.33 MB
+**Total Repository Size:** 3.34 MB
