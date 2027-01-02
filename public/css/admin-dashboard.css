@@ -2123,3 +2123,89 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
   .settings-card-head { padding: 1rem; flex-wrap: wrap; }
   .settings-fields { padding: 1rem; }
 }
+
+/* ==========================================================================
+   Split cover image & video editor + hover-play video overlays
+   ========================================================================== */
+.cover-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+.cover-slot {
+  display: grid;
+  gap: 0.65rem;
+  align-content: start;
+  padding: 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 1px);
+  background: rgba(255, 255, 255, 0.015);
+  min-width: 0;
+}
+.cover-slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.cover-slot-tag {
+  padding: 0.1rem 0.45rem;
+  border-radius: 99rem;
+  border: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.cover-slot .cover-drop { margin-block: 0; }
+.cover-slot .hint { margin: 0; font-size: 0.78rem; }
+.cover-slot video#videoPreview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+/* Hover-play cover video (smooth dense grids) */
+.cover-media-poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover-media-wrap.is-hover-play .cover-media-video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.cover-media-wrap.is-hover-play .cover-media-video.is-playing {
+  opacity: 1;
+}
+.cover-media-badge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 0.6rem;
+  padding-inline-start: 1px;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+.cover-media-wrap.is-hover-play.is-hovered .cover-media-badge {
+  opacity: 0;
+}
+@media (max-width: 720px) {
+  .cover-split { grid-template-columns: 1fr; }
+}

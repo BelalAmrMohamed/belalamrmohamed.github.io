@@ -82,6 +82,7 @@ function card(it) {
       imageUrl: img || null,
       videoUrl: video || null,
       lazy: true,
+      playMode: 'hover',
       onError: () => { media.remove(); livePreview(it, pic); },
     });
     pic.appendChild(media);

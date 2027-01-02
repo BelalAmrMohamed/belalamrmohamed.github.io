@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#0b0c0e">
   <script>try{if(Object.keys(localStorage).some(function(k){return /^sb-.*-auth-token$/.test(k)})){document.documentElement.classList.add('auth-pending');setTimeout(function(){document.documentElement.classList.remove('auth-pending')},8000)}}catch(e){}</script>
-  <link rel="stylesheet" href="/dist/admin.css?v=267cb235">
+  <link rel="stylesheet" href="/dist/admin.css?v=292cb7b4">
 
   <style>
     /* ==========================================================
@@ -665,30 +665,49 @@
                   </div>
                 </section>
                 <section class="dashboard-card editor-section" aria-labelledby="sec-cover">
-                  <header class="editor-section-head"><h3 id="sec-cover">Cover</h3><p>Shown on the project card.</p></header>
-                <div class="field" id="coverField">
-                  <span class="label">Cover image or video</span>
-                  <div class="image-thumb cover-drop" id="imageThumb" role="button" tabindex="0" aria-label="Choose a cover image or video">
-                    <img id="imagePreview" alt="Selected cover" hidden>
-                    <video id="videoPreview" muted loop playsinline aria-label="Selected cover video" hidden></video>
-                    <span id="imagePlaceholder">Drop an image, GIF, or MP4/WebM here, or click to choose</span>
-                  </div>
-                  <div class="image-buttons">
-                    <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload cover</button>
-                    <button id="recropBtn" class="btn btn-outline btn-sm" type="button" hidden>Re-crop</button>
-                    <button id="removeImageBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove image</button>
-                    <button id="removeCoverVideoBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove video</button>
-                    <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm" hidden>
-                  </div>
-                  <p class="hint">Images are cropped to match the card. GIFs stay animated. MP4/WebM loops (max 15 MB, upload at 4:3 recommended) are not cropped and use the cover image as their poster.</p>
-                  <p id="imageFileNote" class="hint" role="status"></p>
-                </div>
-                <div class="field image-url-field">
-                        <label class="label" for="projectImage">Or use an image link / site path</label>
-                        <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
-                        <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
-                        <p class="field-error" id="projectImageError" hidden></p>
+                  <header class="editor-section-head"><h3 id="sec-cover">Cover</h3><p>Shown on the project card. Manage the poster image and optional looping video separately.</p></header>
+                  <div class="cover-split" id="coverField">
+                    <div class="cover-slot">
+                      <div class="cover-slot-head">
+                        <span class="label">Cover image (poster)</span>
+                        <span class="cover-slot-tag">Static / GIF</span>
                       </div>
+                      <div class="image-thumb cover-drop" id="imageThumb" role="button" tabindex="0" aria-label="Choose a cover image or GIF">
+                        <img id="imagePreview" alt="Selected cover image" hidden>
+                        <span id="imagePlaceholder">Drop an image or GIF here, or click to choose</span>
+                      </div>
+                      <div class="image-buttons">
+                        <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload image</button>
+                        <button id="recropBtn" class="btn btn-outline btn-sm" type="button" hidden>Re-crop</button>
+                        <button id="removeImageBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove image</button>
+                        <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden>
+                      </div>
+                      <p class="hint">Cropped to match the card. GIFs stay animated. Also used as the poster frame before the video plays.</p>
+                    </div>
+                    <div class="cover-slot">
+                      <div class="cover-slot-head">
+                        <span class="label">Cover video (loop)</span>
+                        <span class="cover-slot-tag">MP4 / WebM</span>
+                      </div>
+                      <div class="image-thumb cover-drop" id="coverVideoDrop" role="button" tabindex="0" aria-label="Choose a cover video">
+                        <video id="videoPreview" muted loop playsinline controls aria-label="Selected cover video" hidden></video>
+                        <span id="videoPlaceholder">Drop an MP4 or WebM loop here, or click to choose</span>
+                      </div>
+                      <div class="image-buttons">
+                        <button id="uploadCoverVideoBtn" class="btn btn-outline btn-sm" type="button">Upload video</button>
+                        <button id="removeCoverVideoBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove video</button>
+                        <input id="coverVideoFile" type="file" accept="video/mp4,video/webm" hidden>
+                      </div>
+                      <p class="hint">Optional silent loop (max 15 MB, 4:3 recommended). Not cropped. On grids it plays on hover to keep pages fast.</p>
+                    </div>
+                  </div>
+                  <p id="imageFileNote" class="hint" role="status"></p>
+                  <div class="field image-url-field">
+                    <label class="label" for="projectImage">Or use an image link / site path</label>
+                    <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
+                    <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
+                    <p class="field-error" id="projectImageError" hidden></p>
+                  </div>
                 </section>
                 <section class="dashboard-card editor-section" aria-labelledby="sec-links">
                   <header class="editor-section-head"><h3 id="sec-links">Links</h3><p>Where visitors can open or download it.</p></header>
@@ -763,8 +782,6 @@
                 <p id="previewVisibility" class="badge" role="status"></p>
                 <p class="dashboard-eyebrow">Grid card</p>
                 <div id="previewCard" class="pv-card"></div>
-                <p class="dashboard-eyebrow">Details popup</p>
-                <div id="previewModal" class="pv-modal"></div>
               </aside>
             </div>
           </div>
@@ -1184,7 +1201,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
   <script src="js/site-config.js"></script>
-  <script src="/dist/admin-app.js?v=fec2ea4a" type="module"></script>
+  <script src="/dist/admin-app.js?v=3032b7a3" type="module"></script>
   <script src="js/site/nav.js" defer></script>
 </body>
 </html>

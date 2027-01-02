@@ -237,38 +237,45 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     const preview = el('imagePreview');
     const videoPreview = el('videoPreview');
     const placeholder = el('imagePlaceholder');
-    if (videoSrc && videoPreview) {
-      preview.hidden = true;
-      preview.removeAttribute('src');
-      videoPreview.hidden = false;
-      if (src) videoPreview.poster = src; else videoPreview.removeAttribute('poster');
-      if (videoPreview.getAttribute('src') !== videoSrc) videoPreview.src = videoSrc;
-      videoPreview.play().catch(() => {});
+    const videoPlaceholder = el('videoPlaceholder');
+
+    // Image / poster preview (always independent of video)
+    if (src) {
+      preview.hidden = false;
+      preview.src = src;
       placeholder.hidden = true;
     } else {
-      if (videoPreview) {
+      preview.hidden = true;
+      preview.removeAttribute('src');
+      placeholder.hidden = false;
+    }
+
+    // Cover video preview (always independent of image)
+    if (videoPreview) {
+      if (videoSrc) {
+        videoPreview.hidden = false;
+        if (src) videoPreview.poster = src; else videoPreview.removeAttribute('poster');
+        if (videoPreview.getAttribute('src') !== videoSrc) videoPreview.src = videoSrc;
+        if (videoPlaceholder) videoPlaceholder.hidden = true;
+      } else {
         videoPreview.pause();
         videoPreview.hidden = true;
         videoPreview.removeAttribute('src');
         videoPreview.removeAttribute('poster');
-      }
-      if (src) {
-        preview.hidden = false;
-        preview.src = src;
-        placeholder.hidden = true;
-      } else {
-        preview.hidden = true;
-        preview.removeAttribute('src');
-        placeholder.hidden = false;
+        if (videoPlaceholder) videoPlaceholder.hidden = false;
       }
     }
+
     const hasImage = Boolean(src) || (editing?.image_url && !removeRequested);
     const hasVideo = Boolean(videoSrc) || (editing?.cover_video_url && !removeVideoRequested);
     const isGif = pendingFile ? pendingFile.type === 'image/gif' : isGifUrl(src);
     el('removeImageBtn').hidden = !hasImage && !pendingFile;
     if (el('removeCoverVideoBtn')) el('removeCoverVideoBtn').hidden = !hasVideo && !pendingVideoFile;
-    el('recropBtn').hidden = Boolean(videoSrc) || isGif || !(pendingFile ? cropSource : src);
-    el('uploadBtn').textContent = hasImage || hasVideo || pendingFile || pendingVideoFile ? 'Replace cover' : 'Upload cover';
+    el('recropBtn').hidden = isGif || !(pendingFile ? cropSource : src);
+    el('uploadBtn').textContent = hasImage || pendingFile ? 'Replace image' : 'Upload image';
+    if (el('uploadCoverVideoBtn')) {
+      el('uploadCoverVideoBtn').textContent = hasVideo || pendingVideoFile ? 'Replace video' : 'Upload video';
+    }
     el('projectImage').disabled = Boolean(pendingFile);
     const notes = [];
     if (pendingVideoFile) notes.push(`Video: ${pendingVideoFile.name} (${(pendingVideoFile.size / 1048576).toFixed(2)} MB) will be uploaded when you save.`);
@@ -289,6 +296,7 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     pendingVideoPreviewUrl = null;
     pendingVideoFile = null;
     imageFile.value = '';
+    if (el('coverVideoFile')) el('coverVideoFile').value = '';
   }
 
   const currentRatio = () => ratioFor(el('projectWorkType').value);
@@ -412,11 +420,8 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     const values = readValues();
     const title = values.title.trim() || 'Untitled project';
     const category = values.category.trim() || 'Category';
-    const summary = values.summary.trim();
     const src = effectiveImageSrc();
     const videoSrc = effectiveVideoSrc();
-    const link = values.project_url.trim() || values.github_url.trim();
-    const linkOk = /^https?:\/\//i.test(link);
 
     const picture = () => ((src || videoSrc)
       ? createCoverMedia({ imageUrl: src || null, videoUrl: videoSrc || null, className: 'pv-img', lazy: false })
@@ -427,14 +432,6 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
       h('div', { class: 'pv-text' },
         h('div', { class: 'pv-cat' }, category),
         h('div', { class: 'pv-title' }, title)));
-
-    $('#previewModal').replaceChildren(
-      src ? picture() : '',
-      h('div', { class: 'pv-desc' },
-        h('h4', {}, title),
-        h('p', {}, summary || 'No description yet.'),
-        h('ul', { class: 'pv-catlist' }, h('li', {}, category))),
-      linkOk ? h('span', { class: 'pv-link' }, 'Project link') : '');
 
     const badge = $('#previewVisibility');
     const hidden = values.status === 'archived' ? 'Hidden: archived' : !values.is_published ? 'Hidden: saved as a draft' : null;
@@ -768,6 +765,30 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
   });
   $('#uploadBtn').addEventListener('click', () => imageFile.click());
   imageFile.addEventListener('change', () => { if (imageFile.files[0]) chooseFile(imageFile.files[0]); });
+  const coverVideoFile = el('coverVideoFile');
+  const coverVideoDrop = el('coverVideoDrop');
+  if (el('uploadCoverVideoBtn') && coverVideoFile) {
+    el('uploadCoverVideoBtn').addEventListener('click', () => coverVideoFile.click());
+  }
+  if (coverVideoFile) {
+    coverVideoFile.addEventListener('change', () => { if (coverVideoFile.files[0]) chooseFile(coverVideoFile.files[0]); });
+  }
+  if (coverVideoDrop && coverVideoFile) {
+    coverVideoDrop.addEventListener('click', (e) => {
+      if (e.target.closest('video') && !el('videoPreview')?.hidden) return;
+      coverVideoFile.click();
+    });
+    coverVideoDrop.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); coverVideoFile.click(); }
+    });
+    coverVideoDrop.addEventListener('dragover', (e) => { e.preventDefault(); e.currentTarget.classList.add('is-over'); });
+    coverVideoDrop.addEventListener('dragleave', (e) => e.currentTarget.classList.remove('is-over'));
+    coverVideoDrop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.currentTarget.classList.remove('is-over');
+      if (e.dataTransfer?.files?.[0]) chooseFile(e.dataTransfer.files[0]);
+    });
+  }
   $('#removeImageBtn').addEventListener('click', removeImage);
   if (el('removeCoverVideoBtn')) el('removeCoverVideoBtn').addEventListener('click', removeCoverVideo);
   el('imageThumb').addEventListener('dragover', (e) => { e.preventDefault(); e.currentTarget.classList.add('is-over'); });

@@ -357,6 +357,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
         videoUrl: project.cover_video_url || null,
         className: 'project-thumb',
         lazy: true,
+        playMode: 'hover',
         onError: (e) => e.target.closest('.cover-media-wrap, img')?.replaceWith(placeholder()),
       })
       : placeholder();

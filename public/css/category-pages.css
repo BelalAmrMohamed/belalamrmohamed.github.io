@@ -16,7 +16,21 @@
 .work-card__open:hover .work-card__pic img,
 .work-card__open:hover .work-card__pic video { transform: scale(1.04); }
 .cover-media-wrap { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; }
+.cover-media-poster { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
 .cover-media-video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cover-media-wrap.is-hover-play .cover-media-video {
+  position: absolute; inset: 0; opacity: 0; transition: opacity 180ms ease;
+}
+.cover-media-wrap.is-hover-play .cover-media-video.is-playing { opacity: 1; }
+.cover-media-badge {
+  position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2.2rem; height: 2.2rem; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.68); border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #fff; font-size: 0.8rem; padding-inline-start: 2px;
+  pointer-events: none; transition: opacity 160ms ease;
+}
+.cover-media-wrap.is-hover-play.is-hovered .cover-media-badge { opacity: 0; }
 .cover-media-play {
   position: absolute; right: 0.5rem; bottom: 0.5rem; z-index: 2;
   display: inline-flex; align-items: center; justify-content: center;
