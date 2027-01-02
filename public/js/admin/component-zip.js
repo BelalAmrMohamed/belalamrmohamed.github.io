@@ -101,9 +101,6 @@ export function planComponent(entries, zipName = '') {
     if (videoBytes.length > COVER_VIDEO_ZIP_MAX_BYTES) {
       throw new Error(`${coverVideoPath} is ${(videoBytes.length / 1048576).toFixed(1)} MB. Cover videos in ZIPs must be under 3 MB.`);
     }
-    if (!cover) {
-      throw new Error('Include cover.png (4:3 poster frame) when cover.mp4 is in the ZIP.');
-    }
     coverVideo = { name: coverVideoPath.split('/').pop(), type: 'video/mp4', bytes: videoBytes };
   }
 

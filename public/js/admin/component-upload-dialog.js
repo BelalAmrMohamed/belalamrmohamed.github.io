@@ -85,6 +85,8 @@ export function openUploadDialog(file) {
       const notes = [...warnings, ...diff.untouched.map((f) => `${FORMATS[f].label} is not in the ZIP and stays as it is.`)];
       if (plan.coverVideo && plan.cover) {
         notes.unshift(`Cover: ${plan.coverVideo.name} (${(plan.coverVideo.bytes.length / 1048576).toFixed(2)} MB) + ${plan.cover.name} poster.`);
+      } else if (plan.coverVideo) {
+        notes.unshift(`Cover: ${plan.coverVideo.name} (${(plan.coverVideo.bytes.length / 1048576).toFixed(2)} MB) — poster cover.png will be generated automatically.`);
       } else if (plan.cover) {
         notes.unshift(`Cover: ${plan.cover.name} (image only).`);
       }

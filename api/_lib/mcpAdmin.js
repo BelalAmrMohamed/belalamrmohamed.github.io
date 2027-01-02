@@ -1206,6 +1206,44 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
     },
     {
       definition: {
+        name: "create_component_video_cover",
+        description: "Generate a seamless 4:3 looping MP4 video cover (and matching poster frame) for an existing UI component.",
+        arguments: [
+          { name: "slug", description: "Slug of the existing UI component.", required: true },
+          { name: "focus", description: "Optional interaction or state to highlight in the loop.", required: false },
+        ],
+      },
+      handler: async (args) => {
+        const slug = String(args.slug || "").trim();
+        if (!isValidSlug(slug)) {
+          throw new Error("slug must be lowercase letters, digits and hyphens.");
+        }
+        const focus = String(args.focus || "").trim();
+        return {
+          description: `Create a looping video cover for "${slug}".`,
+          messages: [
+            {
+              role: "user",
+              content: {
+                type: "text",
+                text: [
+                  `Create a looping video cover for the existing UI component "${slug}".${focus ? ` Highlight: ${focus}.` : ""}`,
+                  "1. Call `admin_get_ui_component` (with `include_preview: true`). If the slug does not exist, stop and tell me.",
+                  "2. Read its source files with `admin_get_ui_component_file` so you know its main interactions and visual states.",
+                  "3. Render the live component in a browser at 1440x1080 (4:3) with clean framing and record a 5-12 s seamless loop showing its main interactions.",
+                  "4. Encode `cover.mp4` as: H.264, `yuv420p`, `faststart`, no audio, 1440x1080 (4:3), under 3 MB.",
+                  "5. Extract a crisp 4:3 poster frame from the video as `cover.png`.",
+                  "6. Upload both to the component using `admin_create_upload` + PUT + `admin_add_asset` (`role: \"cover\"`, `media_kind: \"video\"` with `mime_type: \"video/mp4\"` and `byte_size` for `cover.mp4` under `covers/<id>/`; `role: \"cover\"`, `media_kind: \"image\"` for `cover.png` under `assets/<id>/`). If you cannot upload directly, deliver `cover.mp4` and `cover.png` for me to upload in the dashboard.",
+                  "7. Do not modify the component's source code unless I ask.",
+                ].join("\n"),
+              },
+            },
+          ],
+        };
+      },
+    },
+    {
+      definition: {
         name: "audit_ui_component",
         description: "Review an existing UI component for validation, preview CSP compatibility, accessibility, and code quality.",
         arguments: [

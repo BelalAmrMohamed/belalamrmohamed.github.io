@@ -33,7 +33,7 @@ test('zip: wrapped folder, loose files, cover and meta', async () => {
   assert.deepEqual(plan.variants.map((v) => [v.format, v.files.map((f) => f.path)]), [['html_css_js', ['index.html']]]);
 });
 
-test('zip: cover.mp4 with cover.png poster succeeds; missing poster or >3MB fails', async () => {
+test('zip: cover.mp4 with or without cover.png poster succeeds; >3MB fails', async () => {
   const plan = planComponent(await readZip(zip({
     'card/meta.json': '{"title":"Video Card"}',
     'card/index.html': '<p>hi</p>',
@@ -46,10 +46,9 @@ test('zip: cover.mp4 with cover.png poster succeeds; missing poster or >3MB fail
   assert.equal(plan.coverVideo.name, 'cover.mp4');
   assert.deepEqual(plan.variants.map((v) => v.files.map((f) => f.path)), [['index.html']]);
 
-  assert.throws(
-    () => planComponent(entries({ 'index.html': '<p></p>', 'cover.mp4': 'mp4' }), 'no-poster.zip'),
-    /cover\.png/,
-  );
+  const noPoster = planComponent(entries({ 'index.html': '<p></p>', 'cover.mp4': 'mp4' }), 'no-poster.zip');
+  assert.equal(noPoster.cover, null);
+  assert.equal(noPoster.coverVideo.type, 'video/mp4');
 
   assert.throws(
     () => planComponent([

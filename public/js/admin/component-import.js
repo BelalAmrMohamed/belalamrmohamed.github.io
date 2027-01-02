@@ -5,6 +5,7 @@ import { buildPreview } from './component-build.js';
 import { readZip, planComponent, diffUpload } from './component-zip.js';
 import { openUploadDialog } from './component-upload-dialog.js';
 import { uploadProjectImage, uploadCoverVideo, removeAssetObjects } from './images.js';
+import { extractVideoPoster } from './video-poster.js';
 import { PREVIEW_FILE, blockedScriptSources, isGeneratedPreview } from '../site/component-model.js';
 
 const TABLE = 'portfolio_projects';
@@ -78,8 +79,15 @@ export async function importComponentZip(file, { sortOrder }) {
 
     ui.step('cover');
     let cover = null;
+    const videoFile = plan.coverVideo
+      ? new File([plan.coverVideo.bytes], plan.coverVideo.name, { type: plan.coverVideo.type })
+      : null;
     if (plan.cover) {
       const uploaded = await uploadProjectImage(new File([plan.cover.bytes], plan.cover.name, { type: plan.cover.type }));
+      cover = { storage_path: uploaded.path, alt_text: plan.title.slice(0, 300) };
+    } else if (videoFile) {
+      const posterFile = await extractVideoPoster(videoFile);
+      const uploaded = await uploadProjectImage(posterFile);
       cover = { storage_path: uploaded.path, alt_text: plan.title.slice(0, 300) };
     }
 
@@ -103,10 +111,9 @@ export async function importComponentZip(file, { sortOrder }) {
       throw new Error(error.message);
     }
 
-    if (plan.coverVideo) {
+    if (videoFile) {
       const targetId = savedId || project?.id;
       if (!targetId) throw new Error('Component saved, but its ID was missing so cover.mp4 was not attached.');
-      const videoFile = new File([plan.coverVideo.bytes], plan.coverVideo.name, { type: plan.coverVideo.type });
       await saveCoverVideoAsset(targetId, videoFile, plan.title);
     }
 

@@ -460,3 +460,17 @@ test('build_component_zip: edit_existing updates a component by slug', async () 
   assert.match(await text({ edit_existing: '  ' }), /^Build a UI component/);
   assert.ok((await get({ edit_existing: 'Not A Slug' })).error);
 });
+
+test('create_component_video_cover prompt validates slug and includes specs', async () => {
+  const admin = createAdminMcpDispatcher({ getClient: () => createFakeSupabase(), env: {} });
+  const get = async (args) => (await admin.dispatch({ jsonrpc: '2.0', id: 1, method: 'prompts/get', params: { name: 'create_component_video_cover', arguments: args } })).body;
+  assert.ok((await get({ slug: 'Bad Slug' })).error);
+  const msg = (await get({ slug: 'glow-card', focus: 'hover ripple' })).result.messages[0].content.text;
+  assert.match(msg, /glow-card/);
+  assert.match(msg, /hover ripple/);
+  assert.match(msg, /1440x1080/);
+  assert.match(msg, /yuv420p/);
+  assert.match(msg, /faststart/);
+  assert.match(msg, /under 3 MB/);
+  assert.match(msg, /cover\.png/);
+});

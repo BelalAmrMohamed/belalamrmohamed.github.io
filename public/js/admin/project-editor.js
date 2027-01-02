@@ -9,6 +9,7 @@ import {
   validateProject, validateImageFile, WORK_TYPES, isUrlOrSitePath, IMAGE_MAX_BYTES, LIMITS,
 } from './validators.js';
 import { uploadProjectImage, uploadCoverVideo, removeObjects, removeUnreferencedImages, removeAssetObjects } from './images.js';
+import { extractVideoPoster } from './video-poster.js';
 import { initAssetsPanel } from './assets-panel.js';
 import { initVideoPanel } from './video-panel.js';
 import { initComponentPanel } from './component-panel.js';
@@ -336,6 +337,18 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
       renderImage();
       renderPreview();
       syncDirtyBadge();
+      if (!effectiveImageSrc()) {
+        extractVideoPoster(file).then((poster) => {
+          if (pendingVideoFile !== file || effectiveImageSrc()) return;
+          pendingFile = poster;
+          pendingPreviewUrl = URL.createObjectURL(poster);
+          removeRequested = false;
+          renderImage();
+          renderPreview();
+          syncDirtyBadge();
+          announce('Cover video and auto-generated poster ready. They upload when you save.');
+        }).catch(() => {});
+      }
       announce('Cover video ready. It uploads when you save.');
       return;
     }

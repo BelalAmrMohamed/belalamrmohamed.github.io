@@ -22,8 +22,8 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [186.59 KB, 4317 LOC]
-│   ├── _lib/ [129.02 KB, 2970 LOC]
+├── api/ [188.89 KB, 4355 LOC]
+│   ├── _lib/ [131.33 KB, 3008 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -56,7 +56,7 @@ Belal Amr Mohamed/
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [3.67 MB, 40473 LOC]
+├── public/ [3.68 MB, 40561 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -115,8 +115,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [773.81 KB, 10340 LOC]
-│   │   ├── admin/ [227.82 KB, 5045 LOC]
+│   ├── js/ [777.12 KB, 10428 LOC]
+│   │   ├── admin/ [231.13 KB, 5133 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -141,6 +141,7 @@ Belal Amr Mohamed/
 │   │   │   ├── ui.js
 │   │   │   ├── validators.js
 │   │   │   ├── video-panel.js
+│   │   │   ├── video-poster.js
 │   │   │   └── youtube.js
 │   │   │
 │   │   ├── site/ [139.44 KB, 3358 LOC]
@@ -325,8 +326,8 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [146.44 KB, 3482 LOC]
-│   ├── migrations/ [94.04 KB, 2181 LOC]
+├── supabase/ [146.55 KB, 3482 LOC]
+│   ├── migrations/ [94.16 KB, 2181 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -379,7 +380,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [53.67 KB, 1047 LOC]
+└── tests/ [54.49 KB, 1060 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
@@ -398,12 +399,12 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 40473 |
-| `api` | 4317 |
+| `public` | 40561 |
+| `api` | 4355 |
 | `supabase` | 3482 |
 | `docs` | 1540 |
 | `scripts` | 1222 |
-| `tests` | 1047 |
+| `tests` | 1060 |
 | `(root)` | 859 |
 | `Animated UI Components` | 609 |
 
@@ -415,9 +416,9 @@ Belal Amr Mohamed/
 | `public/src/components/ai-agent/ai-agent-chat.js` | 3004 |
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
+| `api/_lib/mcpAdmin.js` | 1298 |
 | `public/css/admin-dashboard.css` | 1286 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `api/_lib/mcpAdmin.js` | 1260 |
 | `public/admin.html` | 1074 |
 | `public/css/vendor.css` | 872 |
 | `public/js/admin/projects.js` | 849 |
@@ -426,11 +427,11 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 106 | 29172 | 1.56 MB |
-| .sql | 46 | 3049 | 130.08 KB |
+| .js | 107 | 29298 | 1.56 MB |
+| .sql | 46 | 3049 | 130.19 KB |
 | .html | 33 | 3907 | 208.62 KB |
-| .mjs | 12 | 1526 | 71.88 KB |
-| .md | 10 | 2893 | 110.96 KB |
+| .mjs | 12 | 1539 | 72.69 KB |
+| .md | 10 | 2893 | 111.4 KB |
 | .css | 9 | 11711 | 331.21 KB |
 | .json | 4 | 104 | 31.61 KB |
 | .txt | 2 | 34 | 1.81 KB |
@@ -438,7 +439,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **227** | **53549** | **2.56 MB** |
+| **Total** | **228** | **53688** | **2.57 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -451,5 +452,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 6.98 KB |
 | **Total** | **39** | **1.67 MB** |
 
-**Grand Total Files:** 266  
-**Total Repository Size:** 4.23 MB
+**Grand Total Files:** 267  
+**Total Repository Size:** 4.24 MB
