@@ -405,7 +405,7 @@ Belal Amr Mohamed/
 | `docs` | 1540 |
 | `scripts` | 1222 |
 | `tests` | 1060 |
-| `(root)` | 859 |
+| `(root)` | 860 |
 | `Animated UI Components` | 609 |
 
 ### Top 10 Largest Code Files
@@ -431,7 +431,7 @@ Belal Amr Mohamed/
 | .sql | 46 | 3049 | 130.19 KB |
 | .html | 33 | 3907 | 208.62 KB |
 | .mjs | 12 | 1539 | 72.69 KB |
-| .md | 10 | 2893 | 111.4 KB |
+| .md | 10 | 2894 | 111 KB |
 | .css | 9 | 11711 | 331.21 KB |
 | .json | 4 | 104 | 31.61 KB |
 | .txt | 2 | 34 | 1.81 KB |
@@ -439,7 +439,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **228** | **53688** | **2.57 MB** |
+| **Total** | **228** | **53689** | **2.57 MB** |
 
 ### Binary / Media Files (Physical Size)
 
