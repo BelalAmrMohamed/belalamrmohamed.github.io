@@ -1233,7 +1233,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
                   "3. Render the live component in a browser at 1440x1080 (4:3) with clean framing and record a 5-12 s seamless loop showing its main interactions.",
                   "4. Encode `cover.mp4` as: H.264, `yuv420p`, `faststart`, no audio, 1440x1080 (4:3), under 3 MB.",
                   "5. Extract a crisp 4:3 poster frame from the video as `cover.png`.",
-                  "6. Upload both to the component using `admin_create_upload` + PUT + `admin_add_asset` (`role: \"cover\"`, `media_kind: \"video\"` with `mime_type: \"video/mp4\"` and `byte_size` for `cover.mp4` under `covers/<id>/`; `role: \"cover\"`, `media_kind: \"image\"` for `cover.png` under `assets/<id>/`). If you cannot upload directly, deliver `cover.mp4` and `cover.png` for me to upload in the dashboard.",
+                  "6. Before calling `admin_create_upload`, run one quick connectivity check to `supabase.co` (e.g. `curl -sI -m 5 https://supabase.co` or the project's Supabase host). If it is blocked (e.g. HTTP 403 / CONNECT tunnel failed), skip `admin_create_upload` and `admin_add_asset` immediately to save credits and just deliver `cover.mp4` and `cover.png` for me to upload in `/admin`. Only if it is reachable, upload both using `admin_create_upload` + PUT + `admin_add_asset` (`role: \"cover\"`, `media_kind: \"video\"` with `mime_type: \"video/mp4\"` and `byte_size` for `cover.mp4` under `covers/<id>/`; `role: \"cover\"`, `media_kind: \"image\"` for `cover.png` under `assets/<id>/`).",
                   "7. Do not modify the component's source code unless I ask.",
                 ].join("\n"),
               },

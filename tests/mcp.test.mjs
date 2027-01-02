@@ -473,4 +473,5 @@ test('create_component_video_cover prompt validates slug and includes specs', as
   assert.match(msg, /faststart/);
   assert.match(msg, /under 3 MB/);
   assert.match(msg, /cover\.png/);
+  assert.match(msg, /Before calling `admin_create_upload`[\s\S]*supabase\.co[\s\S]*save credits/);
 });

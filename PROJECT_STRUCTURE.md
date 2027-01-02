@@ -22,8 +22,8 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [188.89 KB, 4355 LOC]
-│   ├── _lib/ [131.33 KB, 3008 LOC]
+├── api/ [189.17 KB, 4355 LOC]
+│   ├── _lib/ [131.6 KB, 3008 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -47,7 +47,7 @@ Belal Amr Mohamed/
 │   ├── mcp.js
 │   └── preview-build.js
 │
-├── docs/ [54.5 KB, 1540 LOC]
+├── docs/ [53.25 KB, 1520 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -383,7 +383,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [54.49 KB, 1060 LOC]
+└── tests/ [54.58 KB, 1061 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
@@ -405,9 +405,9 @@ Belal Amr Mohamed/
 | `public` | 40820 |
 | `api` | 4355 |
 | `supabase` | 3482 |
-| `docs` | 1540 |
+| `docs` | 1520 |
 | `scripts` | 1222 |
-| `tests` | 1060 |
+| `tests` | 1061 |
 | `(root)` | 863 |
 | `Animated UI Components` | 609 |
 
@@ -433,8 +433,8 @@ Belal Amr Mohamed/
 | .js | 110 | 29532 | 1.57 MB |
 | .sql | 46 | 3049 | 130.19 KB |
 | .html | 33 | 3921 | 209.92 KB |
-| .mjs | 12 | 1539 | 72.69 KB |
-| .md | 10 | 2897 | 111.13 KB |
+| .mjs | 12 | 1540 | 72.79 KB |
+| .md | 10 | 2877 | 110.33 KB |
 | .css | 9 | 11722 | 333.8 KB |
 | .json | 4 | 104 | 31.61 KB |
 | .txt | 2 | 34 | 1.81 KB |
@@ -442,7 +442,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **231** | **53951** | **2.58 MB** |
+| **Total** | **231** | **53932** | **2.58 MB** |
 
 ### Binary / Media Files (Physical Size)
 

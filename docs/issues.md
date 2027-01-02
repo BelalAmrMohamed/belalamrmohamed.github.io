@@ -7,26 +7,6 @@ Issues in here have to be studies and tested well, then turned into a plan, befo
 
 ## Patches
 
-### UI Components Pages (E.G., `/ui-components/ai-agent-rich-input`)
-The page is wider than the top bar, which makes some text sometimes appear on the left and right of the top bar, which is weird looking.
-
-### Works Pages
-The works pages have many missing features or issues, the works pages are: `/websites`, `/apps-tools`, `/ui-components`, `/graphic-designs`, & `/vidoes.
-
-* Show the slug and category of each project in its showcase.
-
-### Admin Page
-* **Top bar**: The "work" dropdown should display the items horizontally similar to the main page's top bar.
-* **Select and Reorder Modes**: 
-  * Implement select mode instead of showing `project-select` always.
-  * Implement reorder mode instead of showing `drag-handle` always.
-* **Redesign Project List `#projectList`**: Redesign the project list, give the thumbnail more space.
-* **Implement Project Showcase**: Clicking a project should show its showcase, the same showcase used in the different works pages, e.g., `/ui-components`, `/graphic-designs`, etc.
-* Redesign the `dashboard-card editor-section` and the edit, some important info are hard.
-
-### Home Page's "Works" Section
-* It shows the category of the item, but doesn't show its type (e.g., `UI Component`, `Graphic Design`, etc.).
-
 ---
 
 ## New Features
