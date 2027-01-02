@@ -723,7 +723,7 @@ html[dir="rtl"] .pv-count { direction: ltr; unicode-bidi: isolate; }
 
 /* Component pages use the whole window and a compact heading, so the preview starts high up. */
 .s-page:has(.detail-section--component) { padding-top: 11rem; }
-.s-page:has(.detail-section--component) > .row { max-width: 164rem; width: 100%; }
+.s-page:has(.detail-section--component) > .row { max-width: var(--width-wide, 140rem); } /* same width as the top bar */
 .s-page:has(.detail-section--component) .detail-back { margin-bottom: .8rem; }
 .s-page:has(.detail-section--component) .detail-head { margin-bottom: 1.6rem; padding: 0; }
 .s-page:has(.detail-section--component) .detail-head h1 { margin: 0; font-size: clamp(2.8rem, 3vw, 4rem); line-height: 1.2; }
@@ -737,3 +737,9 @@ html[dir="rtl"] .pv-count { direction: ltr; unicode-bidi: isolate; }
 .cv-fab-wrap[data-y="top"] .cv-tooltip { bottom: auto; top: calc(100% + 1rem); }
 .cv-fab-wrap[data-y="top"] .cv-tooltip::after { top: auto; bottom: 100%; }
 html[dir="rtl"] .detail-head > * { text-align: right; }
+
+/* ---- Showcase: category and slug ---- */
+.pv-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .4rem 1.2rem; margin: 0; font-size: 1.3rem; line-height: 1.5; }
+.pv-facts dt { margin: 0; font-weight: 400; color: #8b8b94; }
+.pv-facts dd { margin: 0; color: #e4e4e7; overflow-wrap: anywhere; text-align: start; }
+.folio-list__item-type { color: var(--color-1); }

@@ -4,6 +4,7 @@ import { safeUrl, fetchComponentVariants } from './site/portfolio-repo.js';
 import { openShowcase } from './site/showcase.js';
 import { createCoverMedia } from './site/cover-media.js';
 import { t } from './site/i18n.js';
+import { typeKey, typeLabel } from './site/work-facts.js';
 
 const config = window.BELAL_PORTFOLIO_CONFIG || {};
 const listRoot = document.getElementById('portfolioList');
@@ -54,6 +55,20 @@ if (listRoot && dialog) {
     title.dir = 'auto';
     title.textContent = project.title || 'Untitled project';
     title.title = project.title || '';
+    const key = typeKey(project);
+    if (key) {
+      const type = document.createElement('span');
+      type.className = 'folio-list__item-type';
+      type.dataset.i18n = key; // follows the language switch
+      type.textContent = typeLabel(project);
+      category.replaceChildren(type);
+      // YouTube entries have no category of their own.
+      if (project.category && project.work_type !== 'youtube_video') {
+        const name = document.createElement('bdi');
+        name.textContent = project.category;
+        category.append(' · ', name);
+      }
+    }
     text.append(category, title);
     openLink.append(picture, text);
     item.appendChild(openLink);

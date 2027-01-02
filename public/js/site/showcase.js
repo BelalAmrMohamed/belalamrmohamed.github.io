@@ -6,6 +6,7 @@ import { itemUrl } from './item-path.js';
 import { liveFrame, spinner } from './live-frame.js';
 import { bundleText, zipFiles, buildAiPrompt } from './component-export.js';
 import { t } from './i18n.js';
+import { workFacts } from './work-facts.js';
 
 let viewport = 'desktop'; // preview frame width; kept while browsing components
 // Default device list of Chrome DevTools' device toolbar (CSS px, portrait unless the device is landscape).
@@ -42,6 +43,8 @@ function build(work, variants, { onClose } = {}) {
   sideHead.append(metaGroup);
   if (onClose) sideHead.append(closeButton('cmp-close', onClose));
   side.append(sideHead);
+  const facts = workFacts(work);
+  if (facts) side.append(facts);
   if (work.summary) {
     const summary = el('p', 'cmp-summary', work.summary);
     summary.dir = 'auto';

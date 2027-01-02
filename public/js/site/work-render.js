@@ -2,11 +2,12 @@
 // Shared by the home page dialog and the dashboard preview.
 import { el } from './preview-dialog.js';
 import { icon } from './icons.js';
-import { safeUrl, WORK_TYPES, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
+import { safeUrl, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
 import { ROLE_LABELS, pickCoverAsset } from './asset-model.js';
 import { itemUrl } from './item-path.js';
 import { createCoverMedia } from './cover-media.js';
 import { t } from './i18n.js';
+import { typeLabel, workFacts } from './work-facts.js';
 
 export function createWorkRenderer() {
   let galleryBackground = 'dark';
@@ -83,10 +84,12 @@ export function createWorkRenderer() {
     const title = el('h2', 'pv-title', work.title || 'Project');
     title.id = 'workDialogTitle';
     title.dir = 'auto';
-    const eyebrowText = work.category || WORK_TYPES[work.work_type]?.label || t('pv.project');
+    const eyebrowText = typeLabel(work) || t('pv.project');
     const eyebrow = el('span', 'pv-eyebrow', eyebrowText);
     eyebrow.dir = 'auto';
     info.append(eyebrow, title);
+    const facts = workFacts(work);
+    if (facts) info.appendChild(facts);
 
     if (isApp && platforms(work).length) info.appendChild(badges(work));
     if (work.summary) {
@@ -152,7 +155,7 @@ export function createWorkRenderer() {
     const title = el('h2', 'pv-title', work.title || 'Video');
     title.id = 'workDialogTitle';
     title.dir = 'auto';
-    info.append(el('span', 'pv-eyebrow', work.category || t('pv.youtube_video')), title);
+    info.append(el('span', 'pv-eyebrow', t('pv.youtube_video')), title);
 
     const actions = el('div', 'pv-actions');
     const ytHref = safeUrl(work.project_url);
@@ -174,7 +177,9 @@ export function createWorkRenderer() {
     const title = el('h2', 'pv-title', work.title || 'Video');
     title.id = 'workDialogTitle';
     title.dir = 'auto';
-    info.append(el('span', 'pv-eyebrow', work.category || 'Video'), title);
+    info.append(el('span', 'pv-eyebrow', typeLabel(work) || 'Video'), title);
+    const facts = workFacts(work);
+    if (facts) info.appendChild(facts);
     if (work.summary) {
       const summary = el('p', 'pv-summary', work.summary);
       summary.dir = 'auto';
@@ -222,7 +227,9 @@ export function createWorkRenderer() {
     const title = el('h2', 'pv-title', work.title || 'Graphic design');
     title.id = 'workDialogTitle';
     title.dir = 'auto';
-    info.append(el('span', 'pv-eyebrow', work.category || 'Graphic design'), title);
+    info.append(el('span', 'pv-eyebrow', typeLabel(work) || 'Graphic design'), title);
+    const facts = workFacts(work);
+    if (facts) info.appendChild(facts);
     if (work.summary) {
       const summary = el('p', 'pv-summary', work.summary);
       summary.dir = 'auto';

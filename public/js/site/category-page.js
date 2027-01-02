@@ -1,11 +1,12 @@
 // Renders a work-type category page (Websites, Apps & Tools).
 // Titles/summaries are written with textContent only (never innerHTML).
-import { fetchWorks, fetchCoverMedia, safeUrl, WORK_TYPES } from './portfolio-repo.js';
+import { fetchWorks, fetchCoverMedia, safeUrl } from './portfolio-repo.js';
 import { createCoverMedia } from './cover-media.js';
 import { renderShell } from './shell.js';
 import { icon } from './icons.js';
 import { createPreview, el } from './preview-dialog.js';
 import { t } from './i18n.js';
+import { typeLabel, workFacts } from './work-facts.js';
 
 renderShell();
 
@@ -81,7 +82,9 @@ function render(work, body) {
   const title = el('h2', 'pv-title', work.title);
   title.id = 'workDialogTitle';
   title.dir = 'auto';
-  info.append(el('span', 'pv-eyebrow', work.category || WORK_TYPES[workType].label), title);
+  info.append(el('span', 'pv-eyebrow', typeLabel({ work_type: workType })), title);
+  const facts = workFacts(work);
+  if (facts) info.appendChild(facts);
   if (isApps && platforms(work).length) info.appendChild(badges(work));
   if (work.summary) {
     const summary = el('p', 'pv-summary', work.summary);

@@ -7,6 +7,7 @@ import { createCoverMedia } from './cover-media.js';
 import { icon } from './icons.js';
 import { createPreview, el } from './preview-dialog.js';
 import { t } from './i18n.js';
+import { typeLabel, workFacts } from './work-facts.js';
 
 renderShell();
 
@@ -29,7 +30,9 @@ function render({ work, images }, body) {
   const title = el('h2', 'pv-title', work.title);
   title.id = 'workDialogTitle';
   title.dir = 'auto';
-  info.append(el('span', 'pv-eyebrow', work.category || t('pv.graphic_design')), title);
+  info.append(el('span', 'pv-eyebrow', t('pv.graphic_design')), title);
+  const facts = workFacts(work);
+  if (facts) info.appendChild(facts);
   if (work.summary) {
     const summary = el('p', 'pv-summary', work.summary);
     summary.dir = 'auto';
