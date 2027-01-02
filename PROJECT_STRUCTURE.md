@@ -60,7 +60,7 @@ Belal Amr Mohamed/
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [2.44 MB, 42954 LOC]
+├── public/ [2.44 MB, 43007 LOC]
 │   ├── apps-tools/ [8.3 KB, 120 LOC]
 │   │   ├── clipbook/ [4.17 KB, 60 LOC]
 │   │   │   └── index.html
@@ -106,8 +106,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [802.44 KB, 11016 LOC]
-│   │   ├── admin/ [250.24 KB, 5538 LOC]
+│   ├── js/ [804.23 KB, 11069 LOC]
+│   │   ├── admin/ [251.06 KB, 5559 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -136,7 +136,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-poster.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [157.08 KB, 3855 LOC]
+│   │   ├── site/ [158.05 KB, 3887 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-export.js
@@ -392,7 +392,7 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 42954 |
+| `public` | 43007 |
 | `api` | 4407 |
 | `supabase` | 3490 |
 | `docs` | 1520 |
@@ -419,7 +419,7 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 111 | 29879 | 1.59 MB |
+| .js | 111 | 29932 | 1.59 MB |
 | .sql | 47 | 3057 | 130.64 KB |
 | .html | 34 | 4544 | 242.06 KB |
 | .mjs | 13 | 1766 | 80.8 KB |
@@ -431,7 +431,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **237** | **55760** | **2.71 MB** |
+| **Total** | **237** | **55813** | **2.72 MB** |
 
 ### Binary / Media Files (Physical Size)
 

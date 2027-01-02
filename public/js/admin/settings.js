@@ -81,6 +81,26 @@ export function initSettings() {
     }
   }
 
+  let navObserver = null;
+  function setupScrollSpy() {
+    if (navObserver) navObserver.disconnect();
+    if (typeof IntersectionObserver === 'undefined' || !nav) return;
+    const visible = new Set();
+    navObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const id = entry.target.id.replace('settings-group-', '');
+        if (entry.isIntersecting) visible.add(id);
+        else visible.delete(id);
+      }
+      const first = SETTING_GROUPS.find((g) => visible.has(g.id));
+      if (first) setActiveNav(first.id);
+    }, { rootMargin: '-18% 0px -60% 0px', threshold: 0 });
+    for (const group of SETTING_GROUPS) {
+      const section = document.getElementById(`settings-group-${group.id}`);
+      if (section) navObserver.observe(section);
+    }
+  }
+
   function build() {
     if (nav) {
       nav.replaceChildren(...SETTING_GROUPS.map((group, idx) =>
@@ -136,6 +156,7 @@ export function initSettings() {
       h('div', { class: 'save-bar-actions' },
         h('button', { id: 'resetSettingsBtn', class: 'btn btn-outline', type: 'button', onclick: () => fill(baseline) }, 'Discard changes'),
         h('button', { id: 'saveSettingsBtn', class: 'btn btn-default', type: 'submit' }, 'Save settings'))));
+    setupScrollSpy();
   }
 
   function updateCounters() {

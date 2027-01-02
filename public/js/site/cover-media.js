@@ -4,6 +4,8 @@
 // IntersectionObserver playback, and reduced-motion fallback.
 
 const MAX_ACTIVE_VIDEOS = 3;
+const MAX_CACHED_HOVER_VIDEOS = 3;
+const HOVER_INTENT_MS = 120;
 
 const reducedMotion = () =>
   typeof window !== 'undefined'
@@ -16,6 +18,23 @@ export function isVideoUrl(url) {
 
 const intersectingVideos = new Set();
 const activeVideos = new Set();
+const hoverVideoCache = []; // LRU list of hover videos that currently have a `src` attached
+
+function touchHoverCache(video) {
+  const idx = hoverVideoCache.indexOf(video);
+  if (idx !== -1) hoverVideoCache.splice(idx, 1);
+  hoverVideoCache.push(video);
+  while (hoverVideoCache.length > MAX_CACHED_HOVER_VIDEOS) {
+    const oldest = hoverVideoCache[0];
+    if (oldest.classList.contains('is-playing')) break;
+    hoverVideoCache.shift();
+    if (oldest.getAttribute('src')) {
+      oldest.pause();
+      oldest.removeAttribute('src');
+      oldest.load();
+    }
+  }
+}
 
 function playVideo(video) {
   const src = video.dataset.src;
@@ -169,14 +188,27 @@ export function createCoverMedia({
     badge.textContent = '▶';
     wrap.appendChild(badge);
 
-    const start = () => {
+    let hoverTimer = null;
+    const startNow = () => {
       if (!video.getAttribute('src')) video.src = videoUrl;
+      touchHoverCache(video);
       wrap.classList.add('is-hovered');
       video.play().then(() => {
         video.classList.add('is-playing');
       }).catch(() => {});
     };
+    const start = () => {
+      if (hoverTimer) return;
+      hoverTimer = setTimeout(() => {
+        hoverTimer = null;
+        startNow();
+      }, HOVER_INTENT_MS);
+    };
     const stop = () => {
+      if (hoverTimer) {
+        clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
       wrap.classList.remove('is-hovered');
       pauseVideo(video);
     };
