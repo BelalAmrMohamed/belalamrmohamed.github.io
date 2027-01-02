@@ -93,7 +93,6 @@
     const ssPreloader = function() {
 
         const preloader = document.querySelector('#preloader');
-        if (!preloader) return;
         
         const reveal = function() {
             const htmlEl = document.querySelector('html');
@@ -105,21 +104,23 @@
                 item.classList.remove('ss-animated');
             });
 
-            if (reducedMotion) {
+            if (reducedMotion || !preloader) {
                 followHash();
-                preloader.style.display = 'none';
+                if (preloader) preloader.style.display = 'none';
                 tl.seek(tl.duration);
             } else {
                 tl.play();
             }
             // Keep a stalled intro animation from blocking the page.
-            window.setTimeout(function() {
-                if (preloader.style.display !== 'none') {
-                    preloader.style.opacity = '0';
-                    preloader.style.visibility = 'hidden';
-                    preloader.style.display = 'none';
-                }
-            }, 1200);
+            if (preloader) {
+                window.setTimeout(function() {
+                    if (preloader.style.display !== 'none') {
+                        preloader.style.opacity = '0';
+                        preloader.style.visibility = 'hidden';
+                        preloader.style.display = 'none';
+                    }
+                }, 1200);
+            }
         };
 
         if (document.readyState === 'loading') {

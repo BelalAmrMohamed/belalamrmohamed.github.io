@@ -8,9 +8,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#0088cc">
-    <link rel="stylesheet" href="/css/vendor.css">
-    <link rel="stylesheet" href="/css/styles.css">
-    <link rel="stylesheet" href="/css/category-pages.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&family=DM+Serif+Display&family=DM+Serif+Text:ital@0;1&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap">
+    <link rel="stylesheet" href="/dist/site.css?v=22b09d46">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
@@ -38,14 +39,12 @@
         </main>
         <footer data-site-footer></footer>
     </div>
-    <script src="/js/plugins.js"></script>
-    <script src="/js/main.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
-    <script src="/js/site-config.js"></script>
-    <script type="module" src="/js/site/detail-page.js"></script>
+    <script src="/dist/site-core.js?v=30436e00" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" defer></script>
+    <script src="/js/site-config.js" defer></script>
+    <script type="module" src="/dist/detail-page.js?v=663b371b"></script>
     <script>
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('/service-worker.js').catch(function () {});
     </script>
-    <script src="/js/site/nav.js" defer></script>
 </body>
 </html>

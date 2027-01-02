@@ -95,8 +95,8 @@ flowchart LR
 ## لقطات من الموقع
 
 <p align="center">
-  <a href="public/screenshots/readme-ar.png"><img src="public/screenshots/readme-ar.png" alt="الصفحة الرئيسية باللغة العربية" width="49%"></a>
-  <a href="public/screenshots/readme-en.png"><img src="public/screenshots/readme-en.png" alt="الصفحة الرئيسية باللغة الإنجليزية" width="49%"></a>
+  <a href="docs/screenshots/readme-ar.png"><img src="docs/screenshots/readme-ar.png" alt="الصفحة الرئيسية باللغة العربية" width="49%"></a>
+  <a href="docs/screenshots/readme-en.png"><img src="docs/screenshots/readme-en.png" alt="الصفحة الرئيسية باللغة الإنجليزية" width="49%"></a>
 </p>
 
 ## التشغيل محلياً

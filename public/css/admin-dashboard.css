@@ -1,7 +1,7 @@
 /* Admin dashboard styles — Belal Amr Portfolio Dashboard.
    Builds on top of the portfolio dark theme with sleek, accessible, responsive design. */
 
-@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&display=swap");
+/* Fonts are loaded via <link rel="stylesheet"> in admin.html to avoid @import waterfall. */
 
 :root {
   --font-serif: "DM Serif Display", Georgia, serif;

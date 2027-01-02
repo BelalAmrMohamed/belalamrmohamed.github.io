@@ -37,7 +37,7 @@ if (listRoot && dialog) {
     const picture = document.createElement('div');
     picture.className = 'folio-list__item-pic';
     const media = createCoverMedia({
-      imageUrl: safeUrl(project.image_url, { allowRelative: true }) || (project.cover_video_url ? null : 'images/portfolio/ns.jpg'),
+      imageUrl: safeUrl(project.image_url, { allowRelative: true }) || (project.cover_video_url ? null : 'images/portfolio/ns.webp'),
       videoUrl: safeUrl(project.cover_video_url, { allowRelative: false }) || null,
       alt: project.title || 'Portfolio project',
       lazy: true,

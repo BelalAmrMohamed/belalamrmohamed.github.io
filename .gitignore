@@ -1,10 +1,11 @@
 belal-amr-mohamed.zip
 node_modules/
+public/dist/
 .vercel
 .env*
 !.env.example
 
 docs/secret/ 
-
+ 
 # Weird file that shows on Windows randomly.
 desktop.ini

@@ -6,16 +6,17 @@
   "scripts": {
     "vercel": "vercel dev",
     "dev:static": "npx http-server public -p 8080 -o -c-1",
-    "build": "node scripts/build-item-pages.mjs",
+    "bundle": "node scripts/bundle.mjs",
+    "build": "node scripts/build-item-pages.mjs && node scripts/bundle.mjs",
     "seo:check": "node scripts/seo-check.mjs",
     "test": "node --test tests/*.test.mjs",
     "patch": "git apply --ignore-whitespace ",
     "map": "node scripts/map.js",
-    "commit": "node scripts/map.js && node scripts/commit.js",
+    "commit": "npm run build && node scripts/map.js && node scripts/commit.js",
     "release": "node scripts/release.js",
     "zip": "node scripts/map.js && node scripts/commit.js && git archive --format=zip --output=belal-amr-mohamed.zip HEAD && echo belal-amr-mohamed.zip is ready",
     "push": "npm run zip && git switch production && git merge main && git push && git switch main",
-    "push:all": "npm run zip && git push && npm run push"
+    "push:all": "npm run build && npm run zip && git push && npm run push"
   },
   "keywords": [
     "Portfolio",

@@ -95,8 +95,8 @@ flowchart LR
 ## Live screenshots
 
 <p align="center">
-  <a href="public/screenshots/readme-ar.png"><img src="public/screenshots/readme-ar.png" alt="Portfolio homepage in Arabic" width="49%"></a>
-  <a href="public/screenshots/readme-en.png"><img src="public/screenshots/readme-en.png" alt="Portfolio homepage in English" width="49%"></a>
+  <a href="docs/screenshots/readme-ar.png"><img src="docs/screenshots/readme-ar.png" alt="Portfolio homepage in Arabic" width="49%"></a>
+  <a href="docs/screenshots/readme-en.png"><img src="docs/screenshots/readme-en.png" alt="Portfolio homepage in English" width="49%"></a>
 </p>
 
 ## Run locally
