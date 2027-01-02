@@ -17,6 +17,7 @@ import { createAdminMcpDispatcher } from "./_lib/mcpAdmin.js";
 import {
   DEFAULT_ALLOWED_ORIGINS,
   getServiceSupabaseClient,
+  getSiteUrl,
   hashToken,
 } from "./_lib/portfolioData.js";
 
@@ -59,6 +60,8 @@ export function createHandler({
     .split(",")
     .map((o) => o.trim())
     .filter(Boolean);
+  const siteUrl = getSiteUrl(env).replace(/\/+$/, "");
+  const bearerChallenge = `Bearer realm="belal-mcp-admin", resource_metadata="${siteUrl}/.well-known/oauth-protected-resource/api/mcp-admin"`;
 
   return createMcpHttpHandler({
     dispatcher,
@@ -70,7 +73,7 @@ export function createHandler({
         return {
           ok: false,
           status: 401,
-          challenge: 'Bearer realm="belal-mcp-admin"',
+          challenge: bearerChallenge,
           error: "Missing Authorization: Bearer <token> header.",
         };
       }
@@ -115,7 +118,7 @@ export function createHandler({
         return {
           ok: false,
           status: 401,
-          challenge: 'Bearer realm="belal-mcp-admin"',
+          challenge: bearerChallenge,
           error: "Invalid, expired, or revoked MCP admin token.",
         };
       }
@@ -129,7 +132,7 @@ export function createHandler({
       return {
         ok: false,
         status: 401,
-        challenge: 'Bearer realm="belal-mcp-admin"',
+        challenge: bearerChallenge,
         error: "Invalid or unauthorized bearer token.",
       };
     },

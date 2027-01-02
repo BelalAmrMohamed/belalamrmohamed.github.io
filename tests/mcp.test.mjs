@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createMcpDispatcher, negotiateProtocolVersion } from '../api/_lib/mcpProtocol.js';
 import { createHandler as createPublicHandler } from '../api/mcp.js';
 import { createHandler as createAdminHandler } from '../api/mcp-admin.js';
+import { createHandler as createOAuthMetadataHandler } from '../api/oauth-protected-resource.js';
 import { createAdminMcpDispatcher } from '../api/_lib/mcpAdmin.js';
 import { hashToken } from '../api/_lib/portfolioData.js';
 
@@ -474,4 +475,37 @@ test('create_component_video_cover prompt validates slug and includes specs', as
   assert.match(msg, /under 3 MB/);
   assert.match(msg, /Do not generate `cover\.png`/);
   assert.match(msg, /Before calling `admin_create_upload`[\s\S]*supabase\.co[\s\S]*save credits/);
+});
+
+test('oauth protected resource metadata returns RFC 9728 JSON', () => {
+  const handler = createOAuthMetadataHandler({
+    env: {
+      SITE_URL: 'https://belal-amr.vercel.app/',
+      NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co/',
+    },
+  });
+  const res = createMockRes();
+  handler({ method: 'GET', headers: {} }, res);
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body, {
+    resource: 'https://belal-amr.vercel.app/api/mcp-admin',
+    authorization_servers: ['https://example.supabase.co/auth/v1'],
+    scopes_supported: ['openid', 'email', 'profile'],
+    bearer_methods_supported: ['header'],
+  });
+});
+
+test('admin MCP 401 challenge advertises resource_metadata URL and exposes WWW-Authenticate', async () => {
+  const handler = createAdminHandler({
+    env: { SITE_URL: 'https://belal-amr.vercel.app' },
+    getClient: () => createFakeSupabase(),
+  });
+  const res = createMockRes();
+  await handler({ method: 'POST', headers: {}, body: { jsonrpc: '2.0', id: 1, method: 'ping' } }, res);
+  assert.equal(res.statusCode, 401);
+  assert.match(
+    res.headers['www-authenticate'],
+    /resource_metadata="https:\/\/belal-amr\.vercel\.app\/\.well-known\/oauth-protected-resource\/api\/mcp-admin"/,
+  );
+  assert.match(res.headers['access-control-expose-headers'], /WWW-Authenticate/);
 });

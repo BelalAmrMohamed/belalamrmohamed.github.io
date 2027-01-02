@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-i18n-disabled>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Authorize App | Belal Amr Admin MCP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+  <meta name="theme-color" content="#0b0c0e">
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --card: #141518;
+      --fg: #f4f4f5;
+      --muted: #9ca3af;
+      --border: rgba(255, 255, 255, 0.1);
+      --input: rgba(255, 255, 255, 0.14);
+      --accent: #eabe7c;
+      --danger: #f87171;
+      --success: #4ade80;
+      --radius: 12px;
+      --font-sans: "Public Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "DM Serif Display", Georgia, serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at top, rgba(234, 190, 124, 0.08), transparent 42%),
+        var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 28px;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    .status {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .status.error {
+      border-color: rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.08);
+      color: #fca5a5;
+    }
+
+    .status.success {
+      border-color: rgba(74, 222, 128, 0.35);
+      background: rgba(74, 222, 128, 0.08);
+      color: #86efac;
+    }
+
+    .detail-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.025);
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    .detail-row + .detail-row {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .detail-label { color: var(--muted); flex-shrink: 0; }
+    .detail-value {
+      color: var(--fg);
+      font-weight: 500;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .scopes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .scope-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(234, 190, 124, 0.14);
+      border: 1px solid rgba(234, 190, 124, 0.3);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--fg);
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--input);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--fg);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    input:focus {
+      outline: 2px solid rgba(234, 190, 124, 0.55);
+      outline-offset: 1px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 150ms, background-color 150ms, border-color 150ms;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--fg);
+      color: #09090b;
+    }
+
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--fg);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); }
+
+    .btn-full {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 16px 0;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .footer-note button {
+      background: none;
+      border: 0;
+      color: var(--accent);
+      font: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .warning {
+      font-size: 12px;
+      color: #fcd34d;
+      background: rgba(252, 211, 77, 0.08);
+      border: 1px solid rgba(252, 211, 77, 0.25);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">Belal Amr · Admin MCP</div>
+    <h1 id="pageTitle">Authorize Access</h1>
+    <p id="pageSubtitle" class="subtitle">Checking authorization request…</p>
+
+    <div id="statusBox" class="status hidden" role="status"></div>
+
+    <!-- Sign-in view -->
+    <section id="loginView" class="hidden">
+      <button id="googleBtn" type="button" class="btn btn-primary btn-full">Continue with Google</button>
+      <div class="divider">or sign in with email</div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="emailInput">Admin email</label>
+          <input id="emailInput" type="email" autocomplete="email" required />
+        </div>
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" autocomplete="current-password" required />
+        </div>
+        <button id="emailSubmitBtn" type="submit" class="btn btn-secondary btn-full">Sign in</button>
+      </form>
+    </section>
+
+    <!-- Consent view -->
+    <section id="consentView" class="hidden">
+      <div class="detail-box">
+        <div class="detail-row">
+          <span class="detail-label">Application</span>
+          <span id="clientName" class="detail-value">—</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Redirect host</span>
+          <span id="redirectHost" class="detail-value">—</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Signed in as</span>
+          <span id="userEmail" class="detail-value">—</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Scopes</span>
+          <span id="scopesList" class="detail-value scopes"></span>
+        </div>
+      </div>
+
+      <p class="warning">
+        Only approve this if you initiated the connection. This grants admin MCP access to add, edit, and archive portfolio items.
+      </p>
+
+      <div class="actions">
+        <button id="denyBtn" type="button" class="btn btn-secondary">Deny</button>
+        <button id="approveBtn" type="button" class="btn btn-primary">Approve</button>
+      </div>
+
+      <p class="footer-note">
+        Wrong account? <button id="switchAccountBtn" type="button">Sign out</button>
+      </p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+  <script src="/js/site-config.js"></script>
+  <script>
+    (async function () {
+      const cfg = window.BELAL_PORTFOLIO_CONFIG || {};
+      const statusBox = document.getElementById("statusBox");
+      const pageTitle = document.getElementById("pageTitle");
+      const pageSubtitle = document.getElementById("pageSubtitle");
+      const loginView = document.getElementById("loginView");
+      const consentView = document.getElementById("consentView");
+      const approveBtn = document.getElementById("approveBtn");
+      const denyBtn = document.getElementById("denyBtn");
+      const googleBtn = document.getElementById("googleBtn");
+      const loginForm = document.getElementById("loginForm");
+      const emailSubmitBtn = document.getElementById("emailSubmitBtn");
+      const switchAccountBtn = document.getElementById("switchAccountBtn");
+
+      function showStatus(message, type) {
+        if (!message) {
+          statusBox.classList.add("hidden");
+          statusBox.textContent = "";
+          statusBox.classList.remove("error", "success");
+          return;
+        }
+        statusBox.textContent = message;
+        statusBox.classList.remove("hidden", "error", "success");
+        if (type) statusBox.classList.add(type);
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const authorizationId = (params.get("authorization_id") || "").trim();
+
+      if (!authorizationId) {
+        pageTitle.textContent = "Invalid Request";
+        pageSubtitle.textContent = "Missing authorization_id parameter.";
+        showStatus("Open this page through your MCP client's OAuth sign-in flow.", "error");
+        return;
+      }
+
+      if (!window.supabase || !cfg.supabaseUrl || !cfg.publishableKey) {
+        pageTitle.textContent = "Configuration Error";
+        pageSubtitle.textContent = "Supabase client failed to initialize.";
+        showStatus("Check /js/site-config.js and network access.", "error");
+        return;
+      }
+
+      const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.publishableKey, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true,
+        },
+      });
+
+      function setBusy(busy) {
+        approveBtn.disabled = busy;
+        denyBtn.disabled = busy;
+        googleBtn.disabled = busy;
+        emailSubmitBtn.disabled = busy;
+      }
+
+      async function renderConsent(session) {
+        loginView.classList.add("hidden");
+        pageTitle.textContent = "Authorize Access";
+        pageSubtitle.textContent = "Verifying admin account and request details…";
+
+        const { data: adminRows, error: adminErr } = await sb.rpc("portfolio_admin_status");
+        if (adminErr || !adminRows || !adminRows[0] || !adminRows[0].is_admin) {
+          consentView.classList.add("hidden");
+          pageTitle.textContent = "Not Authorized";
+          pageSubtitle.textContent = "This account is not a portfolio admin.";
+          showStatus(
+            `Signed in as ${session.user.email || "unknown"}, which does not have admin MCP access.`,
+            "error"
+          );
+          loginView.classList.remove("hidden");
+          return;
+        }
+
+        const { data: details, error: detailsErr } = await sb.auth.oauth.getAuthorizationDetails(authorizationId);
+        if (detailsErr || !details) {
+          consentView.classList.add("hidden");
+          pageTitle.textContent = "Authorization Expired";
+          pageSubtitle.textContent = "Could not load this OAuth request.";
+          showStatus(detailsErr?.message || "Please restart the connection from ChatGPT.", "error");
+          return;
+        }
+
+        if (details.redirect_url && !details.client) {
+          window.location.assign(details.redirect_url);
+          return;
+        }
+
+        const clientName = details.client?.name || details.client?.client_name || details.client?.id || "OAuth Application";
+        let redirectHost = "—";
+        try {
+          if (details.redirect_uri) {
+            redirectHost = new URL(details.redirect_uri).host;
+          }
+        } catch {
+          redirectHost = details.redirect_uri || "—";
+        }
+
+        const rawScopes = Array.isArray(details.scopes)
+          ? details.scopes
+          : String(details.scope || "openid").split(/\s+/).filter(Boolean);
+
+        document.getElementById("clientName").textContent = clientName;
+        document.getElementById("redirectHost").textContent = redirectHost;
+        document.getElementById("userEmail").textContent = session.user.email || "Admin";
+
+        const scopesEl = document.getElementById("scopesList");
+        scopesEl.textContent = "";
+        for (const scope of rawScopes) {
+          const pill = document.createElement("span");
+          pill.className = "scope-pill";
+          pill.textContent = scope;
+          scopesEl.appendChild(pill);
+        }
+
+        pageSubtitle.textContent = `${clientName} wants to connect to your portfolio admin MCP server.`;
+        showStatus("");
+        consentView.classList.remove("hidden");
+      }
+
+      function showLogin() {
+        consentView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        pageTitle.textContent = "Admin Sign In";
+        pageSubtitle.textContent = "Sign in to approve this MCP connection.";
+      }
+
+      googleBtn.addEventListener("click", async () => {
+        setBusy(true);
+        showStatus("Redirecting to Google…");
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.href },
+        });
+        if (error) {
+          showStatus(error.message || "Google sign-in failed.", "error");
+          setBusy(false);
+        }
+      });
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        showStatus("Signing in…");
+        const email = document.getElementById("emailInput").value.trim();
+        const password = document.getElementById("passwordInput").value;
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        setBusy(false);
+        if (error || !data?.session) {
+          showStatus(error?.message || "Invalid email or password.", "error");
+          return;
+        }
+        await renderConsent(data.session);
+      });
+
+      switchAccountBtn.addEventListener("click", async () => {
+        setBusy(true);
+        await sb.auth.signOut();
+        setBusy(false);
+        showStatus("Signed out. Sign in with your admin account to continue.");
+        showLogin();
+      });
+
+      approveBtn.addEventListener("click", async () => {
+        setBusy(true);
+        showStatus("Approving access…");
+        const { data, error } = await sb.auth.oauth.approveAuthorization(authorizationId);
+        if (error || !data?.redirect_url) {
+          showStatus(error?.message || "Failed to approve authorization.", "error");
+          setBusy(false);
+          return;
+        }
+        showStatus("Approved! Redirecting back…", "success");
+        window.location.assign(data.redirect_url);
+      });
+
+      denyBtn.addEventListener("click", async () => {
+        setBusy(true);
+        showStatus("Denying access…");
+        const { data, error } = await sb.auth.oauth.denyAuthorization(authorizationId);
+        if (error || !data?.redirect_url) {
+          showStatus(error?.message || "Failed to deny authorization.", "error");
+          setBusy(false);
+          return;
+        }
+        window.location.assign(data.redirect_url);
+      });
+
+      const { data: sessionData } = await sb.auth.getSession();
+      if (sessionData?.session) {
+        await renderConsent(sessionData.session);
+      } else {
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>

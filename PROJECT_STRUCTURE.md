@@ -19,8 +19,8 @@ Belal Amr Mohamed/
 ├── README.md
 ├── skills-lock.json
 ├── vercel.json
-├── api/ [189.07 KB, 4353 LOC]
-│   ├── _lib/ [131.51 KB, 3006 LOC]
+├── api/ [191.11 KB, 4407 LOC]
+│   ├── _lib/ [131.59 KB, 3007 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -42,6 +42,7 @@ Belal Amr Mohamed/
 │   │
 │   ├── mcp-admin.js
 │   ├── mcp.js
+│   ├── oauth-protected-resource.js
 │   └── preview-build.js
 │
 ├── docs/ [975.58 KB, 1530 LOC]
@@ -60,7 +61,7 @@ Belal Amr Mohamed/
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [2.38 MB, 41014 LOC]
+├── public/ [2.39 MB, 41544 LOC]
 │   ├── apps-tools/ [8.3 KB, 120 LOC]
 │   │   ├── clipbook/ [4.17 KB, 60 LOC]
 │   │   │   └── index.html
@@ -174,6 +175,9 @@ Belal Amr Mohamed/
 │   │   ├── portfolio.js
 │   │   ├── site-config.js
 │   │   └── testimonials.js
+│   │
+│   ├── oauth/ [16.15 KB, 530 LOC]
+│   │   └── consent.html
 │   │
 │   ├── src/ [705.5 KB, 17589 LOC]
 │   │   ├── components/ [471.67 KB, 11792 LOC]
@@ -370,7 +374,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [54.56 KB, 1061 LOC]
+└── tests/ [55.98 KB, 1095 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
@@ -389,13 +393,13 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 41014 |
-| `api` | 4353 |
+| `public` | 41544 |
+| `api` | 4407 |
 | `supabase` | 3490 |
 | `docs` | 1530 |
 | `scripts` | 1414 |
-| `tests` | 1061 |
-| `(root)` | 895 |
+| `tests` | 1095 |
+| `(root)` | 877 |
 
 ### Top 10 Largest Code Files
 
@@ -416,19 +420,19 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 110 | 29470 | 1.57 MB |
+| .js | 111 | 29524 | 1.57 MB |
 | .sql | 47 | 3057 | 130.63 KB |
-| .html | 33 | 3894 | 218.42 KB |
-| .mjs | 13 | 1732 | 79.19 KB |
-| .md | 9 | 2284 | 87.1 KB |
+| .html | 34 | 4424 | 234.57 KB |
+| .mjs | 13 | 1766 | 80.61 KB |
+| .md | 9 | 2264 | 86.34 KB |
 | .css | 9 | 11721 | 333.52 KB |
 | .webp | 5 | 765 | 198.56 KB |
-| .json | 4 | 130 | 32.41 KB |
+| .json | 4 | 132 | 32.63 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **235** | **53757** | **2.65 MB** |
+| **Total** | **237** | **54357** | **2.67 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -441,5 +445,5 @@ Belal Amr Mohamed/
 | .jpg | 1 | 30.27 KB |
 | **Total** | **24** | **1.18 MB** |
 
-**Grand Total Files:** 259  
-**Total Repository Size:** 3.83 MB
+**Grand Total Files:** 261  
+**Total Repository Size:** 3.84 MB

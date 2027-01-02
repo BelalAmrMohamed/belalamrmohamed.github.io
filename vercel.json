@@ -4,6 +4,8 @@
   "buildCommand": "npm run bundle",
   "outputDirectory": "public",
   "rewrites": [
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/api/oauth-protected-resource" },
+    { "source": "/.well-known/oauth-protected-resource/api/mcp-admin", "destination": "/api/oauth-protected-resource" },
     { "source": "/websites/:slug", "destination": "/work-detail.html" },
     { "source": "/apps-tools/:slug", "destination": "/work-detail.html" },
     { "source": "/graphic-designs/:slug", "destination": "/work-detail.html" },
