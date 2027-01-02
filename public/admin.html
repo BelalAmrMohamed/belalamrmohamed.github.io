@@ -540,7 +540,7 @@
               <div class="field">
                 <label class="label" for="sortMode">Sort</label>
                 <select class="input" id="sortMode">
-                  <option value="manual">Site order (drag to rearrange)</option>
+                  <option value="manual">Site order</option>
                   <option value="newest">Newest first</option>
                   <option value="oldest">Oldest first</option>
                   <option value="updated">Recently updated</option>
@@ -577,6 +577,11 @@
             <div class="list-head">
               <label class="dashboard-checkbox"><input id="selectAll" type="checkbox"><span>Select all shown</span></label>
               <span id="resultCount" class="hint" aria-live="polite"></span>
+              <span class="list-modes">
+                <button id="selectModeBtn" class="btn btn-outline btn-sm" type="button">Select</button>
+                <button id="reorderModeBtn" class="btn btn-outline btn-sm" type="button">Reorder</button>
+                <button id="doneModeBtn" class="btn btn-default btn-sm" type="button" hidden>Done</button>
+              </span>
             </div>
 
             <div id="projectsState"></div>
@@ -601,7 +606,67 @@
                 <p id="formErrorSummary" class="form-summary" role="alert" hidden></p>
                 <input id="projectId" type="hidden">
 
-                <div class="dashboard-card editor-section">
+                <section class="dashboard-card editor-section" aria-labelledby="sec-basics">
+                  <header class="editor-section-head"><h3 id="sec-basics">Basics</h3><p>The name and text visitors read.</p></header>
+                <div class="field">
+                      <div class="label-row"><label class="label" for="projectTitle">Project title <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectTitle" data-max="120"></span></div>
+                      <input class="input" id="projectTitle" type="text" maxlength="140" required aria-required="true" aria-describedby="projectTitleError" autocomplete="off">
+                      <p class="field-error" id="projectTitleError" hidden></p>
+                    </div>
+                  <div class="dashboard-form-row">
+                <div class="field">
+                      <div class="label-row"><label class="label" for="projectCategory">Category <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectCategory" data-max="80"></span></div>
+                      <input class="input" id="projectCategory" type="text" maxlength="100" required aria-required="true" list="categoryOptions" aria-describedby="projectCategoryError" autocomplete="off">
+                      
+                      <p class="field-error" id="projectCategoryError" hidden></p>
+                    </div>
+                <div class="dashboard-form-row" id="workTypeRow" hidden>
+                  <div class="field">
+                      <label class="label" for="projectWorkType">Type</label>
+                      <select class="input" id="projectWorkType" aria-describedby="projectWorkTypeError">
+                        <option value="">Not classified (home page only)</option>
+                        <option value="website">Website</option>
+                        <option value="app_tool">App / Tool</option>
+                        <option value="graphic_case">Graphic design</option>
+                        <option value="ui_component">UI component</option>
+                        <option value="edited_video">Edited video</option>
+                      </select>
+                      <p class="field-error" id="projectWorkTypeError" hidden></p>
+                    </div>
+                </div>
+                  </div>
+                <div class="field">
+                    <div class="label-row"><label class="label" for="projectSummary">Description</label><span class="counter" data-count-for="projectSummary" data-max="1200"></span></div>
+                    <textarea class="input dashboard-textarea" id="projectSummary" maxlength="1500" aria-describedby="projectSummaryError"></textarea>
+                    <p class="field-error" id="projectSummaryError" hidden></p>
+                  </div>
+                  <datalist id="categoryOptions"></datalist>
+                </section>
+                <section class="dashboard-card editor-section" aria-labelledby="sec-visibility">
+                  <header class="editor-section-head"><h3 id="sec-visibility">Visibility</h3><p>Who can see this project.</p></header>
+                  <label class="dashboard-checkbox publish-toggle">
+                    <input id="projectPublished" type="checkbox" checked>
+                    <span>Published on the public portfolio</span>
+                  </label>
+                  <div class="dashboard-form-row">
+                <div class="field">
+                      <label class="label" for="projectStatus">Status</label>
+                      <select class="input" id="projectStatus">
+                        <option value="featured">Featured</option>
+                        <option value="active">Active</option>
+                        <option value="archived">Archived (hidden from the site)</option>
+                      </select>
+                    </div>
+                <div class="field">
+                      <div class="label-row"><label class="label" for="projectSlug">Slug</label><span class="counter" data-count-for="projectSlug" data-max="80"></span></div>
+                      <input class="input" id="projectSlug" type="text" maxlength="100" aria-describedby="projectSlugError projectSlugHint" autocomplete="off" spellcheck="false">
+                      <p class="hint" id="projectSlugHint">Leave blank to generate from the title.</p>
+                      <p class="field-error" id="projectSlugError" hidden></p>
+                    </div>
+                  </div>
+                </section>
+                <section class="dashboard-card editor-section" aria-labelledby="sec-cover">
+                  <header class="editor-section-head"><h3 id="sec-cover">Cover</h3><p>Shown on the project card.</p></header>
                 <div class="field" id="coverField">
                   <span class="label">Cover image or video</span>
                   <div class="image-thumb cover-drop" id="imageThumb" role="button" tabindex="0" aria-label="Choose a cover image or video">
@@ -619,46 +684,20 @@
                   <p class="hint">Images are cropped to match the card. GIFs stay animated. MP4/WebM loops (max 15 MB, upload at 4:3 recommended) are not cropped and use the cover image as their poster.</p>
                   <p id="imageFileNote" class="hint" role="status"></p>
                 </div>
-                <div class="field">
-                      <div class="label-row"><label class="label" for="projectTitle">Project title <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectTitle" data-max="120"></span></div>
-                      <input class="input" id="projectTitle" type="text" maxlength="140" required aria-required="true" aria-describedby="projectTitleError" autocomplete="off">
-                      <p class="field-error" id="projectTitleError" hidden></p>
-                    </div>
+                <div class="field image-url-field">
+                        <label class="label" for="projectImage">Or use an image link / site path</label>
+                        <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
+                        <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
+                        <p class="field-error" id="projectImageError" hidden></p>
+                      </div>
+                </section>
+                <section class="dashboard-card editor-section" aria-labelledby="sec-links">
+                  <header class="editor-section-head"><h3 id="sec-links">Links</h3><p>Where visitors can open or download it.</p></header>
                 <div class="field">
                       <label class="label" for="projectUrl">Project URL</label>
                       <input class="input" id="projectUrl" type="url" maxlength="520" placeholder="https://example.com" aria-describedby="projectUrlError" autocomplete="off">
                       <p class="field-error" id="projectUrlError" hidden></p>
                     </div>
-                <div class="field">
-                      <div class="label-row"><label class="label" for="projectCategory">Category <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectCategory" data-max="80"></span></div>
-                      <input class="input" id="projectCategory" type="text" maxlength="100" required aria-required="true" list="categoryOptions" aria-describedby="projectCategoryError" autocomplete="off">
-                      
-                      <p class="field-error" id="projectCategoryError" hidden></p>
-                    </div>
-                <datalist id="categoryOptions"></datalist>
-              </div>
-
-              <details class="dashboard-card editor-section" id="moreOptions">
-                <summary>More options</summary>
-                <div class="dashboard-form-row" id="workTypeRow" hidden>
-                  <div class="field">
-                      <label class="label" for="projectWorkType">Type</label>
-                      <select class="input" id="projectWorkType" aria-describedby="projectWorkTypeError">
-                        <option value="">Not classified (home page only)</option>
-                        <option value="website">Website</option>
-                        <option value="app_tool">App / Tool</option>
-                        <option value="graphic_case">Graphic design</option>
-                        <option value="ui_component">UI component</option>
-                        <option value="edited_video">Edited video</option>
-                      </select>
-                      <p class="field-error" id="projectWorkTypeError" hidden></p>
-                    </div>
-                </div>
-                <div class="field">
-                    <div class="label-row"><label class="label" for="projectSummary">Description</label><span class="counter" data-count-for="projectSummary" data-max="1200"></span></div>
-                    <textarea class="input dashboard-textarea" id="projectSummary" maxlength="1500" aria-describedby="projectSummaryError"></textarea>
-                    <p class="field-error" id="projectSummaryError" hidden></p>
-                  </div>
                 <div class="field">
                       <label class="label" for="projectGithub">GitHub URL</label>
                       <input class="input" id="projectGithub" type="url" maxlength="520" placeholder="https://github.com/owner/repo" aria-describedby="projectGithubError" autocomplete="off">
@@ -676,32 +715,7 @@
                       <p class="field-error" id="projectAndroidLiteUrlError" hidden></p>
                     </div>
                 </div>
-                <div class="field">
-                      <div class="label-row"><label class="label" for="projectSlug">Slug</label><span class="counter" data-count-for="projectSlug" data-max="80"></span></div>
-                      <input class="input" id="projectSlug" type="text" maxlength="100" aria-describedby="projectSlugError projectSlugHint" autocomplete="off" spellcheck="false">
-                      <p class="hint" id="projectSlugHint">Leave blank to generate from the title.</p>
-                      <p class="field-error" id="projectSlugError" hidden></p>
-                    </div>
-                <div class="field">
-                      <label class="label" for="projectStatus">Status</label>
-                      <select class="input" id="projectStatus">
-                        <option value="featured">Featured</option>
-                        <option value="active">Active</option>
-                        <option value="archived">Archived (hidden from the site)</option>
-                      </select>
-                    </div>
-                <div class="field image-url-field">
-                        <label class="label" for="projectImage">Or use an image link / site path</label>
-                        <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
-                        <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
-                        <p class="field-error" id="projectImageError" hidden></p>
-                      </div>
-              </details>
-
-              <label class="dashboard-checkbox publish-toggle">
-                <input id="projectPublished" type="checkbox" checked>
-                <span>Published on the public portfolio</span>
-              </label>
+                </section>
             </form>
 
               <section id="assetsSection" class="dashboard-card assets-section" aria-labelledby="assetsTitle" hidden>

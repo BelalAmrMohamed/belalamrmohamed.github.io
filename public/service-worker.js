@@ -1,4 +1,4 @@
-const CACHE_VERSION = "v45";
+const CACHE_VERSION = "v46";
 const CACHE_NAME = `belal-portfolio-cache-${CACHE_VERSION}`;
 const OFFLINE_URL = "/offline";
 
@@ -44,6 +44,7 @@ const filesToCache = [
   "js/site/shell.js",
   "js/site/category-page.js",
   "js/site/preview-dialog.js",
+  "js/site/work-render.js",
   "js/site/icons.js",
   "js/site/ratios.js",
   "js/testimonials.js",

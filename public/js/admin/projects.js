@@ -1,4 +1,4 @@
-// Projects tab: list, search/filter/sort, drag-and-drop + keyboard reordering,
+// Projects tab: card grid, showcase preview, search/filter/sort, select and reorder modes,
 // bulk actions, duplicate, delete and JSON export/import.
 
 import { $, $$, h, debounce, announce, downloadFile, formatDateTime } from './dom.js';
@@ -13,6 +13,7 @@ import { removeUnreferencedImages, collectAssetObjects, removeAssetObjects } fro
 import { importComponentZip } from './component-import.js';
 import { itemUrl } from '../site/item-path.js';
 import { createCoverMedia } from '../site/cover-media.js';
+import { showProject } from './showcase-preview.js';
 
 const TABLE = 'portfolio_projects';
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -97,6 +98,10 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     bulkText: $('#bulkText'),
     selectAll: $('#selectAll'),
     count: $('#resultCount'),
+    view: $('#projectsListView'),
+    selectMode: $('#selectModeBtn'),
+    reorderMode: $('#reorderModeBtn'),
+    doneMode: $('#doneModeBtn'),
     categoryOptions: $('#categoryOptions'),
   };
 
@@ -107,6 +112,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   let reorderMissing = false;
   let busy = false;
   const selected = new Set();
+  let mode = 'browse'; // browse | select | reorder
   // Each quick action: which projects it would change, and how. Used by the bulk bar and the rows.
   const ACTIONS = {
     publish: { id: 'bulkPublish', label: 'Publish', done: 'Published', applies: (p) => !p.is_published, patch: { is_published: true } },
@@ -131,7 +137,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   const currentIds = () => (hasPendingOrder() ? pendingOrder : manualIds());
   const byId = (id) => projects.find((p) => p.id === id);
   const canReorder = () =>
-    sortMode === 'manual' && !hasActiveFilters(filters) && !busy && loadState === 'ready' && !reorderMissing;
+    mode === 'reorder' && sortMode === 'manual' && !hasActiveFilters(filters) && !busy && loadState === 'ready' && !reorderMissing;
 
   function visibleProjects() {
     const base = sortMode === 'manual' ? currentIds().map(byId).filter(Boolean) : sortProjects(projects, sortMode);
@@ -232,7 +238,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     els.saveOrder.disabled = busy;
     els.undoOrder.disabled = busy;
 
-    els.bulkBar.hidden = selected.size === 0;
+    els.bulkBar.hidden = mode !== 'select' || selected.size === 0;
     els.bulkText.textContent = `${selected.size} selected`;
     for (const button of $$('button', els.bulkBar)) button.disabled = busy;
     const picked = selectedProjects();
@@ -248,17 +254,50 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     els.selectAll.checked = visible.length > 0 && visibleSelected === visible.length;
     els.selectAll.indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
     els.selectAll.disabled = !visible.length || busy;
+    els.view.dataset.mode = mode;
+    els.selectAll.closest('label').hidden = mode !== 'select';
+    els.selectMode.hidden = els.reorderMode.hidden = mode !== 'browse';
+    els.selectMode.disabled = els.reorderMode.disabled = !visible.length || busy;
+    els.reorderMode.disabled ||= reorderMissing || scoped().length < 2;
+    els.doneMode.hidden = mode === 'browse';
     els.clear.hidden = !hasActiveFilters(filters) && sortMode === 'manual';
   }
 
   function renderHint() {
-    if (reorderMissing) {
-      els.hint.textContent = 'Reordering needs the latest database migration.';
-    } else if (sortMode === 'manual' && !hasActiveFilters(filters)) {
-      els.hint.textContent = 'Drag the ⠿ handle (or focus it and use the arrow keys) to rearrange. This is the order of your public site.';
-    } else {
-      els.hint.textContent = 'Reordering is off while searching, filtering or using another sort. Choose “Site order” and clear the filters to rearrange.';
+    if (reorderMissing) els.hint.textContent = 'Reordering needs the latest database migration.';
+    else if (mode === 'reorder') els.hint.textContent = 'Drag a handle, or focus it and use the arrow keys. This is the order of your public site.';
+    else if (mode === 'select') els.hint.textContent = 'Click projects to select them.';
+    else els.hint.textContent = '';
+  }
+
+  // ---- modes ---------------------------------------------------------------------------
+  async function setMode(next) {
+    if (next === mode) return;
+    const previous = mode;
+    if (previous === 'reorder' && hasPendingOrder() && !(await confirmDiscard(['reorder']))) return;
+    mode = next;
+    pendingOrder = null;
+    selected.clear();
+    if (next === 'reorder') {
+      // The site order is only meaningful on the unfiltered list.
+      els.query.value = els.status.value = els.category.value = els.workType.value = els.published.value = '';
+      els.sort.value = 'manual';
+      syncFilters();
+    } else render();
+    const target = next !== 'browse' ? els.doneMode : previous === 'select' ? els.selectMode : els.reorderMode;
+    target.focus({ preventScroll: true });
+    announce(next === 'browse' ? `Left ${previous} mode.` : `${next === 'select' ? 'Select' : 'Reorder'} mode.`);
+  }
+
+  function toggleSelected(id, on = !selected.has(id)) {
+    if (on) selected.add(id); else selected.delete(id);
+    const item = els.list.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (item) {
+      item.classList.toggle('is-selected', on);
+      item.querySelector('.project-select input').checked = on;
+      item.querySelector('.project-open').setAttribute('aria-pressed', String(on));
     }
+    renderBars(visibleProjects());
   }
 
   function render() {
@@ -336,41 +375,48 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     const link = projectLink(project);
     const isFeatured = project.status === 'featured';
 
-    return h('li', { class: `project-item${isHidden ? ' is-hidden' : ''}`, dataset: { id: project.id } },
-      h('div', { class: 'project-select' },
-        h('input', {
-          type: 'checkbox', checked: selected.has(project.id), 'aria-label': `Select ${project.title}`,
-          onchange: (e) => {
-            if (e.target.checked) selected.add(project.id); else selected.delete(project.id);
-            renderBars(visibleProjects());
-          },
-        })),
-      h('button', {
-        class: 'drag-handle', type: 'button', dataset: { action: 'handle' },
-        'aria-label': `Reorder ${project.title}. Drag, or press the up and down arrow keys.`,
-        disabled: !reorderable,
-        onpointerdown: (e) => startDrag(e, e.currentTarget.closest('.project-item')),
-        onkeydown: (e) => handleKeys(e, project),
-      }, '⠿'),
-      thumb,
+    const isSelected = selected.has(project.id);
+    const title = mode === 'reorder'
+      ? h('strong', {}, project.title)
+      : h('button', {
+        class: 'project-open', type: 'button',
+        ...(mode === 'select' ? { 'aria-pressed': String(isSelected) } : { 'aria-haspopup': 'dialog' }),
+        onclick: (e) => (mode === 'select'
+          ? toggleSelected(project.id)
+          : showProject(project, visibleProjects(), e.currentTarget)),
+      }, project.title);
+    const meta = [scope ? null : WORK_TYPES[project.work_type], project.category].filter(Boolean).join(', ');
+
+    return h('li', { class: `project-item${isHidden ? ' is-hidden' : ''}${isSelected ? ' is-selected' : ''}`, dataset: { id: project.id, type: project.work_type || '' } },
+      h('div', { class: 'project-media' },
+        thumb,
+        mode === 'select' ? h('div', { class: 'project-select' },
+          h('input', {
+            type: 'checkbox', checked: isSelected, 'aria-label': `Select ${project.title}`,
+            onchange: (e) => toggleSelected(project.id, e.target.checked),
+          })) : null,
+        mode === 'reorder' ? h('button', {
+          class: 'drag-handle', type: 'button', dataset: { action: 'handle' },
+          'aria-label': `Reorder ${project.title}. Drag, or press the arrow keys.`,
+          disabled: !reorderable,
+          onpointerdown: (e) => startDrag(e, e.currentTarget.closest('.project-item')),
+          onkeydown: (e) => handleKeys(e, project),
+        }, '⠿') : null),
       h('div', { class: 'project-main' },
-        h('div', { class: 'project-title-row' },
-          h('strong', {}, project.title),
-          tag(project.category),
-          project.work_type ? tag(WORK_TYPES[project.work_type] || project.work_type) : null,
-          tag(
-            isFeatured ? [icon('starFilled', 'tag-ico'), 'Featured']
-              : project.status === 'archived' ? 'Archived' : 'Active',
-            `tag-${project.status}`,
-          ),
-          tag(project.is_published ? 'Published' : 'Draft', project.is_published ? 'tag-live' : 'tag-draft')),
-        h('p', { class: 'project-summary' }, project.summary || 'No description yet.'),
-        h('p', { class: 'project-date' }, `Updated ${formatDateTime(project.updated_at)}`)),
+        h('h3', { class: 'project-title' }, title),
+        meta ? h('p', { class: 'project-meta' }, meta) : null,
+        h('p', { class: 'project-state' },
+          tag(project.is_published ? 'Published' : 'Draft', project.is_published ? 'tag-live' : 'tag-draft'),
+          isFeatured ? tag([icon('starFilled', 'tag-ico'), 'Featured'], 'tag-featured') : null,
+          project.status === 'archived' ? tag('Archived', 'tag-archived') : null),
+        project.summary ? h('p', { class: 'project-summary' }, project.summary) : null),
+      mode !== 'browse' ? null :
       h('div', { class: 'project-actions' },
+        h('span', { class: 'project-date' }, `Updated ${formatDateTime(project.updated_at)}`),
+        h('button', { class: 'btn btn-outline btn-sm btn-icon', type: 'button', disabled: busy, 'aria-label': `Edit: ${project.title}`, onclick: () => editor.open(project) }, icon('edit'), 'Edit'),
         h('details', { class: 'row-menu' },
           h('summary', { class: 'btn btn-outline btn-sm btn-icon', 'aria-label': `More actions: ${project.title}` }, icon('more')),
           h('div', { class: 'row-menu-list' },
-            menuButton('Edit', 'Edit', 'edit', () => editor.open(project)),
             project.status === 'archived'
               ? quick(project, 'restore', 'Restore', 'restore', 'restore')
               : menuButton(
@@ -447,7 +493,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   }
 
   function handleKeys(event, project) {
-    const arrows = { ArrowUp: -1, ArrowDown: 1 };
+    const arrows = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
     if (event.key in arrows) {
       event.preventDefault();
       moveBy(project.id, arrows[event.key], 'handle');
@@ -473,6 +519,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     const order = [...rows];
     const rect = item.getBoundingClientRect();
     const offsetY = event.clientY - rect.top;
+    const offsetX = event.clientX - rect.left;
     const ghost = item.cloneNode(true);
     ghost.classList.add('drag-ghost');
     ghost.inert = true;
@@ -484,21 +531,24 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     order.forEach((row, i) => { row.style.order = String(i); });
 
     let pointerY = event.clientY;
+    let pointerX = event.clientX;
     let frame = 0;
     let finished = false;
 
+    // Grid: take the place of whichever card the pointer is over.
+    let lastOver = null;
     const reposition = () => {
-      const others = order.filter((row) => row !== item);
-      let at = others.length;
-      for (let i = 0; i < others.length; i += 1) {
-        const r = others[i].getBoundingClientRect();
-        if (pointerY < r.top + r.height / 2) { at = i; break; }
-      }
-      const next = [...others.slice(0, at), item, ...others.slice(at)];
-      if (!sameOrder(next, order)) {
-        order.splice(0, order.length, ...next);
-        order.forEach((row, i) => { row.style.order = String(i); });
-      }
+      const over = order.find((row) => {
+        const r = row.getBoundingClientRect();
+        return pointerX >= r.left && pointerX <= r.right && pointerY >= r.top && pointerY <= r.bottom;
+      });
+      if (over === lastOver) return;
+      lastOver = over;
+      if (!over || over === item) return;
+      const to = order.indexOf(over);
+      order.splice(order.indexOf(item), 1);
+      order.splice(to, 0, item);
+      order.forEach((row, i) => { row.style.order = String(i); });
     };
 
     const tick = () => {
@@ -511,6 +561,8 @@ export function initProjects({ editor, onUpgradeNeeded }) {
 
     const onMove = (e) => {
       pointerY = e.clientY;
+      pointerX = e.clientX;
+      ghost.style.left = `${e.clientX - offsetX}px`;
       ghost.style.top = `${e.clientY - offsetY}px`;
     };
     const finish = (commit) => {
@@ -759,6 +811,12 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     control.addEventListener('change', syncFilters);
   }
   els.clear.addEventListener('click', clearFilters);
+  els.selectMode.addEventListener('click', () => setMode('select'));
+  els.reorderMode.addEventListener('click', () => setMode('reorder'));
+  els.doneMode.addEventListener('click', () => setMode('browse'));
+  els.view.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mode !== 'browse' && !event.defaultPrevented) { event.preventDefault(); setMode('browse'); }
+  });
   els.saveOrder.addEventListener('click', saveOrder);
   els.undoOrder.addEventListener('click', undoOrder);
   els.selectAll.addEventListener('change', () => {
@@ -790,7 +848,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     if (event.key === 'Escape' && menu) { menu.open = false; menu.querySelector('summary').focus(); }
   });
   $('#bulkDelete').addEventListener('click', () => remove([...selected].map(byId).filter(Boolean)));
-  $('#bulkClear').addEventListener('click', () => { selected.clear(); render(); });
+  $('#bulkClear').addEventListener('click', () => { selected.clear(); render(); els.doneMode.focus(); });
   const presetType = () => (scope && scope !== 'none' ? scope : '');
   $('#newProjectBtn').addEventListener('click', () => editor.open(null, { workType: presetType() }));
   const zipInput = $('#zipFile');
@@ -828,6 +886,8 @@ export function initProjects({ editor, onUpgradeNeeded }) {
   const SINGULAR = { website: 'website', app_tool: 'app or tool', graphic_case: 'graphic design', ui_component: 'UI component', edited_video: 'edited video' };
   function setScope(type, label) {
     scope = type || '';
+    mode = 'browse';
+    pendingOrder = null;
     $('#zipBtn').hidden = scope !== 'ui_component';
     selected.clear();
     $('#h-projects').textContent = label || 'Works';

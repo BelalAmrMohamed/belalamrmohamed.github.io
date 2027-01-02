@@ -88,13 +88,13 @@ function build(work, variants, { onClose } = {}) {
 
 // Modal showcase. `variants` may be a promise; a spinner shows until it settles.
 // onUnavailable() runs instead when there is nothing to show.
-export function openShowcase(work, variants, { onUnavailable } = {}) {
+export function openShowcase(work, variants, { onUnavailable, container = document.body } = {}) {
   const dialog = el('dialog', 'cmp-showcase');
   dialog.setAttribute('aria-label', work.title);
   dialog.setAttribute('data-lenis-prevent', '');
   const close = () => dialog.close();
   dialog.appendChild(spinner(t('cmp.loading')));
-  document.body.appendChild(dialog);
+  container.appendChild(dialog);
   dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
   dialog.addEventListener('close', () => { frameObserver?.disconnect(); dialog.remove(); });
   // Close here: the mailto popup script in plugins.js otherwise swallows Escape.

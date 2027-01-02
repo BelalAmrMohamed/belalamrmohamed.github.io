@@ -476,7 +476,6 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
     if (!project && opts.workType && typeFieldsReady()) el('projectWorkType').value = opts.workType; // new item in a typed section
     if (!project) el('projectCategory').value = WORK_TYPES[el('projectWorkType').value] || '';
     lastDefaultCategory = el('projectCategory').value;
-    el('moreOptions').open = false;
     applyRatio();
     $('#projectId').value = project?.id || '';
     $('#formTitle').textContent = project ? 'Edit project' : 'New project';
@@ -594,7 +593,6 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
       const summary = el('formErrorSummary');
       summary.textContent = `Fix ${failing.length} field${failing.length === 1 ? '' : 's'} before saving: ${failing.map((f) => ({ title: 'title', category: 'category', summary: 'description', image_url: 'image', project_url: 'project URL', github_url: 'GitHub URL', android_url: 'Android link', android_lite_url: 'Android Lite link', status: 'status', work_type: 'type', slug: 'slug' }[f])).join(', ')}.`;
       summary.hidden = false;
-      if (el(FIELDS[failing[0]]).closest('details')) el('moreOptions').open = true;
       el(FIELDS[failing[0]]).focus();
       return;
     }

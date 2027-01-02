@@ -16,6 +16,11 @@ const WORK_COLUMNS =
 
 let clientPromise = null;
 
+// The dashboard passes its signed-in client, so drafts can be previewed.
+export function useClient(client) {
+  clientPromise = Promise.resolve(client);
+}
+
 export function getClient() {
   if (clientPromise) return clientPromise;
   const config = window.BELAL_PORTFOLIO_CONFIG || {};

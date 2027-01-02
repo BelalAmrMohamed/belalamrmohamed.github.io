@@ -454,7 +454,7 @@ export function getLang() {
   return document.documentElement.lang === 'ar' ? 'ar' : 'en';
 }
 
-export function t(key, lang = getLang()) {
+export function t(key, lang = isI18nDisabled() ? 'en' : getLang()) {
   return TRANSLATIONS[lang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
 }
 

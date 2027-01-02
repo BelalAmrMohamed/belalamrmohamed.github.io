@@ -11,6 +11,7 @@ Run `npm run map` to regenerate this file.
 
 ```text
 Belal Amr Mohamed/
+├── admin-dashboard-redesign.patch
 ├── LICENSE.txt
 ├── package-lock.json
 ├── package.json
@@ -56,7 +57,7 @@ Belal Amr Mohamed/
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [3.68 MB, 40561 LOC]
+├── public/ [3.69 MB, 40742 LOC]
 │   ├── apps-tools/ [7.74 KB, 122 LOC]
 │   │   ├── clipbook/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
@@ -68,7 +69,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [227.97 KB, 7732 LOC]
+│   ├── css/ [230.13 KB, 7737 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -115,8 +116,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [777.12 KB, 10428 LOC]
-│   │   ├── admin/ [231.13 KB, 5133 LOC]
+│   ├── js/ [784.59 KB, 10589 LOC]
+│   │   ├── admin/ [237.92 KB, 5275 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -136,6 +137,7 @@ Belal Amr Mohamed/
 │   │   │   ├── projects.js
 │   │   │   ├── settings-schema.js
 │   │   │   ├── settings.js
+│   │   │   ├── showcase-preview.js
 │   │   │   ├── sidebar.js
 │   │   │   ├── testimonials.js
 │   │   │   ├── ui.js
@@ -144,7 +146,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-poster.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [139.44 KB, 3358 LOC]
+│   │   ├── site/ [152.28 KB, 3710 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-export.js
@@ -164,7 +166,8 @@ Belal Amr Mohamed/
 │   │   │   ├── ratios.js
 │   │   │   ├── shell.js
 │   │   │   ├── showcase.js
-│   │   │   └── videos-page.js
+│   │   │   ├── videos-page.js
+│   │   │   └── work-render.js
 │   │   │
 │   │   ├── vendor/ [139.88 KB, 54 LOC]
 │   │   │   ├── gsap-3.15.1.min.js
@@ -399,13 +402,13 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 40561 |
+| `public` | 40742 |
 | `api` | 4355 |
 | `supabase` | 3482 |
+| `(root)` | 2408 |
 | `docs` | 1540 |
 | `scripts` | 1222 |
 | `tests` | 1060 |
-| `(root)` | 860 |
 | `Animated UI Components` | 609 |
 
 ### Top 10 Largest Code Files
@@ -416,30 +419,31 @@ Belal Amr Mohamed/
 | `public/src/components/ai-agent/ai-agent-chat.js` | 3004 |
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
+| `admin-dashboard-redesign.patch` | 1548 |
 | `api/_lib/mcpAdmin.js` | 1298 |
-| `public/css/admin-dashboard.css` | 1286 |
+| `public/css/admin-dashboard.css` | 1291 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/admin.html` | 1074 |
-| `public/css/vendor.css` | 872 |
-| `public/js/admin/projects.js` | 849 |
+| `public/admin.html` | 1088 |
+| `public/js/admin/projects.js` | 909 |
 
 ### Code Files
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 107 | 29298 | 1.56 MB |
+| .js | 109 | 29460 | 1.57 MB |
 | .sql | 46 | 3049 | 130.19 KB |
-| .html | 33 | 3907 | 208.62 KB |
+| .html | 33 | 3921 | 209.92 KB |
 | .mjs | 12 | 1539 | 72.69 KB |
-| .md | 10 | 2894 | 111 KB |
-| .css | 9 | 11711 | 331.21 KB |
+| .md | 10 | 2894 | 111.44 KB |
+| .css | 9 | 11716 | 333.38 KB |
 | .json | 4 | 104 | 31.61 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
+| .patch | 1 | 1548 | 75.64 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **228** | **53689** | **2.57 MB** |
+| **Total** | **231** | **55418** | **2.66 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -452,5 +456,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 6.98 KB |
 | **Total** | **39** | **1.67 MB** |
 
-**Grand Total Files:** 267  
-**Total Repository Size:** 4.24 MB
+**Grand Total Files:** 270  
+**Total Repository Size:** 4.33 MB

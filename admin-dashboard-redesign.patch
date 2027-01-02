@@ -1,0 +1,1547 @@
+diff --git a/public/admin.html b/public/admin.html
+index 126f0f275a8adaed1a4fdb10ff7bb613fe9b2acc..4422f90c0eaf5745ce0c49b232e9b377af0587b0 100644
+--- a/public/admin.html
++++ b/public/admin.html
+@@ -540,7 +540,7 @@
+               <div class="field">
+                 <label class="label" for="sortMode">Sort</label>
+                 <select class="input" id="sortMode">
+-                  <option value="manual">Site order (drag to rearrange)</option>
++                  <option value="manual">Site order</option>
+                   <option value="newest">Newest first</option>
+                   <option value="oldest">Oldest first</option>
+                   <option value="updated">Recently updated</option>
+@@ -577,6 +577,11 @@
+             <div class="list-head">
+               <label class="dashboard-checkbox"><input id="selectAll" type="checkbox"><span>Select all shown</span></label>
+               <span id="resultCount" class="hint" aria-live="polite"></span>
++              <span class="list-modes">
++                <button id="selectModeBtn" class="btn btn-outline btn-sm" type="button">Select</button>
++                <button id="reorderModeBtn" class="btn btn-outline btn-sm" type="button">Reorder</button>
++                <button id="doneModeBtn" class="btn btn-default btn-sm" type="button" hidden>Done</button>
++              </span>
+             </div>
+ 
+             <div id="projectsState"></div>
+@@ -601,45 +606,20 @@
+                 <p id="formErrorSummary" class="form-summary" role="alert" hidden></p>
+                 <input id="projectId" type="hidden">
+ 
+-                <div class="dashboard-card editor-section">
+-                <div class="field" id="coverField">
+-                  <span class="label">Cover image or video</span>
+-                  <div class="image-thumb cover-drop" id="imageThumb" role="button" tabindex="0" aria-label="Choose a cover image or video">
+-                    <img id="imagePreview" alt="Selected cover" hidden>
+-                    <video id="videoPreview" muted loop playsinline aria-label="Selected cover video" hidden></video>
+-                    <span id="imagePlaceholder">Drop an image, GIF, or MP4/WebM here, or click to choose</span>
+-                  </div>
+-                  <div class="image-buttons">
+-                    <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload cover</button>
+-                    <button id="recropBtn" class="btn btn-outline btn-sm" type="button" hidden>Re-crop</button>
+-                    <button id="removeImageBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove image</button>
+-                    <button id="removeCoverVideoBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove video</button>
+-                    <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm" hidden>
+-                  </div>
+-                  <p class="hint">Images are cropped to match the card. GIFs stay animated. MP4/WebM loops (max 15 MB, upload at 4:3 recommended) are not cropped and use the cover image as their poster.</p>
+-                  <p id="imageFileNote" class="hint" role="status"></p>
+-                </div>
++                <section class="dashboard-card editor-section" aria-labelledby="sec-basics">
++                  <header class="editor-section-head"><h3 id="sec-basics">Basics</h3><p>The name and text visitors read.</p></header>
+                 <div class="field">
+                       <div class="label-row"><label class="label" for="projectTitle">Project title <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectTitle" data-max="120"></span></div>
+                       <input class="input" id="projectTitle" type="text" maxlength="140" required aria-required="true" aria-describedby="projectTitleError" autocomplete="off">
+                       <p class="field-error" id="projectTitleError" hidden></p>
+                     </div>
+-                <div class="field">
+-                      <label class="label" for="projectUrl">Project URL</label>
+-                      <input class="input" id="projectUrl" type="url" maxlength="520" placeholder="https://example.com" aria-describedby="projectUrlError" autocomplete="off">
+-                      <p class="field-error" id="projectUrlError" hidden></p>
+-                    </div>
++                  <div class="dashboard-form-row">
+                 <div class="field">
+                       <div class="label-row"><label class="label" for="projectCategory">Category <span class="req" aria-hidden="true">*</span></label><span class="counter" data-count-for="projectCategory" data-max="80"></span></div>
+                       <input class="input" id="projectCategory" type="text" maxlength="100" required aria-required="true" list="categoryOptions" aria-describedby="projectCategoryError" autocomplete="off">
+                       
+                       <p class="field-error" id="projectCategoryError" hidden></p>
+                     </div>
+-                <datalist id="categoryOptions"></datalist>
+-              </div>
+-
+-              <details class="dashboard-card editor-section" id="moreOptions">
+-                <summary>More options</summary>
+                 <div class="dashboard-form-row" id="workTypeRow" hidden>
+                   <div class="field">
+                       <label class="label" for="projectWorkType">Type</label>
+@@ -654,11 +634,70 @@
+                       <p class="field-error" id="projectWorkTypeError" hidden></p>
+                     </div>
+                 </div>
++                  </div>
+                 <div class="field">
+                     <div class="label-row"><label class="label" for="projectSummary">Description</label><span class="counter" data-count-for="projectSummary" data-max="1200"></span></div>
+                     <textarea class="input dashboard-textarea" id="projectSummary" maxlength="1500" aria-describedby="projectSummaryError"></textarea>
+                     <p class="field-error" id="projectSummaryError" hidden></p>
+                   </div>
++                  <datalist id="categoryOptions"></datalist>
++                </section>
++                <section class="dashboard-card editor-section" aria-labelledby="sec-visibility">
++                  <header class="editor-section-head"><h3 id="sec-visibility">Visibility</h3><p>Who can see this project.</p></header>
++                  <label class="dashboard-checkbox publish-toggle">
++                    <input id="projectPublished" type="checkbox" checked>
++                    <span>Published on the public portfolio</span>
++                  </label>
++                  <div class="dashboard-form-row">
++                <div class="field">
++                      <label class="label" for="projectStatus">Status</label>
++                      <select class="input" id="projectStatus">
++                        <option value="featured">Featured</option>
++                        <option value="active">Active</option>
++                        <option value="archived">Archived (hidden from the site)</option>
++                      </select>
++                    </div>
++                <div class="field">
++                      <div class="label-row"><label class="label" for="projectSlug">Slug</label><span class="counter" data-count-for="projectSlug" data-max="80"></span></div>
++                      <input class="input" id="projectSlug" type="text" maxlength="100" aria-describedby="projectSlugError projectSlugHint" autocomplete="off" spellcheck="false">
++                      <p class="hint" id="projectSlugHint">Leave blank to generate from the title.</p>
++                      <p class="field-error" id="projectSlugError" hidden></p>
++                    </div>
++                  </div>
++                </section>
++                <section class="dashboard-card editor-section" aria-labelledby="sec-cover">
++                  <header class="editor-section-head"><h3 id="sec-cover">Cover</h3><p>Shown on the project card.</p></header>
++                <div class="field" id="coverField">
++                  <span class="label">Cover image or video</span>
++                  <div class="image-thumb cover-drop" id="imageThumb" role="button" tabindex="0" aria-label="Choose a cover image or video">
++                    <img id="imagePreview" alt="Selected cover" hidden>
++                    <video id="videoPreview" muted loop playsinline aria-label="Selected cover video" hidden></video>
++                    <span id="imagePlaceholder">Drop an image, GIF, or MP4/WebM here, or click to choose</span>
++                  </div>
++                  <div class="image-buttons">
++                    <button id="uploadBtn" class="btn btn-outline btn-sm" type="button">Upload cover</button>
++                    <button id="recropBtn" class="btn btn-outline btn-sm" type="button" hidden>Re-crop</button>
++                    <button id="removeImageBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove image</button>
++                    <button id="removeCoverVideoBtn" class="btn btn-outline btn-sm btn-danger-outline" type="button" hidden>Remove video</button>
++                    <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,video/mp4,video/webm" hidden>
++                  </div>
++                  <p class="hint">Images are cropped to match the card. GIFs stay animated. MP4/WebM loops (max 15 MB, upload at 4:3 recommended) are not cropped and use the cover image as their poster.</p>
++                  <p id="imageFileNote" class="hint" role="status"></p>
++                </div>
++                <div class="field image-url-field">
++                        <label class="label" for="projectImage">Or use an image link / site path</label>
++                        <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
++                        <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
++                        <p class="field-error" id="projectImageError" hidden></p>
++                      </div>
++                </section>
++                <section class="dashboard-card editor-section" aria-labelledby="sec-links">
++                  <header class="editor-section-head"><h3 id="sec-links">Links</h3><p>Where visitors can open or download it.</p></header>
++                <div class="field">
++                      <label class="label" for="projectUrl">Project URL</label>
++                      <input class="input" id="projectUrl" type="url" maxlength="520" placeholder="https://example.com" aria-describedby="projectUrlError" autocomplete="off">
++                      <p class="field-error" id="projectUrlError" hidden></p>
++                    </div>
+                 <div class="field">
+                       <label class="label" for="projectGithub">GitHub URL</label>
+                       <input class="input" id="projectGithub" type="url" maxlength="520" placeholder="https://github.com/owner/repo" aria-describedby="projectGithubError" autocomplete="off">
+@@ -676,32 +715,7 @@
+                       <p class="field-error" id="projectAndroidLiteUrlError" hidden></p>
+                     </div>
+                 </div>
+-                <div class="field">
+-                      <div class="label-row"><label class="label" for="projectSlug">Slug</label><span class="counter" data-count-for="projectSlug" data-max="80"></span></div>
+-                      <input class="input" id="projectSlug" type="text" maxlength="100" aria-describedby="projectSlugError projectSlugHint" autocomplete="off" spellcheck="false">
+-                      <p class="hint" id="projectSlugHint">Leave blank to generate from the title.</p>
+-                      <p class="field-error" id="projectSlugError" hidden></p>
+-                    </div>
+-                <div class="field">
+-                      <label class="label" for="projectStatus">Status</label>
+-                      <select class="input" id="projectStatus">
+-                        <option value="featured">Featured</option>
+-                        <option value="active">Active</option>
+-                        <option value="archived">Archived (hidden from the site)</option>
+-                      </select>
+-                    </div>
+-                <div class="field image-url-field">
+-                        <label class="label" for="projectImage">Or use an image link / site path</label>
+-                        <input class="input" id="projectImage" type="text" maxlength="520" placeholder="https://… or images/portfolio/project.jpg" aria-describedby="imageHelp projectImageError" autocomplete="off">
+-                        <p id="imageHelp" class="hint">JPEG, PNG, WebP, GIF or AVIF, up to 5&nbsp;MB. An uploaded file is stored when you save.</p>
+-                        <p class="field-error" id="projectImageError" hidden></p>
+-                      </div>
+-              </details>
+-
+-              <label class="dashboard-checkbox publish-toggle">
+-                <input id="projectPublished" type="checkbox" checked>
+-                <span>Published on the public portfolio</span>
+-              </label>
++                </section>
+             </form>
+ 
+               <section id="assetsSection" class="dashboard-card assets-section" aria-labelledby="assetsTitle" hidden>
+diff --git a/public/css/admin-dashboard.css b/public/css/admin-dashboard.css
+index c36389481e56e43936fbcb1d0229d05ac6452ae5..afde1c1aea8edf22ac40c916044a4834bb47eac4 100644
+--- a/public/css/admin-dashboard.css
++++ b/public/css/admin-dashboard.css
+@@ -370,51 +370,41 @@ textarea.input { height: auto; min-height: 6.5rem; resize: vertical; line-height
+   accent-color: var(--accent-yellow); width: 1.1rem; height: 1.1rem; cursor: pointer;
+ }
+ 
+-/* ---------- Projects List ---------- */
+-.project-list { display: grid; gap: 0.75rem; list-style: none; margin: 0; padding: 0; }
+-.project-item {
+-  display: grid;
+-  grid-template-columns: auto auto 4.5rem minmax(0, 1fr) auto;
+-  align-items: center; gap: 1rem;
+-  padding: 0.9rem 1.15rem; border: 1px solid var(--border); border-radius: var(--radius);
+-  background: var(--card);
+-  transition: all 160ms cubic-bezier(0.16, 1, 0.3, 1);
+-}
+-.project-item:hover {
+-  border-color: rgba(255, 255, 255, 0.16);
+-  background: #16171b;
+-  transform: translateY(-1px);
+-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+-}
+-.project-item.is-hidden {
+-  opacity: 0.75; background: #0f1013;
+-}
+-.project-item.is-hidden .project-thumb { opacity: 0.55; }
+-
++/* ---------- Projects List: thumbnail-first cards ---------- */
++.list-modes { display: flex; gap: 0.5rem; margin-inline-start: auto; }
++.list-head { flex-wrap: wrap; justify-content: flex-start; min-height: 2.1rem; }
++[data-mode="reorder"] .toolbar { display: none; }
++#reorderHint:empty { display: none; }
++.project-list {
++  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
++  gap: 1.75rem 1.25rem; list-style: none; margin: 0; padding: 0;
++}
++.project-list > .skeleton-row { grid-column: 1 / -1; }
++.project-item { position: relative; display: flex; flex-direction: column; gap: 0.7rem; min-width: 0; }
++.project-media {
++  position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--radius);
++  border: 1px solid var(--border); background: var(--card);
++}
++.project-item:hover .project-media { border-color: rgba(255, 255, 255, 0.25); }
++.project-item.is-selected .project-media { border-color: var(--accent-yellow); box-shadow: 0 0 0 2px var(--accent-yellow); }
++.project-item.is-hidden .project-thumb { opacity: 0.5; }
++.project-thumb { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
++.project-item[data-type="graphic_case"] :is(img.project-thumb, .project-thumb img, .project-thumb video) { object-fit: contain; object-position: center; }
++.project-select { position: absolute; top: 0.6rem; left: 0.6rem; z-index: 3; display: flex; padding: 0.35rem; border-radius: 6px; background: rgba(0, 0, 0, 0.75); }
++.project-select input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--accent-yellow); cursor: pointer; }
+ .drag-handle {
+-  width: 2.2rem; height: 2.5rem; border-radius: calc(var(--radius) - 2px);
+-  font-size: 1.25rem; line-height: 1; color: var(--muted-foreground);
+-  display: inline-flex; align-items: center; justify-content: center;
+-  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+-  background: transparent; border: 1px solid transparent;
+-  transition: all 150ms ease;
+-}
+-.drag-handle:hover:not(:disabled) {
+-  background: var(--accent); color: var(--accent-yellow);
+-  border-color: rgba(234, 190, 124, 0.2);
+-}
+-.drag-handle:disabled { opacity: 0.25; cursor: not-allowed; }
+-.drag-handle:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring); }
+-
+-.project-thumb {
+-  width: 4.5rem; height: 3.4rem; border-radius: calc(var(--radius) - 2px);
+-  object-fit: cover; border: 1px solid var(--border); background: #1a1c20;
+-}
++  position: absolute; top: 0.6rem; left: 0.6rem; z-index: 3; width: 2.75rem; height: 2.75rem;
++  display: inline-flex; align-items: center; justify-content: center; border-radius: 8px;
++  border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.75); color: #fff;
++  font-size: 1.3rem; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
++}
++.drag-handle:hover:not(:disabled) { color: var(--accent-yellow); }
++.drag-handle:disabled { opacity: 0.3; cursor: not-allowed; }
++.drag-handle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+ .cover-media-wrap {
+   position: relative; display: block; overflow: hidden;
+   width: 100%; height: 100%;
+ }
+-.cover-media-wrap.project-thumb { width: 4.5rem; height: 3.4rem; }
+ .cover-media-video { width: 100%; height: 100%; object-fit: cover; display: block; }
+ .cover-media-play {
+   position: absolute; right: 0.25rem; bottom: 0.25rem; z-index: 2;
+@@ -430,10 +420,14 @@ textarea.input { height: auto; min-height: 6.5rem; resize: vertical; line-height
+   font-size: 1.25rem;
+ }
+ 
+-.project-main { min-width: 0; display: grid; gap: 0.3rem; }
+-.project-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+-.project-title-row strong { font-size: 0.98rem; font-weight: 600; color: #ffffff; overflow-wrap: anywhere; }
+-
++.project-main { min-width: 0; display: grid; gap: 0.3rem; align-content: start; flex: 1; overflow-wrap: anywhere; }
++.project-title { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.35; color: #fff; }
++.project-open { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
++.project-open::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius); }
++.project-open:focus-visible { outline: none; }
++.project-open:focus-visible::after { outline: 2px solid var(--ring); outline-offset: 4px; }
++.project-meta { margin: 0; font-size: 0.82rem; color: var(--muted-foreground); }
++.project-state { margin: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+ .project-tag {
+   display: inline-flex; align-items: center; gap: 0.25rem;
+   padding: 0.12rem 0.55rem; border: 1px solid var(--border); border-radius: 99rem;
+@@ -458,15 +452,14 @@ textarea.input { height: auto; min-height: 6.5rem; resize: vertical; line-height
+ 
+ .project-summary {
+   margin: 0; color: var(--muted-foreground); font-size: 0.85rem; line-height: 1.45;
+-  overflow-wrap: anywhere;
+   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+ }
+-.project-date { margin: 0; font-size: 0.75rem; color: #71717a; }
++.project-date { margin-inline-end: auto; font-size: 0.75rem; color: #8b8b94; }
++.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
++.project-actions > :not(.project-date) { position: relative; z-index: 2; }
++.project-actions > .row-menu[open] { z-index: 6; }
+ 
+-.project-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.4rem; }
+-
+-
+-.drag-placeholder { opacity: 0.35; border: 2px dashed var(--accent-yellow) !important; background: var(--accent-yellow-dim) !important; }
++.drag-placeholder { opacity: 0.35; outline: 2px dashed var(--accent-yellow); outline-offset: 4px; border-radius: var(--radius); }
+ .drag-ghost {
+   position: fixed; z-index: 200; margin: 0; pointer-events: none; opacity: 0.96;
+   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+@@ -785,11 +778,6 @@ form.modal-body .modal-actions { padding: 0.75rem 0 0.5rem; }
+ }
+ 
+ @media (max-width: 700px) {
+-  .project-item {
+-    grid-template-columns: auto auto 4.5rem minmax(0, 1fr);
+-  }
+-  .project-main, .project-actions { grid-column: 1 / -1; }
+-  .project-actions { justify-content: flex-start; padding-top: 0.35rem; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+   .image-box { grid-template-columns: 1fr; }
+ }
+ 
+@@ -1068,15 +1056,15 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
+   .dashboard-page .main-nav a:hover, .dashboard-page .main-nav .nav-trigger:hover,
+   .dashboard-page .main-nav .is-open > .nav-trigger { color: var(--foreground); background: var(--accent); }
+   .dashboard-page .main-nav .home-link { font-family: var(--font-serif); font-size: 1.25rem; color: var(--foreground); }
+-  .dashboard-page .main-nav .has-menu { position: relative; }
+   .dashboard-page .main-nav .nav-panel {
+-    right: auto; width: 16rem; top: calc(100% + 6px); grid-template-columns: 1fr; padding: 4px;
+-    background: var(--card-elevated); border: 1px solid var(--border); border-radius: var(--radius);
+-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
++    top: 100%; gap: 0; background: var(--card-elevated); border: 1px solid var(--border);
++    border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+   }
+-  .dashboard-page .main-nav .nav-panel a { padding: 0.45rem 0.65rem; line-height: 1.35; border: 0; }
+-  .dashboard-page .main-nav .nav-panel strong { font-size: 0.875rem; font-weight: 500; }
+-  .dashboard-page .main-nav .nav-panel small { margin: 0; font-size: 0.75rem; }
++  .dashboard-page .main-nav .nav-panel a { padding: 0.9rem 1rem 1rem; line-height: 1.4; border-radius: 0; border-right: 1px solid var(--border); }
++  .dashboard-page .main-nav .nav-panel a:last-child { border-right: 0; }
++  .dashboard-page .main-nav .nav-panel strong { font-size: 0.9rem; font-weight: 500; color: var(--foreground); }
++  .dashboard-page .main-nav .nav-panel a:hover strong { color: var(--accent-yellow); }
++  .dashboard-page .main-nav .nav-panel small { margin-top: 0.2rem; font-size: 0.75rem; }
+   .main-nav li.nav-account { margin-left: auto; min-width: 0; }
+   .nav-account .dashboard-account { flex-wrap: nowrap; gap: 0.5rem; }
+   .nav-account .account-email { max-width: min(20rem, 30vw); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; }
+@@ -1221,7 +1209,6 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
+ @media (max-width: 700px) {
+   .row-menu > summary.btn-sm { height: 1.85rem; padding: 0.2rem 0.45rem; }
+   .row-menu-list {
+-    right: auto; left: 0;
+     min-width: 9.75rem; max-width: calc(100vw - 2rem);
+     padding: 0.25rem;
+   }
+@@ -1232,7 +1219,7 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
+   }
+   .row-menu-list .btn-ico { width: 14px; height: 14px; }
+ }
+-.project-item:has(.row-menu[open]) { position: relative; z-index: 5; }
++.project-item:has(.row-menu[open]) { z-index: 5; }
+ 
+ /* ---- Component formats editor ---- */
+ .cmp-admin-format { border: 1px solid var(--border); border-radius: 10px; margin-top: 1rem; min-width: 0; }
+@@ -1283,3 +1270,21 @@ html { scrollbar-width: thin; scrollbar-color: #2e3036 transparent; scroll-paddi
+ @media (prefers-reduced-motion: reduce) {
+   .upload-steps li::before, .upload-modal h2 { animation: none !important; }
+ }
++
++/* ---------- Project editor: labelled sections, nothing folded away ---------- */
++.editor-section { gap: 1.1rem; padding: 1.5rem; box-shadow: none; }
++.editor-section > * + * { margin-top: 0; }
++.editor-section .field { display: grid; gap: 0.4rem; align-content: start; min-width: 0; }
++.editor-section .label-row, .editor-section .hint, .editor-section .field-error { margin: 0; }
++.editor-section-head { padding-bottom: 0.9rem; border-bottom: 1px solid var(--border); }
++.editor-section-head h3 { margin: 0; font-size: 1.15rem; font-weight: 650; color: #fff; }
++.editor-section-head p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted-foreground); }
++.editor-section .label { font-size: 0.9rem; color: #fff; }
++.editor-section .hint { font-size: 0.82rem; color: #b4b4bd; }
++.editor-section .input { min-height: 2.75rem; }
++.editor-section .publish-toggle { min-height: 3rem; font-size: 0.95rem; color: #fff; }
++.editor-section .publish-toggle:has(input:checked) { border-color: rgba(74, 222, 128, 0.45); background: var(--success-bg); }
++.editor-section .cover-drop { max-width: none; }
++#workTypeRow { grid-template-columns: minmax(0, 1fr); }
++.editor-section .dashboard-form-row > .field:has(+ [hidden]) { grid-column: 1 / -1; }
++@media (max-width: 600px) { .editor-section { padding: 1rem; } }
+diff --git a/public/js/admin/project-editor.js b/public/js/admin/project-editor.js
+index 2b7a3bbcabcca18a0ba54b55abdbf564d3494625..aadbab05000a131bd9fa30a05cea8ce3a776efa2 100644
+--- a/public/js/admin/project-editor.js
++++ b/public/js/admin/project-editor.js
+@@ -476,7 +476,6 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
+     if (!project && opts.workType && typeFieldsReady()) el('projectWorkType').value = opts.workType; // new item in a typed section
+     if (!project) el('projectCategory').value = WORK_TYPES[el('projectWorkType').value] || '';
+     lastDefaultCategory = el('projectCategory').value;
+-    el('moreOptions').open = false;
+     applyRatio();
+     $('#projectId').value = project?.id || '';
+     $('#formTitle').textContent = project ? 'Edit project' : 'New project';
+@@ -594,7 +593,6 @@ export function initEditor({ getProjects, onSaved, showList, showEditor }) {
+       const summary = el('formErrorSummary');
+       summary.textContent = `Fix ${failing.length} field${failing.length === 1 ? '' : 's'} before saving: ${failing.map((f) => ({ title: 'title', category: 'category', summary: 'description', image_url: 'image', project_url: 'project URL', github_url: 'GitHub URL', android_url: 'Android link', android_lite_url: 'Android Lite link', status: 'status', work_type: 'type', slug: 'slug' }[f])).join(', ')}.`;
+       summary.hidden = false;
+-      if (el(FIELDS[failing[0]]).closest('details')) el('moreOptions').open = true;
+       el(FIELDS[failing[0]]).focus();
+       return;
+     }
+diff --git a/public/js/admin/projects.js b/public/js/admin/projects.js
+index 814bc821e72ec33ac8a9a32df7d02a9b997dcaed..34bed8d5bc32a9fb6bec136c36105b950bbfa8dd 100644
+--- a/public/js/admin/projects.js
++++ b/public/js/admin/projects.js
+@@ -1,4 +1,4 @@
+-// Projects tab: list, search/filter/sort, drag-and-drop + keyboard reordering,
++// Projects tab: card grid, showcase preview, search/filter/sort, select and reorder modes,
+ // bulk actions, duplicate, delete and JSON export/import.
+ 
+ import { $, $$, h, debounce, announce, downloadFile, formatDateTime } from './dom.js';
+@@ -13,6 +13,7 @@ import { removeUnreferencedImages, collectAssetObjects, removeAssetObjects } fro
+ import { importComponentZip } from './component-import.js';
+ import { itemUrl } from '../site/item-path.js';
+ import { createCoverMedia } from '../site/cover-media.js';
++import { showProject } from './showcase-preview.js';
+ 
+ const TABLE = 'portfolio_projects';
+ const SVG_NS = 'http://www.w3.org/2000/svg';
+@@ -97,6 +98,10 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+     bulkText: $('#bulkText'),
+     selectAll: $('#selectAll'),
+     count: $('#resultCount'),
++    view: $('#projectsListView'),
++    selectMode: $('#selectModeBtn'),
++    reorderMode: $('#reorderModeBtn'),
++    doneMode: $('#doneModeBtn'),
+     categoryOptions: $('#categoryOptions'),
+   };
+ 
+@@ -107,6 +112,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+   let reorderMissing = false;
+   let busy = false;
+   const selected = new Set();
++  let mode = 'browse'; // browse | select | reorder
+   // Each quick action: which projects it would change, and how. Used by the bulk bar and the rows.
+   const ACTIONS = {
+     publish: { id: 'bulkPublish', label: 'Publish', done: 'Published', applies: (p) => !p.is_published, patch: { is_published: true } },
+@@ -131,7 +137,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+   const currentIds = () => (hasPendingOrder() ? pendingOrder : manualIds());
+   const byId = (id) => projects.find((p) => p.id === id);
+   const canReorder = () =>
+-    sortMode === 'manual' && !hasActiveFilters(filters) && !busy && loadState === 'ready' && !reorderMissing;
++    mode === 'reorder' && sortMode === 'manual' && !hasActiveFilters(filters) && !busy && loadState === 'ready' && !reorderMissing;
+ 
+   function visibleProjects() {
+     const base = sortMode === 'manual' ? currentIds().map(byId).filter(Boolean) : sortProjects(projects, sortMode);
+@@ -232,7 +238,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+     els.saveOrder.disabled = busy;
+     els.undoOrder.disabled = busy;
+ 
+-    els.bulkBar.hidden = selected.size === 0;
++    els.bulkBar.hidden = mode !== 'select' || selected.size === 0;
+     els.bulkText.textContent = `${selected.size} selected`;
+     for (const button of $$('button', els.bulkBar)) button.disabled = busy;
+     const picked = selectedProjects();
+@@ -248,17 +254,50 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+     els.selectAll.checked = visible.length > 0 && visibleSelected === visible.length;
+     els.selectAll.indeterminate = visibleSelected > 0 && visibleSelected < visible.length;
+     els.selectAll.disabled = !visible.length || busy;
++    els.view.dataset.mode = mode;
++    els.selectAll.closest('label').hidden = mode !== 'select';
++    els.selectMode.hidden = els.reorderMode.hidden = mode !== 'browse';
++    els.selectMode.disabled = els.reorderMode.disabled = !visible.length || busy;
++    els.reorderMode.disabled ||= reorderMissing || scoped().length < 2;
++    els.doneMode.hidden = mode === 'browse';
+     els.clear.hidden = !hasActiveFilters(filters) && sortMode === 'manual';
+   }
+ 
+   function renderHint() {
+-    if (reorderMissing) {
+-      els.hint.textContent = 'Reordering needs the latest database migration.';
+-    } else if (sortMode === 'manual' && !hasActiveFilters(filters)) {
+-      els.hint.textContent = 'Drag the ⠿ handle (or focus it and use the arrow keys) to rearrange. This is the order of your public site.';
+-    } else {
+-      els.hint.textContent = 'Reordering is off while searching, filtering or using another sort. Choose “Site order” and clear the filters to rearrange.';
++    if (reorderMissing) els.hint.textContent = 'Reordering needs the latest database migration.';
++    else if (mode === 'reorder') els.hint.textContent = 'Drag a handle, or focus it and use the arrow keys. This is the order of your public site.';
++    else if (mode === 'select') els.hint.textContent = 'Click projects to select them.';
++    else els.hint.textContent = '';
++  }
++
++  // ---- modes ---------------------------------------------------------------------------
++  async function setMode(next) {
++    if (next === mode) return;
++    const previous = mode;
++    if (previous === 'reorder' && hasPendingOrder() && !(await confirmDiscard(['reorder']))) return;
++    mode = next;
++    pendingOrder = null;
++    selected.clear();
++    if (next === 'reorder') {
++      // The site order is only meaningful on the unfiltered list.
++      els.query.value = els.status.value = els.category.value = els.workType.value = els.published.value = '';
++      els.sort.value = 'manual';
++      syncFilters();
++    } else render();
++    const target = next !== 'browse' ? els.doneMode : previous === 'select' ? els.selectMode : els.reorderMode;
++    target.focus({ preventScroll: true });
++    announce(next === 'browse' ? `Left ${previous} mode.` : `${next === 'select' ? 'Select' : 'Reorder'} mode.`);
++  }
++
++  function toggleSelected(id, on = !selected.has(id)) {
++    if (on) selected.add(id); else selected.delete(id);
++    const item = els.list.querySelector(`[data-id="${CSS.escape(id)}"]`);
++    if (item) {
++      item.classList.toggle('is-selected', on);
++      item.querySelector('.project-select input').checked = on;
++      item.querySelector('.project-open').setAttribute('aria-pressed', String(on));
+     }
++    renderBars(visibleProjects());
+   }
+ 
+   function render() {
+@@ -336,41 +375,48 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+     const link = projectLink(project);
+     const isFeatured = project.status === 'featured';
+ 
+-    return h('li', { class: `project-item${isHidden ? ' is-hidden' : ''}`, dataset: { id: project.id } },
+-      h('div', { class: 'project-select' },
+-        h('input', {
+-          type: 'checkbox', checked: selected.has(project.id), 'aria-label': `Select ${project.title}`,
+-          onchange: (e) => {
+-            if (e.target.checked) selected.add(project.id); else selected.delete(project.id);
+-            renderBars(visibleProjects());
+-          },
+-        })),
+-      h('button', {
+-        class: 'drag-handle', type: 'button', dataset: { action: 'handle' },
+-        'aria-label': `Reorder ${project.title}. Drag, or press the up and down arrow keys.`,
+-        disabled: !reorderable,
+-        onpointerdown: (e) => startDrag(e, e.currentTarget.closest('.project-item')),
+-        onkeydown: (e) => handleKeys(e, project),
+-      }, '⠿'),
+-      thumb,
++    const isSelected = selected.has(project.id);
++    const title = mode === 'reorder'
++      ? h('strong', {}, project.title)
++      : h('button', {
++        class: 'project-open', type: 'button',
++        ...(mode === 'select' ? { 'aria-pressed': String(isSelected) } : { 'aria-haspopup': 'dialog' }),
++        onclick: (e) => (mode === 'select'
++          ? toggleSelected(project.id)
++          : showProject(project, visibleProjects(), e.currentTarget)),
++      }, project.title);
++    const meta = [scope ? null : WORK_TYPES[project.work_type], project.category].filter(Boolean).join(', ');
++
++    return h('li', { class: `project-item${isHidden ? ' is-hidden' : ''}${isSelected ? ' is-selected' : ''}`, dataset: { id: project.id, type: project.work_type || '' } },
++      h('div', { class: 'project-media' },
++        thumb,
++        mode === 'select' ? h('div', { class: 'project-select' },
++          h('input', {
++            type: 'checkbox', checked: isSelected, 'aria-label': `Select ${project.title}`,
++            onchange: (e) => toggleSelected(project.id, e.target.checked),
++          })) : null,
++        mode === 'reorder' ? h('button', {
++          class: 'drag-handle', type: 'button', dataset: { action: 'handle' },
++          'aria-label': `Reorder ${project.title}. Drag, or press the arrow keys.`,
++          disabled: !reorderable,
++          onpointerdown: (e) => startDrag(e, e.currentTarget.closest('.project-item')),
++          onkeydown: (e) => handleKeys(e, project),
++        }, '⠿') : null),
+       h('div', { class: 'project-main' },
+-        h('div', { class: 'project-title-row' },
+-          h('strong', {}, project.title),
+-          tag(project.category),
+-          project.work_type ? tag(WORK_TYPES[project.work_type] || project.work_type) : null,
+-          tag(
+-            isFeatured ? [icon('starFilled', 'tag-ico'), 'Featured']
+-              : project.status === 'archived' ? 'Archived' : 'Active',
+-            `tag-${project.status}`,
+-          ),
+-          tag(project.is_published ? 'Published' : 'Draft', project.is_published ? 'tag-live' : 'tag-draft')),
+-        h('p', { class: 'project-summary' }, project.summary || 'No description yet.'),
+-        h('p', { class: 'project-date' }, `Updated ${formatDateTime(project.updated_at)}`)),
++        h('h3', { class: 'project-title' }, title),
++        meta ? h('p', { class: 'project-meta' }, meta) : null,
++        h('p', { class: 'project-state' },
++          tag(project.is_published ? 'Published' : 'Draft', project.is_published ? 'tag-live' : 'tag-draft'),
++          isFeatured ? tag([icon('starFilled', 'tag-ico'), 'Featured'], 'tag-featured') : null,
++          project.status === 'archived' ? tag('Archived', 'tag-archived') : null),
++        project.summary ? h('p', { class: 'project-summary' }, project.summary) : null),
++      mode !== 'browse' ? null :
+       h('div', { class: 'project-actions' },
++        h('span', { class: 'project-date' }, `Updated ${formatDateTime(project.updated_at)}`),
++        h('button', { class: 'btn btn-outline btn-sm btn-icon', type: 'button', disabled: busy, 'aria-label': `Edit: ${project.title}`, onclick: () => editor.open(project) }, icon('edit'), 'Edit'),
+         h('details', { class: 'row-menu' },
+           h('summary', { class: 'btn btn-outline btn-sm btn-icon', 'aria-label': `More actions: ${project.title}` }, icon('more')),
+           h('div', { class: 'row-menu-list' },
+-            menuButton('Edit', 'Edit', 'edit', () => editor.open(project)),
+             project.status === 'archived'
+               ? quick(project, 'restore', 'Restore', 'restore', 'restore')
+               : menuButton(
+@@ -447,7 +493,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+   }
+ 
+   function handleKeys(event, project) {
+-    const arrows = { ArrowUp: -1, ArrowDown: 1 };
++    const arrows = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
+     if (event.key in arrows) {
+       event.preventDefault();
+       moveBy(project.id, arrows[event.key], 'handle');
+@@ -473,6 +519,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+     const order = [...rows];
+     const rect = item.getBoundingClientRect();
+     const offsetY = event.clientY - rect.top;
++    const offsetX = event.clientX - rect.left;
+     const ghost = item.cloneNode(true);
+     ghost.classList.add('drag-ghost');
+     ghost.inert = true;
+@@ -484,21 +531,24 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+     order.forEach((row, i) => { row.style.order = String(i); });
+ 
+     let pointerY = event.clientY;
++    let pointerX = event.clientX;
+     let frame = 0;
+     let finished = false;
+ 
++    // Grid: take the place of whichever card the pointer is over.
++    let lastOver = null;
+     const reposition = () => {
+-      const others = order.filter((row) => row !== item);
+-      let at = others.length;
+-      for (let i = 0; i < others.length; i += 1) {
+-        const r = others[i].getBoundingClientRect();
+-        if (pointerY < r.top + r.height / 2) { at = i; break; }
+-      }
+-      const next = [...others.slice(0, at), item, ...others.slice(at)];
+-      if (!sameOrder(next, order)) {
+-        order.splice(0, order.length, ...next);
+-        order.forEach((row, i) => { row.style.order = String(i); });
+-      }
++      const over = order.find((row) => {
++        const r = row.getBoundingClientRect();
++        return pointerX >= r.left && pointerX <= r.right && pointerY >= r.top && pointerY <= r.bottom;
++      });
++      if (over === lastOver) return;
++      lastOver = over;
++      if (!over || over === item) return;
++      const to = order.indexOf(over);
++      order.splice(order.indexOf(item), 1);
++      order.splice(to, 0, item);
++      order.forEach((row, i) => { row.style.order = String(i); });
+     };
+ 
+     const tick = () => {
+@@ -511,6 +561,8 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+ 
+     const onMove = (e) => {
+       pointerY = e.clientY;
++      pointerX = e.clientX;
++      ghost.style.left = `${e.clientX - offsetX}px`;
+       ghost.style.top = `${e.clientY - offsetY}px`;
+     };
+     const finish = (commit) => {
+@@ -759,6 +811,12 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+     control.addEventListener('change', syncFilters);
+   }
+   els.clear.addEventListener('click', clearFilters);
++  els.selectMode.addEventListener('click', () => setMode('select'));
++  els.reorderMode.addEventListener('click', () => setMode('reorder'));
++  els.doneMode.addEventListener('click', () => setMode('browse'));
++  els.view.addEventListener('keydown', (event) => {
++    if (event.key === 'Escape' && mode !== 'browse' && !event.defaultPrevented) { event.preventDefault(); setMode('browse'); }
++  });
+   els.saveOrder.addEventListener('click', saveOrder);
+   els.undoOrder.addEventListener('click', undoOrder);
+   els.selectAll.addEventListener('change', () => {
+@@ -790,7 +848,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+     if (event.key === 'Escape' && menu) { menu.open = false; menu.querySelector('summary').focus(); }
+   });
+   $('#bulkDelete').addEventListener('click', () => remove([...selected].map(byId).filter(Boolean)));
+-  $('#bulkClear').addEventListener('click', () => { selected.clear(); render(); });
++  $('#bulkClear').addEventListener('click', () => { selected.clear(); render(); els.doneMode.focus(); });
+   const presetType = () => (scope && scope !== 'none' ? scope : '');
+   $('#newProjectBtn').addEventListener('click', () => editor.open(null, { workType: presetType() }));
+   const zipInput = $('#zipFile');
+@@ -828,6 +886,8 @@ export function initProjects({ editor, onUpgradeNeeded }) {
+   const SINGULAR = { website: 'website', app_tool: 'app or tool', graphic_case: 'graphic design', ui_component: 'UI component', edited_video: 'edited video' };
+   function setScope(type, label) {
+     scope = type || '';
++    mode = 'browse';
++    pendingOrder = null;
+     $('#zipBtn').hidden = scope !== 'ui_component';
+     selected.clear();
+     $('#h-projects').textContent = label || 'Works';
+diff --git a/public/js/admin/showcase-preview.js b/public/js/admin/showcase-preview.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..6d5ba78f48547e02ea2af6dbaf15548e828c3dde
+--- /dev/null
++++ b/public/js/admin/showcase-preview.js
+@@ -0,0 +1,83 @@
++// The public pages' showcase, inside the dashboard. The public styles live in a shadow
++// root so they cannot restyle the dashboard (and the dashboard cannot restyle them).
++import { client } from './api.js';
++import { useClient, fetchComponentVariants } from '../site/portfolio-repo.js';
++import { createPreview } from '../site/preview-dialog.js';
++import { createWorkRenderer } from '../site/work-render.js';
++import { openShowcase } from '../site/showcase.js';
++import { toast } from './ui.js';
++
++// What styles.css provides on the public pages and category-pages.css relies on.
++const BASE = `
++:host { all: initial; --font-1: "Public Sans", system-ui, sans-serif; --font-2: "DM Serif Display", Georgia, serif;
++  --color-1: hsl(36 72% 70%); --color-text: #a1a1aa; --color-text-dark: #f4f4f5; --color-gray-9: #1c1d22;
++  --color-border: rgba(255,255,255,.08); color-scheme: dark; }
++dialog { font: 400 16px/1.6 var(--font-1); }
++*, *::before, *::after { box-sizing: border-box; }
++h2, p { margin: 0; }
++h2 { font-family: var(--font-2); font-weight: 400; }
++a { text-decoration: none; }
++button, select { font: inherit; cursor: pointer; }
++img, video { max-width: 100%; }
++`;
++
++let setup = null;
++
++async function createHost() {
++  useClient(client);
++  const response = await fetch('/css/category-pages.css');
++  if (!response.ok) throw new Error('Showcase styles could not be loaded.');
++  // The public pages use 1rem = 10px; the dashboard uses 16px.
++  const css = (await response.text()).replace(/(\d*\.?\d+)rem\b/g, (_, n) => `${Number((n * 10).toFixed(3))}px`);
++  const host = document.createElement('div');
++  const root = host.attachShadow({ mode: 'open' });
++  const style = document.createElement('style');
++  style.textContent = `${css}\n${BASE}`;
++  root.append(style);
++  // Links open in a new tab so the dashboard stays where it is.
++  root.addEventListener('click', (event) => {
++    const link = event.target.closest?.('a[href]');
++    if (link) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
++  }, true);
++  document.body.append(host);
++  return root;
++}
++
++const lockScroll = (on) => { document.documentElement.style.overflow = on ? 'hidden' : ''; };
++
++function openPreview(root, list, project, trigger) {
++  const dialog = document.createElement('dialog');
++  dialog.className = 'pv';
++  dialog.setAttribute('aria-labelledby', 'workDialogTitle');
++  root.append(dialog);
++  dialog.addEventListener('close', () => { lockScroll(false); dialog.remove(); });
++  createPreview(dialog, { render: createWorkRenderer() }).open(list, list.indexOf(project), trigger);
++  lockScroll(true);
++}
++
++export async function showProject(project, siblings, trigger) {
++  try {
++    setup ||= createHost();
++    const root = await setup;
++    if (project.work_type !== 'ui_component') {
++      const list = siblings.filter((p) => p.work_type !== 'ui_component');
++      openPreview(root, list, project, trigger);
++      return;
++    }
++    const variants = fetchComponentVariants([project.id]).then((byProject) => byProject[project.id] || []);
++    lockScroll(true);
++    openShowcase(project, variants, {
++      container: root,
++      onUnavailable: () => openPreview(root, [project], project, trigger),
++    });
++    root.querySelector('dialog.cmp-showcase')?.addEventListener('close', () => {
++      lockScroll(false);
++      trigger?.focus({ preventScroll: true });
++    });
++  } catch (error) {
++    setup = null;
++    lockScroll(false);
++    console.error('Showcase failed', error);
++    toast(`Could not open the showcase. ${error.message}`, { kind: 'error' });
++  }
++}
+diff --git a/public/js/portfolio.js b/public/js/portfolio.js
+index 9f3b58f848ef120e9325a0243b92b8b1d279c7e5..47c3bd007276308ce4d23defa37c88d6823626a2 100644
+--- a/public/js/portfolio.js
++++ b/public/js/portfolio.js
+@@ -1,8 +1,6 @@
+-import { createPreview, el } from './site/preview-dialog.js';
+-import { icon } from './site/icons.js';
+-import { safeUrl, WORK_TYPES, fetchAssetsFor, assetUrl, fetchComponentVariants } from './site/portfolio-repo.js';
+-import { ROLE_LABELS, pickCoverAsset } from './site/asset-model.js';
+-import { itemUrl } from './site/item-path.js';
++import { createPreview } from './site/preview-dialog.js';
++import { createWorkRenderer } from './site/work-render.js';
++import { safeUrl, fetchComponentVariants } from './site/portfolio-repo.js';
+ import { openShowcase } from './site/showcase.js';
+ import { createCoverMedia } from './site/cover-media.js';
+ import { t } from './site/i18n.js';
+@@ -13,338 +11,7 @@ const dialog = document.getElementById('workDialog');
+ window.BELAL_PORTFOLIO_PROJECTS = null;
+ 
+ if (listRoot && dialog) {
+-  let galleryBackground = 'dark';
+-  const assetsCache = new Map();
+-  const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+-
+-  function host(url) {
+-    const href = safeUrl(url);
+-    return href ? new URL(href).hostname.replace(/^www\./, '') : '';
+-  }
+-
+-  function platforms(work) {
+-    return [
+-      safeUrl(work.project_url) && 'Web',
+-      (safeUrl(work.android_url) || safeUrl(work.android_lite_url)) && 'Android',
+-      safeUrl(work.github_url) && 'Source',
+-    ].filter(Boolean);
+-  }
+-
+-  function badges(work) {
+-    const row = el('span', 'pv-badges');
+-    row.append(...platforms(work).map((name) => el('span', 'pv-badge', name)));
+-    return row;
+-  }
+-
+-  function windowFrame(work) {
+-    const frame = el('span', 'win');
+-    const chrome = el('span', 'win__bar');
+-    chrome.append(el('i'), el('i'), el('i'), el('span', 'win__url', host(work.project_url) || work.title));
+-    const screen = el('span', 'win__screen');
+-    const src = safeUrl(work.image_url, { allowRelative: true });
+-    const videoSrc = safeUrl(work.cover_video_url, { allowRelative: false });
+-    const fallback = () => el('span', 'win__initial', (work.title || '?').trim().charAt(0).toUpperCase());
+-    if (src || videoSrc) {
+-      const media = createCoverMedia({
+-        imageUrl: src || null,
+-        videoUrl: videoSrc || null,
+-        alt: work.title || '',
+-        lazy: false,
+-        onError: () => media.replaceWith(fallback()),
+-      });
+-      screen.appendChild(media);
+-    } else {
+-      screen.appendChild(fallback());
+-    }
+-    frame.append(chrome, screen);
+-    return frame;
+-  }
+-
+-  function action(href, label, kind) {
+-    const a = el('a', `pv-btn${kind ? ` pv-btn--${kind}` : ''}`, label);
+-    a.href = href;
+-    a.target = '_blank';
+-    a.rel = 'noopener noreferrer';
+-    return a;
+-  }
+-
+-  async function loadProjectAssets(id) {
+-    if (!id) return [];
+-    if (assetsCache.has(id)) return assetsCache.get(id);
+-    const byProject = await fetchAssetsFor([id]).catch(() => ({}));
+-    const list = byProject[id] || [];
+-    assetsCache.set(id, list);
+-    return list;
+-  }
+-
+-  function renderSplitLayout(work, body, { isApp = false, isComponent = false } = {}) {
+-    const layout = el('div', `pv-split${isApp ? ' pv-split--app' : ''}`);
+-    const stage = el('div', 'pv-stage');
+-    stage.setAttribute('data-swipe', '');
+-    stage.appendChild(windowFrame(work));
+-
+-    const info = el('div', 'pv-info');
+-    const title = el('h2', 'pv-title', work.title || 'Project');
+-    title.id = 'workDialogTitle';
+-    title.dir = 'auto';
+-    const eyebrowText = work.category || WORK_TYPES[work.work_type]?.label || t('pv.project');
+-    const eyebrow = el('span', 'pv-eyebrow', eyebrowText);
+-    eyebrow.dir = 'auto';
+-    info.append(eyebrow, title);
+-
+-    if (isApp && platforms(work).length) info.appendChild(badges(work));
+-    if (work.summary) {
+-      const summary = el('p', 'pv-summary', work.summary);
+-      summary.dir = 'auto';
+-      info.appendChild(summary);
+-    }
+-
+-    const actions = el('div', 'pv-actions');
+-    const detailPath = itemUrl(work);
+-    const project = safeUrl(work.project_url);
+-    if (isComponent && detailPath) {
+-      const open = el('a', 'pv-btn pv-btn--primary', t('pv.open_component'));
+-      open.href = detailPath;
+-      open.appendChild(icon('external'));
+-      actions.appendChild(open);
+-    } else if (project) {
+-      const open = action(project, t('pv.open_project'), 'primary');
+-      open.appendChild(icon('external'));
+-      actions.appendChild(open);
+-    }
+-    const source = safeUrl(work.github_url);
+-    if (source) actions.appendChild(action(source, t('pv.source_github')));
+-    if (actions.childElementCount) info.appendChild(actions);
+-
+-    const apks = [[work.android_url, t('pv.android_full')], [work.android_lite_url, t('pv.android_lite')]]
+-      .map(([url, label]) => [safeUrl(url), label])
+-      .filter(([href]) => href);
+-    if (apks.length) {
+-      const group = el('div', 'pv-android');
+-      group.appendChild(el('span', 'pv-eyebrow', t('pv.get_android')));
+-      group.append(...apks.map(([href, label]) => {
+-        const link = action(href, ` ${label}`);
+-        link.prepend(icon('download'));
+-        return link;
+-      }));
+-      info.appendChild(group);
+-    }
+-
+-    layout.append(stage, info);
+-    body.appendChild(layout);
+-  }
+-
+-  function renderYoutube(work, body) {
+-    const layout = el('div', 'pv-split');
+-    const stage = el('div', 'pv-stage');
+-    if (VIDEO_ID.test(work.youtube_video_id || '')) {
+-      const wrap = el('div', 'pv-media-frame');
+-      const frame = document.createElement('iframe');
+-      frame.src = `https://www.youtube-nocookie.com/embed/${work.youtube_video_id}?rel=0`;
+-      frame.title = work.title || 'YouTube video';
+-      frame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
+-      frame.allowFullscreen = true;
+-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+-      frame.className = 'yt-frame';
+-      wrap.appendChild(frame);
+-      stage.appendChild(wrap);
+-    } else {
+-      stage.appendChild(windowFrame(work));
+-    }
+-
+-    const info = el('div', 'pv-info');
+-    const title = el('h2', 'pv-title', work.title || 'Video');
+-    title.id = 'workDialogTitle';
+-    title.dir = 'auto';
+-    info.append(el('span', 'pv-eyebrow', work.category || t('pv.youtube_video')), title);
+-
+-    const actions = el('div', 'pv-actions');
+-    const ytHref = safeUrl(work.project_url);
+-    if (ytHref) {
+-      const open = action(ytHref, t('pv.watch_youtube'), 'primary');
+-      open.appendChild(icon('external'));
+-      actions.appendChild(open);
+-    }
+-    if (actions.childElementCount) info.appendChild(actions);
+-
+-    layout.append(stage, info);
+-    body.appendChild(layout);
+-  }
+-
+-  function renderEditedVideo(work, body) {
+-    const layout = el('div', 'pv-split');
+-    const stage = el('div', 'pv-stage');
+-    const info = el('div', 'pv-info');
+-    const title = el('h2', 'pv-title', work.title || 'Video');
+-    title.id = 'workDialogTitle';
+-    title.dir = 'auto';
+-    info.append(el('span', 'pv-eyebrow', work.category || 'Video'), title);
+-    if (work.summary) {
+-      const summary = el('p', 'pv-summary', work.summary);
+-      summary.dir = 'auto';
+-      info.appendChild(summary);
+-    }
+-
+-    const wrap = el('div', 'pv-media-frame');
+-    if (work.image_url) {
+-      const img = document.createElement('img');
+-      img.src = safeUrl(work.image_url, { allowRelative: true }) || '';
+-      img.alt = work.title || '';
+-      wrap.appendChild(img);
+-    }
+-    stage.appendChild(wrap);
+-    layout.append(stage, info);
+-    body.appendChild(layout);
+-
+-    loadProjectAssets(work.id).then((assets) => {
+-      if (!stage.isConnected) return;
+-      const video = assets.find((a) => a.media_kind === 'video' && a.role === 'edited_video');
+-      const src = video && assetUrl(video);
+-      if (!src) return;
+-      const poster = assets.find((a) => a.media_kind === 'image' && a.role === 'cover')
+-        || assets.find((a) => a.media_kind === 'image' && a.role === 'poster');
+-      const player = document.createElement('video');
+-      player.className = 'edited-video';
+-      player.controls = true;
+-      player.preload = 'metadata';
+-      player.playsInline = true;
+-      player.setAttribute('aria-label', work.title || 'Video');
+-      const posterUrl = poster && assetUrl(poster);
+-      if (posterUrl) player.poster = posterUrl;
+-      player.src = src;
+-      wrap.replaceChildren(player);
+-    });
+-  }
+-
+-  function renderGraphicGallery(work, body) {
+-    const view = el('div', 'gv');
+-    const stage = el('div', 'gv-stage');
+-    stage.setAttribute('data-swipe', '');
+-    stage.dataset.bg = galleryBackground;
+-
+-    const info = el('div', 'gv-info');
+-    const title = el('h2', 'pv-title', work.title || 'Graphic design');
+-    title.id = 'workDialogTitle';
+-    title.dir = 'auto';
+-    info.append(el('span', 'pv-eyebrow', work.category || 'Graphic design'), title);
+-    if (work.summary) {
+-      const summary = el('p', 'pv-summary', work.summary);
+-      summary.dir = 'auto';
+-      info.appendChild(summary);
+-    }
+-    view.append(stage, info);
+-    body.appendChild(view);
+-
+-    let current = 0;
+-    let images = [];
+-    const img = el('img', 'gv-image');
+-    img.decoding = 'async';
+-    const caption = el('p', 'gv-caption');
+-    caption.setAttribute('role', 'status');
+-    const thumbs = el('div', 'gv-thumbs');
+-
+-    const assetName = (asset) => asset.alt_text || `${work.title}: ${ROLE_LABELS[asset.role] || 'image'}`;
+-
+-    function paint(to) {
+-      if (!images.length) return;
+-      current = (to + images.length) % images.length;
+-      const asset = images[current];
+-      img.src = assetUrl(asset);
+-      img.alt = assetName(asset);
+-      const label = [ROLE_LABELS[asset.role], asset.caption].filter(Boolean).join(': ');
+-      caption.textContent = images.length > 1 ? `${current + 1} of ${images.length} · ${label}` : label;
+-      [...thumbs.children].forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
+-      const active = thumbs.children[current];
+-      if (active) thumbs.scrollLeft = active.offsetLeft - (thumbs.clientWidth - active.clientWidth) / 2;
+-    }
+-
+-    const swatches = el('div', 'gv-bg');
+-    swatches.setAttribute('role', 'group');
+-    swatches.setAttribute('aria-label', 'Preview background');
+-    for (const [value, label] of [['dark', 'Dark'], ['light', 'Light'], ['grid', 'Transparency grid']]) {
+-      const b = el('button', `gv-swatch gv-swatch--${value}`);
+-      b.type = 'button';
+-      b.title = label;
+-      b.setAttribute('aria-label', `${label} background`);
+-      b.setAttribute('aria-pressed', String(galleryBackground === value));
+-      b.addEventListener('click', () => {
+-        galleryBackground = value;
+-        stage.dataset.bg = value;
+-        [...swatches.children].forEach((s) => s.setAttribute('aria-pressed', String(s === b)));
+-      });
+-      swatches.appendChild(b);
+-    }
+-    stage.append(img, swatches);
+-
+-    const coverFallback = safeUrl(work.image_url, { allowRelative: true });
+-    if (coverFallback) {
+-      img.src = coverFallback;
+-      img.alt = work.title || '';
+-    }
+-
+-    const controller = {
+-      step(direction) {
+-        if (images.length > 1) paint(current + direction);
+-        else return false;
+-      },
+-    };
+-
+-    loadProjectAssets(work.id).then((assets) => {
+-      if (!stage.isConnected) return;
+-      images = assets.filter((a) => a.media_kind === 'image' && assetUrl(a));
+-      if (!images.length) return;
+-      const cover = pickCoverAsset(images);
+-      if (cover) {
+-        const idx = images.indexOf(cover);
+-        if (idx > 0) images = [cover, ...images.filter((_, i) => i !== idx)];
+-      }
+-      info.appendChild(caption);
+-      if (images.length > 1) {
+-        images.forEach((asset, i) => {
+-          const b = el('button', 'gv-thumb');
+-          b.type = 'button';
+-          b.setAttribute('aria-label', `Show ${assetName(asset)}`);
+-          const t = document.createElement('img');
+-          t.src = assetUrl(asset);
+-          t.alt = '';
+-          t.loading = 'lazy';
+-          b.appendChild(t);
+-          b.addEventListener('click', () => paint(i));
+-          thumbs.appendChild(b);
+-        });
+-        info.appendChild(thumbs);
+-      }
+-      const full = el('a', 'pv-btn', t('pv.open_image'));
+-      full.appendChild(icon('external'));
+-      full.target = '_blank';
+-      full.rel = 'noopener noreferrer';
+-      full.addEventListener('click', () => { full.href = assetUrl(images[current]); });
+-      full.href = assetUrl(images[0]);
+-      info.appendChild(full);
+-      paint(0);
+-    });
+-
+-    return controller;
+-  }
+-
+-  function renderWork(work, body) {
+-    if (work.work_type === 'youtube_video') {
+-      renderYoutube(work, body);
+-      return null;
+-    }
+-    if (work.work_type === 'edited_video') {
+-      renderEditedVideo(work, body);
+-      return null;
+-    }
+-    if (work.work_type === 'graphic_case') {
+-      return renderGraphicGallery(work, body);
+-    }
+-    renderSplitLayout(work, body, {
+-      isApp: work.work_type === 'app_tool',
+-      isComponent: work.work_type === 'ui_component',
+-    });
+-    return null;
+-  }
++  const renderWork = createWorkRenderer();
+ 
+   const preview = createPreview(dialog, { render: renderWork, showNav: false });
+ 
+diff --git a/public/js/site/i18n.js b/public/js/site/i18n.js
+index 0e495805458caf07723b3c820993b9a2859f860c..620789b60ea3a75297cfee32fae090ed9262ed0f 100644
+--- a/public/js/site/i18n.js
++++ b/public/js/site/i18n.js
+@@ -454,7 +454,7 @@ export function getLang() {
+   return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+ }
+ 
+-export function t(key, lang = getLang()) {
++export function t(key, lang = isI18nDisabled() ? 'en' : getLang()) {
+   return TRANSLATIONS[lang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
+ }
+ 
+diff --git a/public/js/site/portfolio-repo.js b/public/js/site/portfolio-repo.js
+index 169911055987dea29e25cc6234be3f943a691ebc..5a7d53a0ba341d9c4500b89521fb146219da60cb 100644
+--- a/public/js/site/portfolio-repo.js
++++ b/public/js/site/portfolio-repo.js
+@@ -16,6 +16,11 @@ const WORK_COLUMNS =
+ 
+ let clientPromise = null;
+ 
++// The dashboard passes its signed-in client, so drafts can be previewed.
++export function useClient(client) {
++  clientPromise = Promise.resolve(client);
++}
++
+ export function getClient() {
+   if (clientPromise) return clientPromise;
+   const config = window.BELAL_PORTFOLIO_CONFIG || {};
+diff --git a/public/js/site/showcase.js b/public/js/site/showcase.js
+index 204fdc33797db3ce729bb1bba63fd1b333554e46..310d01c0d68da2bcb1eed5518512d1c0eac7629b 100644
+--- a/public/js/site/showcase.js
++++ b/public/js/site/showcase.js
+@@ -88,13 +88,13 @@ function build(work, variants, { onClose } = {}) {
+ 
+ // Modal showcase. `variants` may be a promise; a spinner shows until it settles.
+ // onUnavailable() runs instead when there is nothing to show.
+-export function openShowcase(work, variants, { onUnavailable } = {}) {
++export function openShowcase(work, variants, { onUnavailable, container = document.body } = {}) {
+   const dialog = el('dialog', 'cmp-showcase');
+   dialog.setAttribute('aria-label', work.title);
+   dialog.setAttribute('data-lenis-prevent', '');
+   const close = () => dialog.close();
+   dialog.appendChild(spinner(t('cmp.loading')));
+-  document.body.appendChild(dialog);
++  container.appendChild(dialog);
+   dialog.addEventListener('click', (e) => { if (e.target === dialog) close(); });
+   dialog.addEventListener('close', () => { frameObserver?.disconnect(); dialog.remove(); });
+   // Close here: the mailto popup script in plugins.js otherwise swallows Escape.
+diff --git a/public/js/site/work-render.js b/public/js/site/work-render.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..a9b44cae5d9bae69927b81410fc8544dbb0a89b2
+--- /dev/null
++++ b/public/js/site/work-render.js
+@@ -0,0 +1,346 @@
++// One work item's showcase body (website, app, graphic gallery, video, component summary).
++// Shared by the home page dialog and the dashboard preview.
++import { el } from './preview-dialog.js';
++import { icon } from './icons.js';
++import { safeUrl, WORK_TYPES, fetchAssetsFor, assetUrl } from './portfolio-repo.js';
++import { ROLE_LABELS, pickCoverAsset } from './asset-model.js';
++import { itemUrl } from './item-path.js';
++import { createCoverMedia } from './cover-media.js';
++import { t } from './i18n.js';
++
++export function createWorkRenderer() {
++  let galleryBackground = 'dark';
++  const assetsCache = new Map();
++  const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
++
++  function host(url) {
++    const href = safeUrl(url);
++    return href ? new URL(href).hostname.replace(/^www\./, '') : '';
++  }
++
++  function platforms(work) {
++    return [
++      safeUrl(work.project_url) && 'Web',
++      (safeUrl(work.android_url) || safeUrl(work.android_lite_url)) && 'Android',
++      safeUrl(work.github_url) && 'Source',
++    ].filter(Boolean);
++  }
++
++  function badges(work) {
++    const row = el('span', 'pv-badges');
++    row.append(...platforms(work).map((name) => el('span', 'pv-badge', name)));
++    return row;
++  }
++
++  function windowFrame(work) {
++    const frame = el('span', 'win');
++    const chrome = el('span', 'win__bar');
++    chrome.append(el('i'), el('i'), el('i'), el('span', 'win__url', host(work.project_url) || work.title));
++    const screen = el('span', 'win__screen');
++    const src = safeUrl(work.image_url, { allowRelative: true });
++    const videoSrc = safeUrl(work.cover_video_url, { allowRelative: false });
++    const fallback = () => el('span', 'win__initial', (work.title || '?').trim().charAt(0).toUpperCase());
++    if (src || videoSrc) {
++      const media = createCoverMedia({
++        imageUrl: src || null,
++        videoUrl: videoSrc || null,
++        alt: work.title || '',
++        lazy: false,
++        onError: () => media.replaceWith(fallback()),
++      });
++      screen.appendChild(media);
++    } else {
++      screen.appendChild(fallback());
++    }
++    frame.append(chrome, screen);
++    return frame;
++  }
++
++  function action(href, label, kind) {
++    const a = el('a', `pv-btn${kind ? ` pv-btn--${kind}` : ''}`, label);
++    a.href = href;
++    a.target = '_blank';
++    a.rel = 'noopener noreferrer';
++    return a;
++  }
++
++  async function loadProjectAssets(id) {
++    if (!id) return [];
++    if (assetsCache.has(id)) return assetsCache.get(id);
++    const byProject = await fetchAssetsFor([id]).catch(() => ({}));
++    const list = byProject[id] || [];
++    assetsCache.set(id, list);
++    return list;
++  }
++
++  function renderSplitLayout(work, body, { isApp = false, isComponent = false } = {}) {
++    const layout = el('div', `pv-split${isApp ? ' pv-split--app' : ''}`);
++    const stage = el('div', 'pv-stage');
++    stage.setAttribute('data-swipe', '');
++    stage.appendChild(windowFrame(work));
++
++    const info = el('div', 'pv-info');
++    const title = el('h2', 'pv-title', work.title || 'Project');
++    title.id = 'workDialogTitle';
++    title.dir = 'auto';
++    const eyebrowText = work.category || WORK_TYPES[work.work_type]?.label || t('pv.project');
++    const eyebrow = el('span', 'pv-eyebrow', eyebrowText);
++    eyebrow.dir = 'auto';
++    info.append(eyebrow, title);
++
++    if (isApp && platforms(work).length) info.appendChild(badges(work));
++    if (work.summary) {
++      const summary = el('p', 'pv-summary', work.summary);
++      summary.dir = 'auto';
++      info.appendChild(summary);
++    }
++
++    const actions = el('div', 'pv-actions');
++    const detailPath = itemUrl(work);
++    const project = safeUrl(work.project_url);
++    if (isComponent && detailPath) {
++      const open = el('a', 'pv-btn pv-btn--primary', t('pv.open_component'));
++      open.href = detailPath;
++      open.appendChild(icon('external'));
++      actions.appendChild(open);
++    } else if (project) {
++      const open = action(project, t('pv.open_project'), 'primary');
++      open.appendChild(icon('external'));
++      actions.appendChild(open);
++    }
++    const source = safeUrl(work.github_url);
++    if (source) actions.appendChild(action(source, t('pv.source_github')));
++    if (actions.childElementCount) info.appendChild(actions);
++
++    const apks = [[work.android_url, t('pv.android_full')], [work.android_lite_url, t('pv.android_lite')]]
++      .map(([url, label]) => [safeUrl(url), label])
++      .filter(([href]) => href);
++    if (apks.length) {
++      const group = el('div', 'pv-android');
++      group.appendChild(el('span', 'pv-eyebrow', t('pv.get_android')));
++      group.append(...apks.map(([href, label]) => {
++        const link = action(href, ` ${label}`);
++        link.prepend(icon('download'));
++        return link;
++      }));
++      info.appendChild(group);
++    }
++
++    layout.append(stage, info);
++    body.appendChild(layout);
++  }
++
++  function renderYoutube(work, body) {
++    const layout = el('div', 'pv-split');
++    const stage = el('div', 'pv-stage');
++    if (VIDEO_ID.test(work.youtube_video_id || '')) {
++      const wrap = el('div', 'pv-media-frame');
++      const frame = document.createElement('iframe');
++      frame.src = `https://www.youtube-nocookie.com/embed/${work.youtube_video_id}?rel=0`;
++      frame.title = work.title || 'YouTube video';
++      frame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';
++      frame.allowFullscreen = true;
++      frame.referrerPolicy = 'strict-origin-when-cross-origin';
++      frame.className = 'yt-frame';
++      wrap.appendChild(frame);
++      stage.appendChild(wrap);
++    } else {
++      stage.appendChild(windowFrame(work));
++    }
++
++    const info = el('div', 'pv-info');
++    const title = el('h2', 'pv-title', work.title || 'Video');
++    title.id = 'workDialogTitle';
++    title.dir = 'auto';
++    info.append(el('span', 'pv-eyebrow', work.category || t('pv.youtube_video')), title);
++
++    const actions = el('div', 'pv-actions');
++    const ytHref = safeUrl(work.project_url);
++    if (ytHref) {
++      const open = action(ytHref, t('pv.watch_youtube'), 'primary');
++      open.appendChild(icon('external'));
++      actions.appendChild(open);
++    }
++    if (actions.childElementCount) info.appendChild(actions);
++
++    layout.append(stage, info);
++    body.appendChild(layout);
++  }
++
++  function renderEditedVideo(work, body) {
++    const layout = el('div', 'pv-split');
++    const stage = el('div', 'pv-stage');
++    const info = el('div', 'pv-info');
++    const title = el('h2', 'pv-title', work.title || 'Video');
++    title.id = 'workDialogTitle';
++    title.dir = 'auto';
++    info.append(el('span', 'pv-eyebrow', work.category || 'Video'), title);
++    if (work.summary) {
++      const summary = el('p', 'pv-summary', work.summary);
++      summary.dir = 'auto';
++      info.appendChild(summary);
++    }
++
++    const wrap = el('div', 'pv-media-frame');
++    if (work.image_url) {
++      const img = document.createElement('img');
++      img.src = safeUrl(work.image_url, { allowRelative: true }) || '';
++      img.alt = work.title || '';
++      wrap.appendChild(img);
++    }
++    stage.appendChild(wrap);
++    layout.append(stage, info);
++    body.appendChild(layout);
++
++    loadProjectAssets(work.id).then((assets) => {
++      if (!stage.isConnected) return;
++      const video = assets.find((a) => a.media_kind === 'video' && a.role === 'edited_video');
++      const src = video && assetUrl(video);
++      if (!src) return;
++      const poster = assets.find((a) => a.media_kind === 'image' && a.role === 'cover')
++        || assets.find((a) => a.media_kind === 'image' && a.role === 'poster');
++      const player = document.createElement('video');
++      player.className = 'edited-video';
++      player.controls = true;
++      player.preload = 'metadata';
++      player.playsInline = true;
++      player.setAttribute('aria-label', work.title || 'Video');
++      const posterUrl = poster && assetUrl(poster);
++      if (posterUrl) player.poster = posterUrl;
++      player.src = src;
++      wrap.replaceChildren(player);
++    });
++  }
++
++  function renderGraphicGallery(work, body) {
++    const view = el('div', 'gv');
++    const stage = el('div', 'gv-stage');
++    stage.setAttribute('data-swipe', '');
++    stage.dataset.bg = galleryBackground;
++
++    const info = el('div', 'gv-info');
++    const title = el('h2', 'pv-title', work.title || 'Graphic design');
++    title.id = 'workDialogTitle';
++    title.dir = 'auto';
++    info.append(el('span', 'pv-eyebrow', work.category || 'Graphic design'), title);
++    if (work.summary) {
++      const summary = el('p', 'pv-summary', work.summary);
++      summary.dir = 'auto';
++      info.appendChild(summary);
++    }
++    view.append(stage, info);
++    body.appendChild(view);
++
++    let current = 0;
++    let images = [];
++    const img = el('img', 'gv-image');
++    img.decoding = 'async';
++    const caption = el('p', 'gv-caption');
++    caption.setAttribute('role', 'status');
++    const thumbs = el('div', 'gv-thumbs');
++
++    const assetName = (asset) => asset.alt_text || `${work.title}: ${ROLE_LABELS[asset.role] || 'image'}`;
++
++    function paint(to) {
++      if (!images.length) return;
++      current = (to + images.length) % images.length;
++      const asset = images[current];
++      img.src = assetUrl(asset);
++      img.alt = assetName(asset);
++      const label = [ROLE_LABELS[asset.role], asset.caption].filter(Boolean).join(': ');
++      caption.textContent = images.length > 1 ? `${current + 1} of ${images.length} · ${label}` : label;
++      [...thumbs.children].forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
++      const active = thumbs.children[current];
++      if (active) thumbs.scrollLeft = active.offsetLeft - (thumbs.clientWidth - active.clientWidth) / 2;
++    }
++
++    const swatches = el('div', 'gv-bg');
++    swatches.setAttribute('role', 'group');
++    swatches.setAttribute('aria-label', 'Preview background');
++    for (const [value, label] of [['dark', 'Dark'], ['light', 'Light'], ['grid', 'Transparency grid']]) {
++      const b = el('button', `gv-swatch gv-swatch--${value}`);
++      b.type = 'button';
++      b.title = label;
++      b.setAttribute('aria-label', `${label} background`);
++      b.setAttribute('aria-pressed', String(galleryBackground === value));
++      b.addEventListener('click', () => {
++        galleryBackground = value;
++        stage.dataset.bg = value;
++        [...swatches.children].forEach((s) => s.setAttribute('aria-pressed', String(s === b)));
++      });
++      swatches.appendChild(b);
++    }
++    stage.append(img, swatches);
++
++    const coverFallback = safeUrl(work.image_url, { allowRelative: true });
++    if (coverFallback) {
++      img.src = coverFallback;
++      img.alt = work.title || '';
++    }
++
++    const controller = {
++      step(direction) {
++        if (images.length > 1) paint(current + direction);
++        else return false;
++      },
++    };
++
++    loadProjectAssets(work.id).then((assets) => {
++      if (!stage.isConnected) return;
++      images = assets.filter((a) => a.media_kind === 'image' && assetUrl(a));
++      if (!images.length) return;
++      const cover = pickCoverAsset(images);
++      if (cover) {
++        const idx = images.indexOf(cover);
++        if (idx > 0) images = [cover, ...images.filter((_, i) => i !== idx)];
++      }
++      info.appendChild(caption);
++      if (images.length > 1) {
++        images.forEach((asset, i) => {
++          const b = el('button', 'gv-thumb');
++          b.type = 'button';
++          b.setAttribute('aria-label', `Show ${assetName(asset)}`);
++          const t = document.createElement('img');
++          t.src = assetUrl(asset);
++          t.alt = '';
++          t.loading = 'lazy';
++          b.appendChild(t);
++          b.addEventListener('click', () => paint(i));
++          thumbs.appendChild(b);
++        });
++        info.appendChild(thumbs);
++      }
++      const full = el('a', 'pv-btn', t('pv.open_image'));
++      full.appendChild(icon('external'));
++      full.target = '_blank';
++      full.rel = 'noopener noreferrer';
++      full.addEventListener('click', () => { full.href = assetUrl(images[current]); });
++      full.href = assetUrl(images[0]);
++      info.appendChild(full);
++      paint(0);
++    });
++
++    return controller;
++  }
++
++  function renderWork(work, body) {
++    if (work.work_type === 'youtube_video') {
++      renderYoutube(work, body);
++      return null;
++    }
++    if (work.work_type === 'edited_video') {
++      renderEditedVideo(work, body);
++      return null;
++    }
++    if (work.work_type === 'graphic_case') {
++      return renderGraphicGallery(work, body);
++    }
++    renderSplitLayout(work, body, {
++      isApp: work.work_type === 'app_tool',
++      isComponent: work.work_type === 'ui_component',
++    });
++    return null;
++  }
++
++  return renderWork;
++}
+diff --git a/public/service-worker.js b/public/service-worker.js
+index 866406a4abbf624244146f77cf0e1b32df0bd928..fbf613f4d268de8f61bcb4bf54ea1c155f705dfc 100644
+--- a/public/service-worker.js
++++ b/public/service-worker.js
+@@ -1,4 +1,4 @@
+-const CACHE_VERSION = "v45";
++const CACHE_VERSION = "v46";
+ const CACHE_NAME = `belal-portfolio-cache-${CACHE_VERSION}`;
+ const OFFLINE_URL = "/offline";
+ 
+@@ -44,6 +44,7 @@ const filesToCache = [
+   "js/site/shell.js",
+   "js/site/category-page.js",
+   "js/site/preview-dialog.js",
++  "js/site/work-render.js",
+   "js/site/icons.js",
+   "js/site/ratios.js",
+   "js/testimonials.js",
