@@ -176,7 +176,7 @@ async function syncVariantMeta(client, variant, { rebuildPreview = true } = {}) 
 export function createAdminMcpDispatcher({ getClient, env = process.env, fetchImpl = fetch }) {
   const instructions = [
     "This is the authenticated ADMIN MCP server for Belal Amr Mohamed's portfolio (all work types).",
-    "Websites, apps, graphic cases and videos use admin_save_work and the asset tools. When asked to build a new component, deliver it as a ZIP file (see the build_component_zip prompt) that the owner uploads in the dashboard; use MCP to edit components and add small ones. Component code lives only in the database.",
+    "Websites, apps, graphic cases and videos use admin_save_work and the asset tools. For video assets: `role: \"edited_video\"` is a full MP4 (max 50 MB, stored under `videos/<id>/`), while `role: \"cover\"` with `media_kind: \"video\"` is a looping MP4/WebM cover (max 15 MB, stored under `covers/<id>/`, 4:3 recommended) that uses an optional image cover as its poster; GIF covers stay animated. When asked to build a new component, deliver it as a ZIP file (see the build_component_zip prompt) that the owner uploads in the dashboard; use MCP to edit components and add small ones. Component code lives only in the database.",
     "Prefer file-level tools (`admin_upsert_component_file`, `admin_patch_component_file`, `admin_set_component_preview`) when adding or editing multi-file components instead of rewriting everything at once.",
     "New components default to draft (`is_published: false`). Validate preview HTML against the sandboxed CSP before calling `admin_set_component_published`.",
     `Allowed dependency allowlist (exact x.y.z versions): ${ALLOWED_DEPENDENCIES.join(", ")}.`,
@@ -1189,7 +1189,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
                   "Do not send its code through MCP tools and do not add it to the portfolio repository.",
                   "ZIP layout:",
                   "- meta.json: slug, title, summary, category, optional project_url, github_url, entry, dependencies",
-                  "- cover.png (thumbnail, a screenshot of the working component)",
+                  "- cover.png (thumbnail, a screenshot of the working component; ZIP upload supports png/jpg/webp — animated GIFs and MP4/WebM cover loops up to 15 MB at 4:3 can be uploaded in the dashboard editor)",
                   `- html_css_js/ and/or react_ts_tailwind/ with the sources (at most ${MAX_FILES} files each)`,
                   "- react_ts_tailwind/demo.tsx: optional, renders the component with sample data",
                   `Rules: previews run under this CSP: ${PREVIEW_CSP}. Use mock data. HTML entry is index.html; local CSS and ES modules are bundled by the server. React may only import react and react-dom. Dependencies: ${ALLOWED_DEPENDENCIES.join(", ")} at exact versions.`,

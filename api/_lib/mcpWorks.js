@@ -1,8 +1,8 @@
 // Admin MCP tools for every work type: records, media assets, publishing and order.
 import { randomUUID } from "node:crypto";
 import {
-  ALT_MAX, CAPTION_MAX, IMAGE_ROLES, MAX_ASSETS_PER_CASE, VIDEO_BUCKET, VIDEO_MAX_BYTES,
-  assetFolder, makeAssetPath, makeVideoPath, nextSortOrder,
+  ALT_MAX, CAPTION_MAX, COVER_VIDEO_MAX_BYTES, COVER_VIDEO_TYPES, IMAGE_ROLES, MAX_ASSETS_PER_CASE, VIDEO_BUCKET, VIDEO_MAX_BYTES,
+  assetFolder, makeAssetPath, makeCoverVideoPath, makeVideoPath, nextSortOrder,
 } from "../../public/js/site/asset-model.js";
 import { TYPE_TO_SEGMENT, isValidSlug, itemUrl } from "../../public/js/site/item-path.js";
 import { McpToolError } from "./mcpProtocol.js";
@@ -36,11 +36,14 @@ async function listAssets(client, projectId) {
 }
 
 // A client-chosen asset_key (UUID) makes re-running an upload land on the same object.
-function objectFor(work, contentType, assetKey) {
+function objectFor(work, contentType, assetKey, role) {
   const key = assetKey || randomUUID();
+  if (role === "cover" && Object.hasOwn(COVER_VIDEO_TYPES, contentType)) {
+    return { bucket: VIDEO_BUCKET, path: makeCoverVideoPath(work.id, key, COVER_VIDEO_TYPES[contentType]), max: COVER_VIDEO_MAX_BYTES };
+  }
   if (contentType === "video/mp4") return { bucket: VIDEO_BUCKET, path: makeVideoPath(work.id, key), max: VIDEO_MAX_BYTES };
   const ext = IMAGE_EXT[contentType];
-  if (!ext) throw invalid(`Unsupported type ${contentType}. Use ${[...Object.keys(IMAGE_EXT), "video/mp4"].join(", ")}.`);
+  if (!ext) throw invalid(`Unsupported type ${contentType}. Use ${[...Object.keys(IMAGE_EXT), "video/mp4", "video/webm (with role: cover)"].join(", ")}.`);
   return { bucket: IMAGE_BUCKET, path: makeAssetPath(work.id, key, ext), max: IMAGE_MAX_BYTES };
 }
 
@@ -125,39 +128,50 @@ export function createWorkTools({ getClient, env, fetchImpl }) {
         const publish = args.is_published === true;
         if (publish) {
           if (work.status === "archived") throw invalid("Archived items cannot be published.");
-          const kind = work.work_type === "edited_video" ? "video" : "image";
-          if (!(await listAssets(client, work.id)).some((a) => a.media_kind === kind)) throw invalid(`Add at least one ${kind} asset before publishing.`);
+          const assets = await listAssets(client, work.id);
+          if (work.work_type === "edited_video") {
+            if (!assets.some((a) => a.media_kind === "video")) throw invalid("Add at least one video asset before publishing.");
+          } else if (!assets.some((a) => a.media_kind === "image" || a.role === "cover")) {
+            throw invalid("Add at least one image or cover asset before publishing.");
+          }
         }
         const saved = ok(await client.from("portfolio_projects").update({ is_published: publish }).eq("id", work.id).select(COLUMNS).single());
         await audit(ctx, "update", saved, { is_published: publish });
         return { work: { ...saved, url: itemUrl(saved) }, rebuild: args.rebuild === false ? null : await rebuild() };
       }),
 
-    tool("admin_create_upload", "Get a one-time signed URL to upload an image (max 5 MB) or MP4 (max 50 MB). PUT the raw bytes to upload_url, then call admin_add_asset with the returned bucket and storage_path. Binary files never pass through this server.",
-      { slug: str, content_type: str, byte_size: { type: "integer", minimum: 1 }, asset_key: { type: "string", description: "Optional UUID; reuse it to overwrite the same object." } },
+    tool("admin_create_upload", "Get a one-time signed URL to upload an image (max 5 MB, GIFs stay animated), a looping cover video (role: 'cover', MP4/WebM, max 15 MB, 4:3 recommended), or an edited video MP4 (role: 'edited_video', max 50 MB). PUT the raw bytes to upload_url, then call admin_add_asset with the returned bucket and storage_path. Binary files never pass through this server.",
+      { slug: str, content_type: str, byte_size: { type: "integer", minimum: 1 }, role: { type: "string", enum: ROLES }, asset_key: { type: "string", description: "Optional UUID; reuse it to overwrite the same object." } },
       ["slug", "content_type", "byte_size"],
       async (args) => {
         const client = getClient();
         const work = await requireWork(client, args.slug);
-        const { bucket, path, max } = objectFor(work, args.content_type, args.asset_key);
+        const { bucket, path, max } = objectFor(work, args.content_type, args.asset_key, args.role);
         if (args.byte_size > max) throw invalid(`File is too large (limit ${max / 1048576} MB).`);
         const data = ok(await client.storage.from(bucket).createSignedUploadUrl(path, { upsert: true }));
         return { bucket, storage_path: path, upload_url: data.signedUrl };
       }),
 
-    tool("admin_add_asset", "Attach an uploaded object (bucket + storage_path) or an https image (external_url) to an item. Calling it again for the same source updates that asset.",
-      { slug: str, role: { type: "string", enum: ROLES }, bucket: str, storage_path: str, external_url: str, alt_text: str, caption: str, sort_order: { type: "integer" } },
+    tool("admin_add_asset", "Attach an uploaded object (bucket + storage_path) or an https media URL (external_url) to an item. For looping video covers pass role: 'cover', media_kind: 'video' (or bucket: 'portfolio-videos'), and a storage_path under covers/<id>/. Calling it again for the same source updates that asset.",
+      { slug: str, role: { type: "string", enum: ROLES }, media_kind: { type: "string", enum: ["image", "video"] }, bucket: str, storage_path: str, external_url: str, mime_type: str, byte_size: { type: "integer", minimum: 0 }, alt_text: str, caption: str, sort_order: { type: "integer" } },
       ["slug", "role"],
       async (args, ctx) => {
         const client = getClient();
         const work = await requireWork(client, args.slug);
         if (!ROLES.includes(args.role)) throw invalid("Invalid role.");
         if (String(args.alt_text || "").length > ALT_MAX || String(args.caption || "").length > CAPTION_MAX) throw invalid("Alt text or caption is too long.");
-        const video = args.role === "edited_video";
+        const video = args.role === "edited_video"
+          || args.media_kind === "video"
+          || (args.role === "cover" && args.bucket === VIDEO_BUCKET);
+        if (video && args.role !== "edited_video" && args.role !== "cover") {
+          throw invalid("Video assets must use role 'cover' (looping cover) or 'edited_video'.");
+        }
         let source;
         if (args.storage_path) {
           const bucket = video ? VIDEO_BUCKET : IMAGE_BUCKET;
-          const folder = video ? `videos/${work.id}/` : assetFolder(work.id);
+          const folder = video
+            ? (args.role === "cover" ? `covers/${work.id}/` : `videos/${work.id}/`)
+            : assetFolder(work.id);
           if (args.bucket !== bucket || !args.storage_path.startsWith(folder)) throw invalid(`For this role use bucket ${bucket} and a path under ${folder}.`);
           if (!(await objectExists(client, bucket, args.storage_path))) throw invalid("That object has not been uploaded yet.");
           source = { bucket, storage_path: args.storage_path };
@@ -170,7 +184,7 @@ export function createWorkTools({ getClient, env, fetchImpl }) {
         const existing = assets.find((a) => (source.storage_path ? a.storage_path === source.storage_path : a.external_url === source.external_url));
         if (!existing && assets.length >= MAX_ASSETS_PER_CASE) throw invalid(`At most ${MAX_ASSETS_PER_CASE} assets per item.`);
         const values = { role: args.role, media_kind: video ? "video" : "image", ...source };
-        for (const field of ["alt_text", "caption", "sort_order"]) if (args[field] !== undefined) values[field] = args[field];
+        for (const field of ["alt_text", "caption", "sort_order", "mime_type", "byte_size"]) if (args[field] !== undefined) values[field] = args[field];
         const query = existing
           ? client.from("portfolio_assets").update(values).eq("id", existing.id)
           : client.from("portfolio_assets").insert({ sort_order: nextSortOrder(assets), ...values, portfolio_project_id: work.id });

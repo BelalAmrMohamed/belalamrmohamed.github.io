@@ -22,8 +22,8 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [184.31 KB, 4301 LOC]
-│   ├── _lib/ [126.75 KB, 2954 LOC]
+├── api/ [186.09 KB, 4315 LOC]
+│   ├── _lib/ [128.52 KB, 2968 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -115,7 +115,7 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [770.32 KB, 10268 LOC]
+│   ├── js/ [770.44 KB, 10268 LOC]
 │   │   ├── admin/ [224.45 KB, 4973 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
@@ -143,7 +143,7 @@ Belal Amr Mohamed/
 │   │   │   ├── video-panel.js
 │   │   │   └── youtube.js
 │   │   │
-│   │   ├── site/ [139.33 KB, 3358 LOC]
+│   │   ├── site/ [139.44 KB, 3358 LOC]
 │   │   │   ├── asset-model.js
 │   │   │   ├── category-page.js
 │   │   │   ├── component-export.js
@@ -234,51 +234,51 @@ Belal Amr Mohamed/
 │   │       ├── storage-helpers.js
 │   │       └── supabaseClientRegistry.js
 │   │
-│   ├── ui-components/ [46.99 KB, 793 LOC]
-│   │   ├── 3d-ai-brain/ [3.62 KB, 61 LOC]
+│   ├── ui-components/ [47.7 KB, 793 LOC]
+│   │   ├── 3d-ai-brain/ [3.68 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── 3d-lightbulb/ [3.56 KB, 61 LOC]
+│   │   ├── 3d-lightbulb/ [3.62 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── 3d-quiz-bulb/ [3.63 KB, 61 LOC]
+│   │   ├── 3d-quiz-bulb/ [3.69 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── ai-agent-rich-input/ [3.62 KB, 61 LOC]
+│   │   ├── ai-agent-rich-input/ [3.67 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── basmagi-about-page/ [3.83 KB, 61 LOC]
+│   │   ├── basmagi-about-page/ [3.89 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── basmagi-sidebar/ [3.75 KB, 61 LOC]
+│   │   ├── basmagi-sidebar/ [3.81 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── collapsible-to-icon-rail-sidebar/ [3.59 KB, 61 LOC]
+│   │   ├── collapsible-to-icon-rail-sidebar/ [3.65 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── essay-answer-field/ [3.59 KB, 61 LOC]
+│   │   ├── essay-answer-field/ [3.65 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── header-badge/ [3.6 KB, 61 LOC]
+│   │   ├── header-badge/ [3.66 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── item-dropdown-menu/ [3.64 KB, 61 LOC]
+│   │   ├── item-dropdown-menu/ [3.7 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── markdown-split-studio/ [3.6 KB, 61 LOC]
+│   │   ├── markdown-split-studio/ [3.66 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
 │   │   ├── sign-in-page/ [3.52 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   └── top-bar/ [3.45 KB, 61 LOC]
+│   │   └── top-bar/ [3.51 KB, 61 LOC]
 │   │       └── index.html
 │   │
-│   ├── websites/ [22.52 KB, 370 LOC]
+│   ├── websites/ [22.58 KB, 370 LOC]
 │   │   ├── ala-rufuf-al-masajid/ [3.71 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
-│   │   ├── basmagi-exams-platform/ [3.6 KB, 61 LOC]
+│   │   ├── basmagi-exams-platform/ [3.66 KB, 61 LOC]
 │   │   │   └── index.html
 │   │   │
 │   │   ├── encryption-methods/ [3.41 KB, 61 LOC]
@@ -325,8 +325,8 @@ Belal Amr Mohamed/
 │   ├── release.js
 │   └── seo-check.mjs
 │
-├── supabase/ [140.88 KB, 3365 LOC]
-│   ├── migrations/ [88.49 KB, 2064 LOC]
+├── supabase/ [140.9 KB, 3365 LOC]
+│   ├── migrations/ [88.5 KB, 2064 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -398,7 +398,7 @@ Belal Amr Mohamed/
 | Directory | Lines of Code |
 |-----------|---------------|
 | `public` | 40367 |
-| `api` | 4301 |
+| `api` | 4315 |
 | `supabase` | 3365 |
 | `docs` | 1540 |
 | `scripts` | 1222 |
@@ -425,19 +425,19 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 106 | 29084 | 1.55 MB |
-| .sql | 45 | 2932 | 124.53 KB |
-| .html | 33 | 3907 | 208.63 KB |
+| .js | 106 | 29098 | 1.55 MB |
+| .sql | 45 | 2932 | 124.54 KB |
+| .html | 33 | 3907 | 209.39 KB |
 | .mjs | 12 | 1493 | 70.46 KB |
-| .md | 10 | 2892 | 110.67 KB |
+| .md | 10 | 2892 | 111.11 KB |
 | .css | 9 | 11677 | 329.84 KB |
 | .json | 4 | 104 | 31.61 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
-| .xml | 1 | 172 | 5.21 KB |
+| .xml | 1 | 172 | 5.37 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **226** | **53276** | **2.55 MB** |
+| **Total** | **226** | **53290** | **2.55 MB** |
 
 ### Binary / Media Files (Physical Size)
 
