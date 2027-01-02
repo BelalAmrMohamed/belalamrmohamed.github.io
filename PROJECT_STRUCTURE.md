@@ -19,7 +19,7 @@ Belal Amr Mohamed/
 ├── README.md
 ├── skills-lock.json
 ├── vercel.json
-├── api/ [191.11 KB, 4407 LOC]
+├── api/ [191.15 KB, 4407 LOC]
 │   ├── _lib/ [131.59 KB, 3007 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
@@ -45,7 +45,7 @@ Belal Amr Mohamed/
 │   ├── oauth-protected-resource.js
 │   └── preview-build.js
 │
-├── docs/ [975.58 KB, 1530 LOC]
+├── docs/ [402.35 KB, 1520 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -57,11 +57,10 @@ Belal Amr Mohamed/
 │   │   ├── screenshot-desktop.png
 │   │   └── screenshot-mobile.png
 │   │
-│   ├── image.png
 │   ├── issues.md
 │   └── showcase-context.md
 │
-├── public/ [2.39 MB, 41544 LOC]
+├── public/ [2.43 MB, 42726 LOC]
 │   ├── apps-tools/ [8.3 KB, 120 LOC]
 │   │   ├── clipbook/ [4.17 KB, 60 LOC]
 │   │   │   └── index.html
@@ -73,7 +72,7 @@ Belal Amr Mohamed/
 │   │   └── images/ [26.59 KB, 0 LOC]
 │   │       └── el-bash-mebasmag--no-bg.png
 │   │
-│   ├── css/ [230.27 KB, 7742 LOC]
+│   ├── css/ [252.28 KB, 8577 LOC]
 │   │   ├── admin-dashboard.css
 │   │   ├── category-pages.css
 │   │   ├── site-header.css
@@ -107,8 +106,8 @@ Belal Amr Mohamed/
 │   │   ├── about-photo@2x.webp
 │   │   └── thumbnail.jpg
 │   │
-│   ├── js/ [787.1 KB, 10661 LOC]
-│   │   ├── admin/ [237.92 KB, 5275 LOC]
+│   ├── js/ [798.42 KB, 10905 LOC]
+│   │   ├── admin/ [249.21 KB, 5516 LOC]
 │   │   │   ├── activity.js
 │   │   │   ├── admins.js
 │   │   │   ├── ai-panel.js
@@ -176,7 +175,7 @@ Belal Amr Mohamed/
 │   │   ├── site-config.js
 │   │   └── testimonials.js
 │   │
-│   ├── oauth/ [16.15 KB, 530 LOC]
+│   ├── oauth/ [16.67 KB, 530 LOC]
 │   │   └── consent.html
 │   │
 │   ├── src/ [705.5 KB, 17589 LOC]
@@ -310,7 +309,7 @@ Belal Amr Mohamed/
 │   ├── websites.html
 │   └── work-detail.html
 │
-├── scripts/ [50.97 KB, 1414 LOC]
+├── scripts/ [51.16 KB, 1414 LOC]
 │   ├── build-item-pages.mjs
 │   ├── bundle.mjs
 │   ├── commit.js
@@ -320,7 +319,7 @@ Belal Amr Mohamed/
 │   └── seo-check.mjs
 │
 ├── supabase/ [146.99 KB, 3490 LOC]
-│   ├── migrations/ [94.59 KB, 2189 LOC]
+│   ├── migrations/ [94.6 KB, 2189 LOC]
 │   │   ├── 20261008145231_create_portfolio_admin_schema.sql
 │   │   ├── 20261008145317_add_ai_agent_usage_quota.sql
 │   │   ├── 20261017205126_grant_service_role_read_portfolio_tables.sql
@@ -393,10 +392,10 @@ Belal Amr Mohamed/
 
 | Directory | Lines of Code |
 |-----------|---------------|
-| `public` | 41544 |
+| `public` | 42726 |
 | `api` | 4407 |
 | `supabase` | 3490 |
-| `docs` | 1530 |
+| `docs` | 1520 |
 | `scripts` | 1414 |
 | `tests` | 1095 |
 | `(root)` | 881 |
@@ -409,10 +408,10 @@ Belal Amr Mohamed/
 | `public/src/components/ai-agent/ai-agent-chat.js` | 3004 |
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
+| `public/css/admin-dashboard.css` | 2126 |
 | `api/_lib/mcpAdmin.js` | 1296 |
-| `public/css/admin-dashboard.css` | 1291 |
 | `public/src/shared/markdown-css.js` | 1280 |
-| `public/admin.html` | 1087 |
+| `public/admin.html` | 1190 |
 | `public/js/admin/projects.js` | 909 |
 | `public/css/vendor.css` | 872 |
 
@@ -420,30 +419,30 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 111 | 29524 | 1.57 MB |
-| .sql | 47 | 3057 | 130.63 KB |
-| .html | 34 | 4424 | 234.57 KB |
-| .mjs | 13 | 1766 | 80.61 KB |
-| .md | 9 | 2268 | 86.47 KB |
-| .css | 9 | 11721 | 333.52 KB |
+| .js | 111 | 29768 | 1.58 MB |
+| .sql | 47 | 3057 | 130.64 KB |
+| .html | 34 | 4527 | 240.91 KB |
+| .mjs | 13 | 1766 | 80.8 KB |
+| .md | 9 | 2258 | 86.5 KB |
+| .css | 9 | 12556 | 355.53 KB |
 | .webp | 5 | 765 | 198.56 KB |
 | .json | 4 | 132 | 32.63 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **237** | **54361** | **2.67 MB** |
+| **Total** | **237** | **55533** | **2.71 MB** |
 
 ### Binary / Media Files (Physical Size)
 
 | Extension | Files | Size |
 |-----------|-------|------------|
-| .png | 18 | 1.11 MB |
+| .png | 17 | 561.75 KB |
 | .svg | 3 | 3.27 KB |
 | .ico | 1 | 30.04 KB |
 | .pdf | 1 | 6.98 KB |
 | .jpg | 1 | 30.27 KB |
-| **Total** | **24** | **1.18 MB** |
+| **Total** | **23** | **632.31 KB** |
 
-**Grand Total Files:** 261  
-**Total Repository Size:** 3.84 MB
+**Grand Total Files:** 260  
+**Total Repository Size:** 3.32 MB

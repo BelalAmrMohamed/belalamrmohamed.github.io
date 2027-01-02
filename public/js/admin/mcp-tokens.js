@@ -72,6 +72,12 @@ export function initMcpTokens() {
   }
 
   function render(tokens) {
+    const activeCount = tokens.filter((t) => !t.revoked_at && (!t.expires_at || new Date(t.expires_at).getTime() > Date.now())).length;
+    const countEl = $('#mcpTokensCount');
+    const statEl = $('#mcpStatActive');
+    if (countEl) { countEl.textContent = String(tokens.length); countEl.hidden = false; }
+    if (statEl) statEl.textContent = String(activeCount);
+
     if (!tokens.length) {
       list.replaceChildren();
       stateBox.replaceChildren(stateBlock({
@@ -85,17 +91,16 @@ export function initMcpTokens() {
     list.replaceChildren(...tokens.map((tok) => {
       const st = statusOf(tok);
       const isRevoked = Boolean(tok.revoked_at);
-      const meta = [
-        tok.token_prefix,
-        tok.last_used_at ? `Last used ${formatDateTime(tok.last_used_at)}` : 'Never used',
-        tok.expires_at ? `Expires ${formatDateTime(tok.expires_at)}` : 'No expiry',
-      ].join(' · ');
-      return h('li', { class: 'admin-item mcp-token-item dashboard-card' },
+      const usage = tok.last_used_at ? `Last used ${formatDateTime(tok.last_used_at)}` : 'Never used';
+      const expiry = tok.expires_at ? `Expires ${formatDateTime(tok.expires_at)}` : 'No expiry';
+      return h('li', { class: `admin-item mcp-token-item${isRevoked ? ' is-revoked' : ''}` },
         h('div', { class: 'admin-main' },
           h('div', { class: 'admin-email-row' },
             h('strong', {}, tok.label),
             h('span', { class: `badge ${st.cls}` }, st.label)),
-          h('span', { class: 'hint' }, meta)),
+          h('div', { class: 'mcp-token-meta' },
+            h('code', { class: 'mcp-prefix-pill' }, tok.token_prefix),
+            h('span', { class: 'admin-meta' }, `${usage} · ${expiry}`))),
         h('button', {
           class: 'btn btn-outline btn-sm btn-danger-outline',
           type: 'button',

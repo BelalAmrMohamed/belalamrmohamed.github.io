@@ -13,11 +13,11 @@ export const AVAILABILITY = Object.freeze({
 });
 
 export const SETTING_GROUPS = Object.freeze([
-  { id: 'site', title: 'Site identity', isPublic: true },
-  { id: 'about', title: 'About', isPublic: true },
-  { id: 'contact', title: 'Contact links', isPublic: true },
-  { id: 'availability', title: 'Availability', isPublic: true },
-  { id: 'ai', title: 'AI assistant', isPublic: false },
+  { id: 'site', title: 'Site identity', description: 'Title and tagline used in page metadata and hero text.', isPublic: true },
+  { id: 'about', title: 'About', description: 'Optional override for the biography paragraph on the site.', isPublic: true },
+  { id: 'contact', title: 'Contact links', description: 'Where visitors and clients can reach you or download your CV.', isPublic: true },
+  { id: 'availability', title: 'Availability', description: 'Current booking status and optional note for the AI assistant.', isPublic: true },
+  { id: 'ai', title: 'AI assistant', description: 'Private server-only guidance for how the assistant responds.', isPublic: false },
 ]);
 
 export const SETTING_FIELDS = Object.freeze([

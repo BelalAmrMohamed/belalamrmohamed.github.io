@@ -4,7 +4,7 @@
 import { $, $$, h, debounce, announce, downloadFile, formatDateTime } from './dom.js';
 import { client, run } from './api.js';
 import { acceptZipDrop } from './component-upload-dialog.js';
-import { toast, confirmDialog, confirmDiscard, registerDirty, stateBlock, skeletonRows, setBusy } from './ui.js';
+import { toast, confirmDialog, confirmDiscard, registerDirty, stateBlock, skeletonProjectCards, setBusy } from './ui.js';
 import {
   sortProjects, filterProjects, hasActiveFilters, moveInArray, sameOrder, topSortOrder, stats,
 } from './model.js';
@@ -309,7 +309,7 @@ export function initProjects({ editor, onUpgradeNeeded }) {
 
     if (loadState === 'loading' || loadState === 'idle') {
       els.list.setAttribute('aria-busy', 'true');
-      els.list.append(skeletonRows(4));
+      els.list.append(skeletonProjectCards(6));
       els.count.textContent = '';
       renderBars([]);
       renderHint();

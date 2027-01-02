@@ -51,8 +51,11 @@
         opacity: 0,
         duration: 200,
         complete: function(anim) {
-            document.querySelector("#preloader").style.visibility = "hidden";
-            document.querySelector("#preloader").style.display = "none";
+            const el = document.querySelector("#preloader");
+            if (el) {
+                el.style.visibility = "hidden";
+                el.style.display = "none";
+            }
         }
     })
     .add({

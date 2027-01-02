@@ -111,6 +111,34 @@ export function skeletonRows(count = 4) {
   return frag;
 }
 
+export function skeletonProjectCards(count = 6) {
+  const frag = document.createDocumentFragment();
+  const titleWidths = ['68%', '54%', '78%', '62%', '72%', '58%'];
+  const metaWidths = ['42%', '36%', '48%', '32%', '44%', '38%'];
+  for (let i = 0; i < count; i += 1) {
+    const titleW = titleWidths[i % titleWidths.length];
+    const metaW = metaWidths[i % metaWidths.length];
+    frag.append(
+      h('li', { class: 'project-item skeleton-card', 'aria-hidden': 'true' },
+        h('div', { class: 'project-media sk-block sk-media' }),
+        h('div', { class: 'project-main' },
+          h('span', { class: 'sk-block sk-title', style: `width:${titleW}` }),
+          h('span', { class: 'sk-block sk-meta', style: `width:${metaW}` }),
+          h('div', { class: 'sk-tags' },
+            h('span', { class: 'sk-block sk-pill' }),
+            i % 2 === 0 ? h('span', { class: 'sk-block sk-pill sk-pill-sm' }) : null),
+          h('div', { class: 'sk-summary' },
+            h('span', { class: 'sk-block sk-line' }),
+            h('span', { class: 'sk-block sk-line sk-line-short' }))),
+        h('div', { class: 'project-actions' },
+          h('span', { class: 'sk-block sk-date' }),
+          h('span', { class: 'sk-block sk-btn' }),
+          h('span', { class: 'sk-block sk-btn sk-btn-icon' }))),
+    );
+  }
+  return frag;
+}
+
 export function setBusy(button, busy, busyLabel) {
   if (!button) return;
   if (busy) {

@@ -25,20 +25,26 @@ export function initAdmins() {
   };
 
   function render(admins) {
+    const countEl = $('#adminsCount');
+    const statEl = $('#adminsStatCount');
+    if (countEl) { countEl.textContent = String(admins.length); countEl.hidden = false; }
+    if (statEl) statEl.textContent = String(admins.length);
+
     list.replaceChildren(...admins.map((admin) => {
       const onlyOne = admins.length === 1;
       const blocked = admin.is_me || onlyOne;
       const why = admin.is_me ? 'You cannot remove your own access.' : 'The last admin cannot be removed.';
       const initials = (admin.email || '?').slice(0, 2).toUpperCase();
-      return h('li', { class: 'admin-item dashboard-card' },
-        h('div', { class: 'admin-avatar', 'aria-hidden': 'true' }, initials),
+      return h('li', { class: `admin-item${admin.is_me ? ' is-me' : ''}` },
+        h('div', { class: `admin-avatar${admin.is_me ? ' is-me' : ''}`, 'aria-hidden': 'true' }, initials),
         h('div', { class: 'admin-main' },
           h('div', { class: 'admin-email-row' },
             h('strong', {}, admin.email),
-            admin.is_me ? h('span', { class: 'badge badge-public-quiet' }, 'You') : null),
-          h('span', { class: 'hint' }, admin.added_at
-            ? `Added ${formatDateTime(admin.added_at)}${admin.added_by ? ` by ${admin.added_by}` : ''}`
-            : 'Original admin')),
+            admin.is_me ? h('span', { class: 'badge badge-public-quiet' }, 'You') : null,
+            !admin.added_at ? h('span', { class: 'badge badge-owner' }, 'Owner') : null),
+          h('span', { class: 'admin-meta' }, admin.added_at
+            ? `Added ${formatDateTime(admin.added_at)}${admin.added_by ? ` · by ${admin.added_by}` : ''}`
+            : 'Original administrator')),
         h('button', {
           class: 'btn btn-outline btn-sm btn-danger-outline', type: 'button',
           disabled: blocked, title: blocked ? why : undefined,

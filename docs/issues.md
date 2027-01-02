@@ -7,19 +7,9 @@ Issues in here have to be studies and tested well, then turned into a plan, befo
 
 ## Patches
 
-### Performance Update
-* What should we do to improve performance and reduce CDN Requests?
-
-
 ---
 
 ## New Features
-
-### Admin Page `/admin`
-* Redesing the settings section. Here is how it currently looks: ![screenshot](image.png).
-* Redesign the Admins section `/admin#admins`.
-* Redesign the Activity section `/admin#activity`.
-* Update the design of the loading skeleton of `#projectList` to look like actual rendered projects.
 
 ### AI Agent: Bring the AI Agent from the basmagi-quiz to here. 
 
