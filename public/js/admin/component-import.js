@@ -4,7 +4,7 @@ import { client, run } from './api.js';
 import { buildPreview } from './component-build.js';
 import { readZip, planComponent, diffUpload } from './component-zip.js';
 import { openUploadDialog } from './component-upload-dialog.js';
-import { uploadProjectImage } from './images.js';
+import { uploadProjectImage, uploadCoverVideo, removeAssetObjects } from './images.js';
 import { PREVIEW_FILE, blockedScriptSources, isGeneratedPreview } from '../site/component-model.js';
 
 const TABLE = 'portfolio_projects';
@@ -17,6 +17,33 @@ async function loadExisting(slug) {
   const variants = await run(() => client.from('portfolio_component_variants').select('id, format').eq('portfolio_project_id', project.id));
   for (const v of variants) v.files = await run(() => client.from('portfolio_component_files').select('path, source').eq('variant_id', v.id));
   return { project, variants };
+}
+
+async function saveCoverVideoAsset(projectId, file, title) {
+  const existing = await run(() => client.from('portfolio_assets')
+    .select('id, bucket, storage_path')
+    .eq('portfolio_project_id', projectId)
+    .eq('media_kind', 'video')
+    .eq('role', 'cover'));
+  const uploaded = await uploadCoverVideo(file, projectId);
+  const row = {
+    portfolio_project_id: projectId,
+    media_kind: 'video',
+    role: 'cover',
+    bucket: uploaded.bucket,
+    storage_path: uploaded.path,
+    external_url: null,
+    mime_type: file.type,
+    byte_size: file.size,
+    alt_text: title.slice(0, 300),
+    sort_order: 0,
+  };
+  if (existing?.length) {
+    await run(() => client.from('portfolio_assets').update(row).eq('id', existing[0].id));
+    await removeAssetObjects(existing.filter((r) => r.bucket && r.storage_path));
+  } else {
+    await run(() => client.from('portfolio_assets').insert(row));
+  }
 }
 
 // Returns a message for the user, or null when they cancel or it fails (the dialog shows why).
@@ -57,7 +84,7 @@ export async function importComponentZip(file, { sortOrder }) {
     }
 
     ui.step('save');
-    const { error } = await client.rpc('admin_import_component', {
+    const { data: savedId, error } = await client.rpc('admin_import_component', {
       payload: {
         slug: plan.slug, expected_id: project?.id || null, title: plan.title, fields: plan.fields, sort_order: sortOrder, cover,
         variants: plan.variants.map((v) => ({
@@ -74,6 +101,13 @@ export async function importComponentZip(file, { sortOrder }) {
       if (error.code === 'PGRST202') throw new Error('Apply the admin_import_component migration in Supabase, then try again.');
       if (error.message.includes('portfolio_component_files_source_check')) throw new Error('Apply the component preview limit migration in Supabase, then try again.');
       throw new Error(error.message);
+    }
+
+    if (plan.coverVideo) {
+      const targetId = savedId || project?.id;
+      if (!targetId) throw new Error('Component saved, but its ID was missing so cover.mp4 was not attached.');
+      const videoFile = new File([plan.coverVideo.bytes], plan.coverVideo.name, { type: plan.coverVideo.type });
+      await saveCoverVideoAsset(targetId, videoFile, plan.title);
     }
 
     if (project?.is_published) {

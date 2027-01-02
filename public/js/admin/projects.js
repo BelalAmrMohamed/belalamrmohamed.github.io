@@ -387,11 +387,12 @@ export function initProjects({ editor, onUpgradeNeeded }) {
               'publish',
               project.is_published ? 'eyeOff' : 'eye',
             ),
+            h('hr', { class: 'row-menu-sep', role: 'separator' }),
             menuButton('Copy slug', 'Copy slug', 'slug', () => copyText(project.slug, `Slug copied: ${project.slug}`), {
               disabled: busy || !project.slug,
               title: project.slug ? project.slug : 'No slug set',
             }),
-            menuButton('Copy Link', 'Copy Link', 'link', () => copyText(link, `Link copied for “${project.title}”.`), {
+            menuButton('Copy link', 'Copy link', 'link', () => copyText(link, `Link copied for “${project.title}”.`), {
               disabled: busy || !link,
               title: link || 'No link available',
             }),
@@ -399,8 +400,10 @@ export function initProjects({ editor, onUpgradeNeeded }) {
               disabled: busy || !link,
               title: link || 'No link available',
             }),
+            h('hr', { class: 'row-menu-sep', role: 'separator' }),
             menuButton('Duplicate', 'Duplicate', 'copy', () => duplicate(project)),
             project.status === 'archived' ? null : menuButton('Archive', 'Archive', 'archive', () => archive([project])),
+            h('hr', { class: 'row-menu-sep', role: 'separator' }),
             menuButton('Delete', 'Delete…', 'trash', () => remove([project]), { class: 'btn btn-outline btn-sm btn-icon btn-danger-outline' })))));
   }
 
@@ -767,9 +770,21 @@ export function initProjects({ editor, onUpgradeNeeded }) {
     $(`#${ACTIONS[key].id}`).addEventListener('click', () => apply(key, selectedProjects()));
   }
   $('#bulkArchive').addEventListener('click', () => archive(selectedProjects()));
-  // Only one row menu open at a time; close it on an outside click or Escape.
+  // Only one row menu open at a time; flip upward when near the viewport bottom; close on outside click or Escape.
   const closeMenus = (except) => $$('.row-menu[open]', els.list).forEach((menu) => { if (menu !== except) menu.open = false; });
   document.addEventListener('click', (event) => closeMenus(event.target.closest('.row-menu')));
+  els.list.addEventListener('toggle', (event) => {
+    const menu = event.target;
+    if (!menu.classList?.contains('row-menu') || !menu.open) return;
+    closeMenus(menu);
+    const list = menu.querySelector('.row-menu-list');
+    if (!list) return;
+    menu.classList.remove('is-up');
+    const triggerRect = menu.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - triggerRect.bottom;
+    const needed = list.offsetHeight + 12;
+    if (spaceBelow < needed && triggerRect.top > needed) menu.classList.add('is-up');
+  }, true);
   els.list.addEventListener('keydown', (event) => {
     const menu = event.target.closest('.row-menu[open]');
     if (event.key === 'Escape' && menu) { menu.open = false; menu.querySelector('summary').focus(); }

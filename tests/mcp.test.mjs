@@ -442,6 +442,10 @@ test('build_component_zip: title is optional and the format can be chosen or aut
   assert.match(await text({ component_formats: 'html_css_js' }), /only, in html_css_js\//);
   assert.ok((await get({ component_formats: 'vue' })).error);
   assert.match(await text({ component_formats: 'Both' }), /in react_ts_tailwind\/ and .* in html_css_js\//);
+  const defaultPrompt = await text({});
+  assert.match(defaultPrompt, /cover\.mp4 \(default\): H\.264, yuv420p, faststart, no audio, 4:3 \(1440x1080\), 5-12 s seamless loop, under 3 MB/);
+  assert.match(defaultPrompt, /cover\.png \(required\): poster frame taken from the video, also 4:3/);
+  assert.match(defaultPrompt, /explicitly say so/);
 });
 
 test('build_component_zip: edit_existing updates a component by slug', async () => {

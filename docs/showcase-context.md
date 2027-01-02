@@ -47,7 +47,7 @@ Show Basmagi-Quiz work on belal-amr.vercel.app. One chat = one item or one phase
 ## Workflow
 - Component code lives only in Supabase, never in this repo.
 - New component: admin dashboard > UI Components > Upload ZIP (arrives as a draft).
-- ZIP: source files (loose, or html_css_js/ and react_ts_tailwind/ folders), optional meta.json (title, slug, summary, category, project_url, github_url, entry, dependencies), optional cover.png|jpg|webp, React demo.tsx.
+- ZIP: source files (loose, or html_css_js/ and react_ts_tailwind/ folders), optional meta.json (title, slug, summary, category, project_url, github_url, entry, dependencies), `cover.mp4` (default: H.264, yuv420p, faststart, no audio, 4:3 1440x1080, 5–12 s seamless loop, under 3 MB) + `cover.png` (required 4:3 poster frame when `cover.mp4` is included; older image-only `cover.png|jpg|webp` ZIPs are still accepted), React demo.tsx.
 - Edits and small components: admin MCP. Previews are built by the server (api/preview-build.js).
 
 ## Decisions (2027-01-01)

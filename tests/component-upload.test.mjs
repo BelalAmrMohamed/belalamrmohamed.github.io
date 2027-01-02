@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildHtmlPreview } from '../api/_lib/previewBuild.js';
 import { createHandler } from '../api/preview-build.js';
-import { readZip, planComponent, diffUpload } from '../public/js/admin/component-zip.js';
+import { readZip, planComponent, diffUpload, COVER_VIDEO_ZIP_MAX_BYTES } from '../public/js/admin/component-zip.js';
 import { isGeneratedPreview, MAX_PREVIEW_CHARS } from '../public/js/site/component-model.js';
 
 const bytes = (s) => new TextEncoder().encode(s);
@@ -29,7 +29,36 @@ test('zip: wrapped folder, loose files, cover and meta', async () => {
   assert.equal(plan.slug, 'btn');
   assert.equal(plan.title, 'Button');
   assert.equal(plan.cover.type, 'image/png');
+  assert.equal(plan.coverVideo, null);
   assert.deepEqual(plan.variants.map((v) => [v.format, v.files.map((f) => f.path)]), [['html_css_js', ['index.html']]]);
+});
+
+test('zip: cover.mp4 with cover.png poster succeeds; missing poster or >3MB fails', async () => {
+  const plan = planComponent(await readZip(zip({
+    'card/meta.json': '{"title":"Video Card"}',
+    'card/index.html': '<p>hi</p>',
+    'card/cover.png': 'png-bytes',
+    'card/cover.mp4': 'mp4-bytes',
+  })), 'card.zip');
+  assert.equal(plan.slug, 'card');
+  assert.equal(plan.cover.type, 'image/png');
+  assert.equal(plan.coverVideo.type, 'video/mp4');
+  assert.equal(plan.coverVideo.name, 'cover.mp4');
+  assert.deepEqual(plan.variants.map((v) => v.files.map((f) => f.path)), [['index.html']]);
+
+  assert.throws(
+    () => planComponent(entries({ 'index.html': '<p></p>', 'cover.mp4': 'mp4' }), 'no-poster.zip'),
+    /cover\.png/,
+  );
+
+  assert.throws(
+    () => planComponent([
+      { path: 'index.html', bytes: bytes('<p></p>') },
+      { path: 'cover.png', bytes: bytes('png') },
+      { path: 'cover.mp4', bytes: new Uint8Array(COVER_VIDEO_ZIP_MAX_BYTES + 1) },
+    ], 'too-big.zip'),
+    /3 MB/,
+  );
 });
 
 test('zip: react with demo, and errors', () => {

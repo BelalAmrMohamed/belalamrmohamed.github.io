@@ -83,6 +83,11 @@ export function openUploadDialog(file) {
         h('summary', {}, `${FORMATS[f.format].label}: ${f.isNew ? 'new format' : Object.keys(MARKS).map((s) => [f.files.filter((x) => x.status === s).length, s]).filter(([n]) => n).map(([n, s]) => `${n} ${s === 'same' ? 'unchanged' : s}`).join(', ')}`),
         h('ul', { class: 'upload-files' }, f.files.map((x) => h('li', { dataset: { status: x.status } }, h('span', { 'aria-label': x.status }, MARKS[x.status]), x.path)))));
       const notes = [...warnings, ...diff.untouched.map((f) => `${FORMATS[f].label} is not in the ZIP and stays as it is.`)];
+      if (plan.coverVideo && plan.cover) {
+        notes.unshift(`Cover: ${plan.coverVideo.name} (${(plan.coverVideo.bytes.length / 1048576).toFixed(2)} MB) + ${plan.cover.name} poster.`);
+      } else if (plan.cover) {
+        notes.unshift(`Cover: ${plan.cover.name} (image only).`);
+      }
       if (project && plan.fields.title && plan.fields.title !== project.title) notes.unshift(`Title changes to "${plan.fields.title}".`);
       content.replaceChildren(...[tabs, host, ...lists, ...notes.map((n) => h('p', { class: 'upload-note' }, n))].filter(Boolean));
 

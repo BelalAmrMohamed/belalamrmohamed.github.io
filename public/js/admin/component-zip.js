@@ -1,14 +1,18 @@
 // Reads a component ZIP in the browser. Pure (no DOM, no network).
-//   meta.json (optional), cover.png|jpg|webp (optional thumbnail), and the source files, either
-//   in html_css_js/ and react_ts_tailwind/ folders or loose (any .tsx/.jsx means React).
+//   meta.json (optional), cover.mp4 (default looping video cover, <= 3 MB, 4:3) +
+//   cover.png|jpg|webp (required poster frame with cover.mp4; still accepted alone
+//   for older image-only ZIPs), and the source files, either in html_css_js/ and
+//   react_ts_tailwind/ folders or loose (any .tsx/.jsx means React).
 //   React only: demo.tsx beside the sources renders the preview with sample props.
 import { FORMATS, PREVIEW_FILE, MAX_PREVIEW_CHARS, validateVariantDraft, formatDependencies } from '../site/component-model.js';
 import { isValidSlug } from '../site/item-path.js';
 
 const MAX_ENTRIES = 100;
 const MAX_BYTES = 5 * 1048576;
+export const COVER_VIDEO_ZIP_MAX_BYTES = 3 * 1048576;
 const IMAGE_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 const COVER = /^(media\/)?(cover|thumbnail)\.(png|jpe?g|webp)$/i;
+const COVER_VIDEO = /^(media\/)?(cover|thumbnail)\.mp4$/i;
 
 async function inflate(bytes) {
   const reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
@@ -70,7 +74,7 @@ export function diffUpload(plan, existing = []) {
   return { formats, untouched };
 }
 
-// Returns { slug, fields, title, cover, variants } or throws with a message for the user.
+// Returns { slug, fields, title, cover, coverVideo, variants } or throws with a message for the user.
 export function planComponent(entries, zipName = '') {
   // "Compress folder" wraps everything in that folder.
   const top = entries[0]?.path.split('/')[0];
@@ -89,7 +93,21 @@ export function planComponent(entries, zipName = '') {
   const coverPath = [...files.keys()].find((p) => COVER.test(p));
   const cover = coverPath ? { name: coverPath.split('/').pop(), type: IMAGE_TYPES[coverPath.split('.').pop().toLowerCase()], bytes: files.get(coverPath) } : null;
 
-  const sources = [...files.keys()].filter((p) => p !== 'meta.json' && !COVER.test(p) && !p.startsWith('media/'));
+  const coverVideoPath = [...files.keys()].find((p) => COVER_VIDEO.test(p));
+  let coverVideo = null;
+  if (coverVideoPath) {
+    const videoBytes = files.get(coverVideoPath);
+    if (videoBytes.length === 0) throw new Error(`${coverVideoPath} is empty.`);
+    if (videoBytes.length > COVER_VIDEO_ZIP_MAX_BYTES) {
+      throw new Error(`${coverVideoPath} is ${(videoBytes.length / 1048576).toFixed(1)} MB. Cover videos in ZIPs must be under 3 MB.`);
+    }
+    if (!cover) {
+      throw new Error('Include cover.png (4:3 poster frame) when cover.mp4 is in the ZIP.');
+    }
+    coverVideo = { name: coverVideoPath.split('/').pop(), type: 'video/mp4', bytes: videoBytes };
+  }
+
+  const sources = [...files.keys()].filter((p) => p !== 'meta.json' && !COVER.test(p) && !COVER_VIDEO.test(p) && !p.startsWith('media/'));
   const foldered = Object.keys(FORMATS).filter((f) => sources.some((p) => p.startsWith(`${f}/`)));
   const formats = foldered.length ? foldered : [sources.some((p) => /\.(tsx|jsx)$/i.test(p)) ? 'react_ts_tailwind' : 'html_css_js'];
 
@@ -126,5 +144,5 @@ export function planComponent(entries, zipName = '') {
     if (meta[key] !== undefined) fields[key] = String(meta[key]);
   }
   const title = fields.title || slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
-  return { slug, title, fields, cover, variants };
+  return { slug, title, fields, cover, coverVideo, variants };
 }
