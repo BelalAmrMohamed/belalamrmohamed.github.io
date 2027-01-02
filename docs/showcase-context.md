@@ -14,14 +14,14 @@ Show Basmagi-Quiz work on belal-amr.vercel.app. One chat = one item or one phase
 ## Element list (owner's original, with status)
 | Element | Proposed as | Status |
 |---|---|---|
-| Sidebar: profile dropdown, in-place expand/collapse toggles, pinned items with more-menu, bottom nav on phones | UI component | todo |
+| Sidebar: profile dropdown, in-place expand/collapse toggles, pinned items with more-menu, bottom nav on phones | UI component | done |
 | AI Agent window (الباشــمبصمج): plugins, skills, MCP connectors, multi-provider, platform and user API keys, markdown, tools. Code and back-end are enormous | UI component or template | todo |
 | `/about` page: scroll effects, especially `الباشــمبصمج معك أينما ذهبت` (AI Agent Showcase) | Template | todo |
-| 3D bulbs: 2 in the home header, 1 in the quiz header, many effects | UI component or graphic design | home bulb published (`3d-lightbulb`); other two not reviewed |
+| 3D bulbs: 2 in the home header, 1 in the quiz header, many effects | UI component or graphic design | done |
 | Cards: `.face`, `.user-course-card` (courses), `.item-card` (quizzes, lessons, notebooks, folders with hover) | UI component or template | todo |
-| `.header-badge` with active animations | UI component | ZIP built, waiting for upload (`header-badge`) |
-| Markdown rendering engine: images, videos, YouTube iframes from links, code highlighting, inline code, quotes | Undecided (component, other, or a new type) | todo |
-| Rich inputs: AI Agent input and quiz essay input | 2 UI components | todo |
+| `.header-badge` with active animations | UI component | done |
+| Markdown rendering engine: images, videos, YouTube iframes from links, code highlighting, inline code, quotes | Undecided (component, other, or a new type) | done |
+| Rich inputs: AI Agent input and quiz essay input | 2 UI components | The AI Agent's is done. |
 | YouTube video and playlist windows (Windows 11 + macOS style) | UI component | todo |
 | `.item-dropdown-menu` | UI component | ZIP built, waiting for upload (`item-dropdown-menu`) |
 | Images and logos | Graphic designs | todo |

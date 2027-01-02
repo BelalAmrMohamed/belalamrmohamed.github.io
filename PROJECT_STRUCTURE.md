@@ -14,7 +14,6 @@ Belal Amr Mohamed/
 ├── LICENSE.txt
 ├── package-lock.json
 ├── package.json
-├── preview-limit-fix.patch
 ├── PROJECT_STRUCTURE.md
 ├── README.en.md
 ├── README.md
@@ -48,7 +47,7 @@ Belal Amr Mohamed/
 │   ├── mcp.js
 │   └── preview-build.js
 │
-├── docs/ [53.14 KB, 1520 LOC]
+├── docs/ [54.28 KB, 1542 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -363,10 +362,10 @@ Belal Amr Mohamed/
 | `public` | 39032 |
 | `api` | 4301 |
 | `supabase` | 3353 |
-| `docs` | 1520 |
+| `docs` | 1542 |
 | `scripts` | 1222 |
 | `tests` | 1014 |
-| `(root)` | 993 |
+| `(root)` | 822 |
 | `Animated UI Components` | 609 |
 
 ### Top 10 Largest Code Files
@@ -392,16 +391,15 @@ Belal Amr Mohamed/
 | .sql | 44 | 2920 | 124.02 KB |
 | .html | 21 | 3172 | 164.62 KB |
 | .mjs | 12 | 1493 | 70.46 KB |
-| .md | 10 | 2836 | 108.18 KB |
+| .md | 10 | 2858 | 109.73 KB |
 | .css | 9 | 11637 | 328.04 KB |
 | .json | 4 | 104 | 31.61 KB |
 | .txt | 2 | 34 | 1.81 KB |
 | .webp | 2 | 483 | 123.38 KB |
-| .patch | 1 | 171 | 10.01 KB |
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 100 | 2.95 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **213** | **52044** | **2.49 MB** |
+| **Total** | **212** | **51895** | **2.48 MB** |
 
 ### Binary / Media Files (Physical Size)
 
@@ -414,5 +412,5 @@ Belal Amr Mohamed/
 | .pdf | 1 | 6.98 KB |
 | **Total** | **39** | **1.67 MB** |
 
-**Grand Total Files:** 252  
-**Total Repository Size:** 4.16 MB
+**Grand Total Files:** 251  
+**Total Repository Size:** 4.15 MB
