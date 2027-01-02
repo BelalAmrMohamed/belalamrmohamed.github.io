@@ -22,8 +22,8 @@ Belal Amr Mohamed/
 ├── Animated UI Components/ [23.37 KB, 609 LOC]
 │   └── sign-in-page-template.md
 │
-├── api/ [189.17 KB, 4355 LOC]
-│   ├── _lib/ [131.6 KB, 3008 LOC]
+├── api/ [189.07 KB, 4353 LOC]
+│   ├── _lib/ [131.51 KB, 3006 LOC]
 │   │   ├── mcpAdmin.js
 │   │   ├── mcpProtocol.js
 │   │   ├── mcpPublic.js
@@ -47,7 +47,7 @@ Belal Amr Mohamed/
 │   ├── mcp.js
 │   └── preview-build.js
 │
-├── docs/ [53.25 KB, 1520 LOC]
+├── docs/ [53.27 KB, 1520 LOC]
 │   ├── components/ [45.97 KB, 1420 LOC]
 │   │   ├── 3D Card Effect.md
 │   │   ├── Animated Shader Hero.md
@@ -383,7 +383,7 @@ Belal Amr Mohamed/
 │   ├── seed-ui-components.sql
 │   └── seed.sql
 │
-└── tests/ [54.58 KB, 1061 LOC]
+└── tests/ [54.56 KB, 1061 LOC]
     ├── admin-export.test.mjs
     ├── ai-agent-keypool.test.mjs
     ├── asset-model.test.mjs
@@ -403,7 +403,7 @@ Belal Amr Mohamed/
 | Directory | Lines of Code |
 |-----------|---------------|
 | `public` | 40820 |
-| `api` | 4355 |
+| `api` | 4353 |
 | `supabase` | 3482 |
 | `docs` | 1520 |
 | `scripts` | 1222 |
@@ -419,7 +419,7 @@ Belal Amr Mohamed/
 | `public/src/components/ai-agent/ai-agent-chat.js` | 3004 |
 | `public/src/components/ai-agent/ai-agent.css` | 2822 |
 | `public/src/shared/markdown.js` | 2391 |
-| `api/_lib/mcpAdmin.js` | 1298 |
+| `api/_lib/mcpAdmin.js` | 1296 |
 | `public/css/admin-dashboard.css` | 1291 |
 | `public/src/shared/markdown-css.js` | 1280 |
 | `public/admin.html` | 1088 |
@@ -430,11 +430,11 @@ Belal Amr Mohamed/
 
 | Extension | Files | Lines of Code | Size |
 |-----------|-------|---------------|------------|
-| .js | 110 | 29532 | 1.57 MB |
+| .js | 110 | 29530 | 1.57 MB |
 | .sql | 46 | 3049 | 130.19 KB |
 | .html | 33 | 3921 | 209.92 KB |
-| .mjs | 12 | 1540 | 72.79 KB |
-| .md | 10 | 2877 | 109.88 KB |
+| .mjs | 12 | 1540 | 72.77 KB |
+| .md | 10 | 2877 | 110.35 KB |
 | .css | 9 | 11722 | 333.8 KB |
 | .json | 4 | 104 | 31.61 KB |
 | .txt | 2 | 34 | 1.81 KB |
@@ -442,7 +442,7 @@ Belal Amr Mohamed/
 | .webmanifest | 1 | 83 | 1.92 KB |
 | .xml | 1 | 172 | 5.21 KB |
 | .toml | 1 | 415 | 15.62 KB |
-| **Total** | **231** | **53932** | **2.58 MB** |
+| **Total** | **231** | **53930** | **2.58 MB** |
 
 ### Binary / Media Files (Physical Size)
 

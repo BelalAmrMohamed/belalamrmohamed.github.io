@@ -444,7 +444,7 @@ test('build_component_zip: title is optional and the format can be chosen or aut
   assert.match(await text({ component_formats: 'Both' }), /in react_ts_tailwind\/ and .* in html_css_js\//);
   const defaultPrompt = await text({});
   assert.match(defaultPrompt, /cover\.mp4 \(default\): H\.264, yuv420p, faststart, no audio, 4:3 \(1440x1080\), 5-12 s seamless loop, under 3 MB/);
-  assert.match(defaultPrompt, /cover\.png \(required\): poster frame taken from the video, also 4:3/);
+  assert.match(defaultPrompt, /Do not generate cover\.png/);
   assert.match(defaultPrompt, /explicitly say so/);
 });
 
@@ -472,6 +472,6 @@ test('create_component_video_cover prompt validates slug and includes specs', as
   assert.match(msg, /yuv420p/);
   assert.match(msg, /faststart/);
   assert.match(msg, /under 3 MB/);
-  assert.match(msg, /cover\.png/);
+  assert.match(msg, /Do not generate `cover\.png`/);
   assert.match(msg, /Before calling `admin_create_upload`[\s\S]*supabase\.co[\s\S]*save credits/);
 });

@@ -176,7 +176,7 @@ async function syncVariantMeta(client, variant, { rebuildPreview = true } = {}) 
 export function createAdminMcpDispatcher({ getClient, env = process.env, fetchImpl = fetch }) {
   const instructions = [
     "This is the authenticated ADMIN MCP server for Belal Amr Mohamed's portfolio (all work types).",
-    "Websites, apps, graphic cases and videos use admin_save_work and the asset tools. For video assets: `role: \"edited_video\"` is a full MP4 (max 50 MB, stored under `videos/<id>/`), while `role: \"cover\"` with `media_kind: \"video\"` is a looping MP4/WebM cover (stored under `covers/<id>/`, 4:3 recommended) that uses an optional image cover as its poster; GIF covers stay animated. Dashboard editor cover videos allow MP4/WebM up to 15 MB. Component ZIP uploads default to `cover.mp4` (H.264, yuv420p, faststart, no audio, 4:3 at 1440x1080, 5-12 s seamless loop, under 3 MB) with a required `cover.png` poster frame (4:3); older image-only ZIPs are still accepted. When asked to build a new component, deliver it as a ZIP file (see the build_component_zip prompt) that the owner uploads in the dashboard; use MCP to edit components and add small ones. Component code lives only in the database.",
+    "Websites, apps, graphic cases and videos use admin_save_work and the asset tools. For video assets: `role: \"edited_video\"` is a full MP4 (max 50 MB, stored under `videos/<id>/`), while `role: \"cover\"` with `media_kind: \"video\"` is a looping MP4/WebM cover (stored under `covers/<id>/`, 4:3 recommended); the dashboard browser automatically extracts a `cover.png` poster frame when uploading a video cover without an image. GIF covers stay animated. Dashboard editor cover videos allow MP4/WebM up to 15 MB. Component ZIP uploads default to `cover.mp4` (H.264, yuv420p, faststart, no audio, 4:3 at 1440x1080, 5-12 s seamless loop, under 3 MB); older image-only ZIPs are still accepted. When asked to build a new component, deliver it as a ZIP file (see the build_component_zip prompt) that the owner uploads in the dashboard; use MCP to edit components and add small ones. Component code lives only in the database.",
     "Prefer file-level tools (`admin_upsert_component_file`, `admin_patch_component_file`, `admin_set_component_preview`) when adding or editing multi-file components instead of rewriting everything at once.",
     "New components default to draft (`is_published: false`). Validate preview HTML against the sandboxed CSP before calling `admin_set_component_published`.",
     `Allowed dependency allowlist (exact x.y.z versions): ${ALLOWED_DEPENDENCIES.join(", ")}.`,
@@ -1172,7 +1172,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
           `Keep slug "${slug}" in meta.json. ${title ? `Change the title to "${title}".` : "Keep the current title."} Keep the other details, entry files and dependencies unless the change requires otherwise.`,
           "Uploading replaces all files of each format in the ZIP, so include the unchanged files too.",
           "For React, read the current demo with `admin_get_ui_component_file` (path demo.tsx). The upload keeps it when the ZIP has none, so include demo.tsx only to change it. Include preview.html if the current preview is hand-written.",
-          "Include cover.mp4 and cover.png only if the appearance or interactions change; otherwise the current cover is kept.",
+          "Include cover.mp4 only if the appearance or interactions change; otherwise the current cover is kept.",
           ...(source ? [] : ["If I have not said what to change, ask me before building."]),
         ];
         return {
@@ -1189,9 +1189,8 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
                   "Do not send its code through MCP tools and do not add it to the portfolio repository.",
                   "ZIP layout:",
                   "- meta.json: slug, title, summary, category, optional project_url, github_url, entry, dependencies",
-                  "- cover.mp4 (default): H.264, yuv420p, faststart, no audio, 4:3 (1440x1080), 5-12 s seamless loop, under 3 MB, showing the working component's main interactions.",
-                  "- cover.png (required): poster frame taken from the video, also 4:3.",
-                  "- Use only an image cover (cover.png) if I ask for it, or if video can't be rendered; if you fall back to image-only, explicitly say so.",
+                  "- cover.mp4 (default): H.264, yuv420p, faststart, no audio, 4:3 (1440x1080), 5-12 s seamless loop, under 3 MB, showing the working component's main interactions. Do not generate cover.png — the dashboard automatically extracts a poster frame from cover.mp4 on upload.",
+                  "- Use an image cover (cover.png) only if I ask for it, or if video can't be rendered; if you fall back to image-only, explicitly say so.",
                   `- html_css_js/ and/or react_ts_tailwind/ with the sources (at most ${MAX_FILES} files each)`,
                   "- react_ts_tailwind/demo.tsx: optional, renders the component with sample data",
                   `Rules: previews run under this CSP: ${PREVIEW_CSP}. Use mock data. HTML entry is index.html; local CSS and ES modules are bundled by the server. React may only import react and react-dom. Dependencies: ${ALLOWED_DEPENDENCIES.join(", ")} at exact versions.`,
@@ -1207,7 +1206,7 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
     {
       definition: {
         name: "create_component_video_cover",
-        description: "Generate a seamless 4:3 looping MP4 video cover (and matching poster frame) for an existing UI component.",
+        description: "Generate a seamless 4:3 looping MP4 video cover for an existing UI component.",
         arguments: [
           { name: "slug", description: "Slug of the existing UI component.", required: true },
           { name: "focus", description: "Optional interaction or state to highlight in the loop.", required: false },
@@ -1231,10 +1230,9 @@ export function createAdminMcpDispatcher({ getClient, env = process.env, fetchIm
                   "1. Call `admin_get_ui_component` (with `include_preview: true`). If the slug does not exist, stop and tell me.",
                   "2. Read its source files with `admin_get_ui_component_file` so you know its main interactions and visual states.",
                   "3. Render the live component in a browser at 1440x1080 (4:3) with clean framing and record a 5-12 s seamless loop showing its main interactions.",
-                  "4. Encode `cover.mp4` as: H.264, `yuv420p`, `faststart`, no audio, 1440x1080 (4:3), under 3 MB.",
-                  "5. Extract a crisp 4:3 poster frame from the video as `cover.png`.",
-                  "6. Before calling `admin_create_upload`, run one quick connectivity check to `supabase.co` (e.g. `curl -sI -m 5 https://supabase.co` or the project's Supabase host). If it is blocked (e.g. HTTP 403 / CONNECT tunnel failed), skip `admin_create_upload` and `admin_add_asset` immediately to save credits and just deliver `cover.mp4` and `cover.png` for me to upload in `/admin`. Only if it is reachable, upload both using `admin_create_upload` + PUT + `admin_add_asset` (`role: \"cover\"`, `media_kind: \"video\"` with `mime_type: \"video/mp4\"` and `byte_size` for `cover.mp4` under `covers/<id>/`; `role: \"cover\"`, `media_kind: \"image\"` for `cover.png` under `assets/<id>/`).",
-                  "7. Do not modify the component's source code unless I ask.",
+                  "4. Encode `cover.mp4` as: H.264, `yuv420p`, `faststart`, no audio, 1440x1080 (4:3), under 3 MB. Do not generate `cover.png` — the dashboard automatically extracts a poster frame from the video on upload.",
+                  "5. Before calling `admin_create_upload`, run one quick connectivity check to `supabase.co` (e.g. `curl -sI -m 5 https://supabase.co` or the project's Supabase host). If it is blocked (e.g. HTTP 403 / CONNECT tunnel failed), skip `admin_create_upload` and `admin_add_asset` immediately to save credits and just deliver `cover.mp4` for me to upload in `/admin`. Only if it is reachable, upload it using `admin_create_upload` + PUT + `admin_add_asset` (`role: \"cover\"`, `media_kind: \"video\"` with `mime_type: \"video/mp4\"` and `byte_size` under `covers/<id>/`).",
+                  "6. Do not modify the component's source code unless I ask.",
                 ].join("\n"),
               },
             },
